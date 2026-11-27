@@ -26,7 +26,10 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private VisualElement _root;
         private VisualElement _menuFrame;
         private VisualElement _menuNavigation;
+        private VisualElement _standardContentShell;
+        private VisualElement _settingsContent;
         private VisualElement _content;
+        private Label _footerLabel;
         private Label _pageTitle;
         private Label _pageHeaderStatus;
         private VisualElement _pageHeaderActions;
@@ -35,7 +38,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private Button _comboButton;
         private Button _inventoryButton;
         private Button _equipmentButton;
+        private Button _settingsButton;
         private Button _returnToTitleButton;
+        private Slider _masterVolumeSlider;
+        private Slider _musicVolumeSlider;
+        private Slider _sfxVolumeSlider;
+        private readonly List<Slider> _settingsSliders = new List<Slider>();
         private bool _isOpen;
         private float _previousTimeScale;
         private CursorLockMode _previousCursorLockMode;
@@ -107,7 +115,10 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _root = _document.rootVisualElement;
             _menuFrame = _root.Q<VisualElement>("menuFrame");
             _menuNavigation = _root.Q<VisualElement>("menuNavigation");
+            _standardContentShell = _root.Q<VisualElement>("standardContentShell");
+            _settingsContent = _root.Q<VisualElement>("settingsContent");
             _content = _root.Q<VisualElement>("pageContent");
+            _footerLabel = _root.Q<Label>("footerLabel");
             _pageTitle = _root.Q<Label>("pageTitle");
             _pageHeaderStatus = _root.Q<Label>("pageHeaderStatus");
             _pageHeaderActions = _root.Q<VisualElement>("pageHeaderActions");
@@ -116,14 +127,22 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _comboButton = _root.Q<Button>("comboButton");
             _inventoryButton = _root.Q<Button>("inventoryButton");
             _equipmentButton = _root.Q<Button>("equipmentButton");
+            _settingsButton = _root.Q<Button>("settingsButton");
             _returnToTitleButton = _root.Q<Button>("returnToTitleButton");
+            _masterVolumeSlider = _root.Q<Slider>("masterVolumeSlider");
+            _musicVolumeSlider = _root.Q<Slider>("musicVolumeSlider");
+            _sfxVolumeSlider = _root.Q<Slider>("sfxVolumeSlider");
 
-            if (_menuFrame == null || _menuNavigation == null || _content == null
+            if (_menuFrame == null || _menuNavigation == null
+                || _standardContentShell == null || _settingsContent == null
+                || _content == null || _footerLabel == null
                 || _pageTitle == null || _pageHeaderStatus == null
                 || _pageHeaderActions == null
                 || _pageScroll == null || _statusButton == null
                 || _comboButton == null || _inventoryButton == null
-                || _equipmentButton == null || _returnToTitleButton == null)
+                || _equipmentButton == null || _settingsButton == null
+                || _returnToTitleButton == null || _masterVolumeSlider == null
+                || _musicVolumeSlider == null || _sfxVolumeSlider == null)
             {
                 Debug.LogError("ExplorationMenu.uxml is missing required named elements.", this);
                 enabled = false;
@@ -136,16 +155,23 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _sidebarButtons.Add(_comboButton);
             _sidebarButtons.Add(_inventoryButton);
             _sidebarButtons.Add(_equipmentButton);
+            _sidebarButtons.Add(_settingsButton);
             _sidebarButtons.Add(_returnToTitleButton);
+            _settingsSliders.Clear();
+            _settingsSliders.Add(_masterVolumeSlider);
+            _settingsSliders.Add(_musicVolumeSlider);
+            _settingsSliders.Add(_sfxVolumeSlider);
             RegisterButtonAction(_statusButton, OnStatusClicked);
             RegisterButtonAction(_comboButton, OnCombosClicked);
             RegisterButtonAction(_inventoryButton, OnInventoryClicked);
             RegisterButtonAction(_equipmentButton, OnEquipmentClicked);
+            RegisterButtonAction(_settingsButton, OnSettingsClicked);
             RegisterButtonAction(_returnToTitleButton, OnReturnToTitleClicked);
             _statusButton.clicked += OnStatusClicked;
             _comboButton.clicked += OnCombosClicked;
             _inventoryButton.clicked += OnInventoryClicked;
             _equipmentButton.clicked += OnEquipmentClicked;
+            _settingsButton.clicked += OnSettingsClicked;
             _returnToTitleButton.clicked += OnReturnToTitleClicked;
             _root.RegisterCallback<FocusInEvent>(OnFocusEntered, TrickleDown.TrickleDown);
             _root.style.display = DisplayStyle.None;
@@ -157,6 +183,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_comboButton != null) _comboButton.clicked -= OnCombosClicked;
             if (_inventoryButton != null) _inventoryButton.clicked -= OnInventoryClicked;
             if (_equipmentButton != null) _equipmentButton.clicked -= OnEquipmentClicked;
+            if (_settingsButton != null) _settingsButton.clicked -= OnSettingsClicked;
             if (_returnToTitleButton != null)
             {
                 _returnToTitleButton.clicked -= OnReturnToTitleClicked;
@@ -359,9 +386,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_usesNavigationInput == useNavigationInput && _isOpen)
             {
                 UnityEngine.Cursor.visible = !useNavigationInput;
-                if (useNavigationInput && GetFocusedButton() == null)
+                if (useNavigationInput && !HasFocusedNavigationControl())
                 {
-                    FocusNavigationTarget(DefaultNavigationTarget());
+                    FocusDefaultNavigationTarget();
                 }
 
                 return;
@@ -372,7 +399,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             UnityEngine.Cursor.visible = !useNavigationInput;
             if (useNavigationInput)
             {
-                FocusNavigationTarget(DefaultNavigationTarget());
+                FocusDefaultNavigationTarget();
             }
             else
             {
@@ -420,6 +447,25 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
 
             target?.Focus();
+        }
+
+        private void FocusDefaultNavigationTarget()
+        {
+            if (_currentPage == MenuPage.Settings)
+            {
+                FocusSettingsSlider(_masterVolumeSlider);
+                return;
+            }
+
+            FocusNavigationTarget(DefaultNavigationTarget());
+        }
+
+        private bool HasFocusedNavigationControl()
+        {
+            VisualElement focused = _root?.panel?.focusController?.focusedElement
+                as VisualElement;
+            return focused is Button || (focused is Slider slider
+                && _settingsSliders.Contains(slider));
         }
 
         private void OnFocusEntered(FocusInEvent evt)
@@ -510,6 +556,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case MenuPage.ActionLearning:
                     return _inventoryButton;
                 case MenuPage.Equipment: return _equipmentButton;
+                case MenuPage.Settings: return _settingsButton;
                 case MenuPage.ReturnToTitle: return _returnToTitleButton;
                 default: return _statusButton;
             }
@@ -544,6 +591,11 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_unsavedDialog != null)
             {
                 CloseUnsavedChangesDialog();
+                return;
+            }
+
+            if (TryHandleSettingsVerticalNavigation())
+            {
                 return;
             }
 
@@ -812,6 +864,53 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (movePrevious != moveNext)
             {
                 MoveFocus(moveNext ? 1 : -1);
+            }
+        }
+
+        private bool TryHandleSettingsVerticalNavigation()
+        {
+            if (_currentPage != MenuPage.Settings)
+            {
+                return false;
+            }
+
+            bool moveUp = Keyboard.current != null
+                && (Keyboard.current.upArrowKey.wasPressedThisFrame
+                    || Keyboard.current.wKey.wasPressedThisFrame);
+            bool moveDown = Keyboard.current != null
+                && (Keyboard.current.downArrowKey.wasPressedThisFrame
+                    || Keyboard.current.sKey.wasPressedThisFrame);
+            if (Gamepad.current != null)
+            {
+                moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame;
+                moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame;
+            }
+
+            if (moveUp == moveDown)
+            {
+                return false;
+            }
+
+            Slider focused = GetFocusedSettingsSlider();
+            int currentIndex = focused == null ? 0 : _settingsSliders.IndexOf(focused);
+            int nextIndex = Mathf.Clamp(currentIndex + (moveDown ? 1 : -1),
+                0,
+                _settingsSliders.Count - 1);
+            FocusSettingsSlider(_settingsSliders[nextIndex]);
+            return true;
+        }
+
+        private Slider GetFocusedSettingsSlider()
+        {
+            Slider slider = _root?.panel?.focusController?.focusedElement as Slider;
+            return slider != null && _settingsSliders.Contains(slider) ? slider : null;
+        }
+
+        private static void FocusSettingsSlider(Slider slider)
+        {
+            if (slider != null && slider.panel != null && slider.enabledInHierarchy)
+            {
+                slider.Focus();
             }
         }
 
@@ -2201,6 +2300,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private void ConfigurePageHeader(string title)
         {
             _contentRevision++;
+            _standardContentShell.RemoveFromClassList("standard-content-hidden");
+            _settingsContent.RemoveFromClassList("settings-content-visible");
+            _footerLabel.text = ExplorationMenuText.Get("footer.controls");
             _pageTitle.text = title;
             _pageHeaderStatus.text = string.Empty;
             _pageHeaderStatus.RemoveFromClassList("page-header-status-active");
@@ -3675,12 +3777,17 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private void ApplyStaticText()
         {
             _root.Q<Label>("menuTitle").text = ExplorationMenuText.Get("menu.title");
-            _root.Q<Label>("footerLabel").text = ExplorationMenuText.Get("footer.controls");
+            _footerLabel.text = ExplorationMenuText.Get("footer.controls");
             _statusButton.text = ExplorationMenuText.Get("nav.status");
             _comboButton.text = ExplorationMenuText.Get("nav.combos");
             _inventoryButton.text = ExplorationMenuText.Get("nav.inventory");
             _equipmentButton.text = ExplorationMenuText.Get("nav.equipment");
+            _settingsButton.text = ExplorationMenuText.Get("nav.settings");
             _returnToTitleButton.text = ExplorationMenuText.Get("nav.title");
+            _root.Q<Label>("settingsPageTitle").text =
+                ExplorationMenuText.Get("settings.heading");
+            _root.Q<Label>("settingsDescription").text =
+                ExplorationMenuText.Get("settings.description");
         }
 
         private void SetSelectedNavigation(Button selected)
@@ -3689,6 +3796,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _comboButton.EnableInClassList("nav-selected", selected == _comboButton);
             _inventoryButton.EnableInClassList("nav-selected", selected == _inventoryButton);
             _equipmentButton.EnableInClassList("nav-selected", selected == _equipmentButton);
+            _settingsButton.EnableInClassList("nav-selected", selected == _settingsButton);
             _returnToTitleButton.EnableInClassList(
                 "nav-selected",
                 selected == _returnToTitleButton);
@@ -3720,6 +3828,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         }
 
         private void OnInventoryClicked() => ShowPageWhenChanged(MenuPage.Inventory);
+
+        private void OnSettingsClicked() => ShowPageWhenChanged(MenuPage.Settings);
 
         private void OnEquipmentClicked()
         {
@@ -3777,7 +3887,27 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case MenuPage.Inventory: ShowInventory(); break;
                 case MenuPage.ActionLearning: ShowActionLearning(); break;
                 case MenuPage.Equipment: ShowEquipment(); break;
+                case MenuPage.Settings: ShowSettings(); break;
                 case MenuPage.ReturnToTitle: ShowUnavailableTitleMessage(); break;
+            }
+        }
+
+        private void ShowSettings()
+        {
+            _currentPage = MenuPage.Settings;
+            _editingEquipmentSlot = EquipmentSlot.None;
+            _isInsideEquipmentPage = false;
+            ClearComboControls();
+            SetSidebarCollapsed(false);
+            _standardContentShell.AddToClassList("standard-content-hidden");
+            _settingsContent.AddToClassList("settings-content-visible");
+            _footerLabel.text = ExplorationMenuText.Get("settings.controls");
+            SetSelectedNavigation(_settingsButton);
+
+            if (_usesNavigationInput)
+            {
+                _root.schedule.Execute(() => FocusSettingsSlider(_masterVolumeSlider))
+                    .ExecuteLater(1);
             }
         }
 
@@ -4828,6 +4958,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             Inventory,
             ActionLearning,
             Equipment,
+            Settings,
             ReturnToTitle
         }
 

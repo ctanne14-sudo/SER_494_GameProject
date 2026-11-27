@@ -11,6 +11,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case "nav.combos": return "Combo Loadouts";
                 case "nav.inventory": return "Inventory";
                 case "nav.equipment": return "Equipment";
+                case "nav.settings": return "Settings";
                 case "nav.title": return "Return to Title";
                 case "status.heading": return "Status Overview";
                 case "status.hp": return "HP";
@@ -119,6 +120,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case "equipment.equip": return "Equip";
                 case "equipment.equipped": return "Equipped";
                 case "equipment.none": return "No owned equipment in this category.";
+                case "settings.heading": return "Audio Settings";
+                case "settings.description": return "Adjust overall volume or balance music and sound effects. Changes apply immediately and are saved automatically.";
+                case "settings.controls": return "Esc / B / Right Click: Back    W / S or Up / Down: Select    A / D or Left / Right: Adjust";
                 case "title.unavailable": return "A title scene has not been connected yet.";
                 case "footer.controls": return "Esc / B / Right Click: Back    F / Enter / A / Left Click: Confirm    WASD / Arrows / D-pad: Navigate    Wheel / Right Stick: Scroll";
                 default: return key;
