@@ -27,6 +27,11 @@ namespace SER494.Gameplay.PlayerState.Tests
                 "_storage",
                 BindingFlags.Instance | BindingFlags.NonPublic);
 
+        private static readonly FieldInfo PermanentStorageField =
+            typeof(PlayerSaveService).GetField(
+                "_permanentProgressStorage",
+                BindingFlags.Instance | BindingFlags.NonPublic);
+
         private readonly List<GameObject> _createdObjects = new List<GameObject>();
         private string _saveDirectory;
 
@@ -73,6 +78,35 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(stateService.State, Is.SameAs(loaded.State));
             Assert.That(stateService.State, Is.Not.SameAs(beforeLoad));
             Assert.That(stateService.State.CurrentHealth, Is.EqualTo(64));
+        }
+
+        [Test]
+        public void CompletedBossAdventure_AwardsOneSkillPointAndRemovesActiveSlot()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+            PermanentStorageField.SetValue(
+                saveService,
+                new PermanentProgressStorage(_saveDirectory));
+            saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
+
+            while (!saveService.Exploration.AdventureRoute.BossCleared)
+            {
+                Assert.That(saveService.TryEnterAdventureRoom(0, out string enterError),
+                    Is.True, enterError);
+                Assert.That(saveService.TryCompleteAdventureRoom(
+                    enemyDefeated: true,
+                    out string completionError), Is.True, completionError);
+            }
+
+            bool completed = saveService.CompleteActiveAdventure(out string error);
+
+            Assert.That(completed, Is.True, error);
+            Assert.That(saveService.HasActiveSlot, Is.False);
+            Assert.That(saveService.InspectSlot(1).State, Is.EqualTo(SaveSlotState.Empty));
+            Assert.That(saveService.PermanentProgress.UnspentSkillPoints, Is.EqualTo(1));
+            Assert.That(saveService.PermanentProgress.CompletedAdventures, Has.Count.EqualTo(1));
+            Assert.That(saveService.PermanentProgress.CompletedAdventures[0].RoomsCleared,
+                Is.EqualTo(15));
         }
 
         [Test]

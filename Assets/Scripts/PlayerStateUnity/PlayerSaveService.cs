@@ -1,5 +1,6 @@
 using System;
 using System.IO;
+using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -128,7 +129,15 @@ namespace SER494.Gameplay.PlayerState.Unity
         public void BeginNewGameInSlot(int slotNumber, string initialSceneName)
         {
             RequireAuthority();
-            var proposed = new ExplorationSaveSnapshot { SceneName = initialSceneName };
+            string adventureId = Guid.NewGuid().ToString("N");
+            int routeSeed = BitConverter.ToInt32(
+                Guid.ParseExact(adventureId, "N").ToByteArray(),
+                0);
+            var proposed = new ExplorationSaveSnapshot
+            {
+                SceneName = initialSceneName,
+                AdventureRoute = AdventureRouteRules.CreateNew(adventureId, routeSeed)
+            };
 
             // Do not expose a half-created active run if the initial disk write fails.
             Storage.Save(slotNumber, RequirePlayerStateService().State, proposed);
@@ -214,6 +223,72 @@ namespace SER494.Gameplay.PlayerState.Unity
         {
             string key = CreateEncounterKey(sceneName, encounterInstanceId);
             return _exploration.DefeatedEncounterKeys.Contains(key);
+        }
+
+        public bool TryEnterAdventureRoom(int choiceIndex, out string validationError)
+        {
+            RequireAuthority();
+            return AdventureRouteRules.TryEnterChoice(
+                _exploration.AdventureRoute,
+                choiceIndex,
+                out validationError);
+        }
+
+        public bool TryCompleteAdventureRoom(
+            bool enemyDefeated,
+            out string validationError)
+        {
+            RequireAuthority();
+            return AdventureRouteRules.TryCompleteCurrentRoom(
+                _exploration.AdventureRoute,
+                enemyDefeated,
+                out validationError);
+        }
+
+        public bool IsActiveBossRoom =>
+            AdventureRouteRules.IsBossRoom(_exploration.AdventureRoute);
+
+        public bool CompleteActiveAdventure(out string validationError)
+        {
+            RequireAuthority();
+            if (!HasActiveSlot)
+            {
+                validationError = "There is no active Adventure save to complete.";
+                return false;
+            }
+
+            AdventureRouteSnapshot route = _exploration.AdventureRoute;
+            if (route == null || !route.BossCleared)
+            {
+                validationError = "The Dragon must be defeated before completing the Adventure.";
+                return false;
+            }
+
+            PlayerState state = RequirePlayerStateService().State;
+            PermanentProgressState proposed = PermanentProgressState.Restore(
+                PermanentProgress.Capture());
+            proposed.AddSkillPoints(1);
+            proposed.RecordCompletedAdventure(new CompletedAdventureSnapshot
+            {
+                AdventureId = route.AdventureId,
+                CompletedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
+                WeaponType = (int)state.AdventureWeaponType,
+                RoomsCleared = route.RoomsCleared,
+                EnemiesDefeated = route.EnemiesDefeated,
+                LearnedActionCount = state.ActionLibrary.OwnedActionIds.Count,
+                AwardedSkillPoints = 1
+            });
+
+            PermanentStorage.Save(proposed);
+            int completedSlot = ActiveSlotNumber;
+            Storage.Delete(completedSlot);
+            _permanentProgress = proposed;
+            ActiveSlotNumber = 0;
+            _exploration = new ExplorationSaveSnapshot();
+            _checkpointInteractionPending = false;
+            _restoreCheckpointOnNextSceneLoad = false;
+            validationError = null;
+            return true;
         }
 
         public void SetWorldObjectState(
@@ -355,7 +430,8 @@ namespace SER494.Gameplay.PlayerState.Unity
                 RotationZ = checkpoint.Rotation.z,
                 RotationW = checkpoint.Rotation.w,
                 DefeatedEncounterKeys = currentExploration.DefeatedEncounterKeys,
-                WorldObjectStates = currentExploration.WorldObjectStates
+                WorldObjectStates = currentExploration.WorldObjectStates,
+                AdventureRoute = currentExploration.AdventureRoute
             };
         }
 
