@@ -1610,37 +1610,15 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 definitions,
                 category,
                 CompatibleWeaponTypes.All);
+            CompatibleWeaponTypes adventureFilter = ToCompatibilityFlag(
+                state.AdventureWeaponType);
             AddAvailableActionFilter(
                 available,
                 definitions,
                 category,
-                CompatibleWeaponTypes.Greatsword);
-            AddAvailableActionFilter(
-                available,
-                definitions,
-                category,
-                CompatibleWeaponTypes.SwordAndShield);
-            AddAvailableActionFilter(
-                available,
-                definitions,
-                category,
-                CompatibleWeaponTypes.GlaiveAndShield);
-            AddAvailableActionFilter(
-                available,
-                definitions,
-                category,
-                CompatibleWeaponTypes.Bow);
-            AddAvailableActionFilter(
-                available,
-                definitions,
-                category,
-                CompatibleWeaponTypes.Bladeguard);
+                adventureFilter);
 
-            CompatibleWeaponTypes equippedFilter = CompatibleWeaponTypes.None;
-            if (TryGetEquippedWeaponType(state, out WeaponType equippedWeaponType))
-            {
-                equippedFilter = WeaponCompatibility.ToCompatibilityFlag(equippedWeaponType);
-            }
+            CompatibleWeaponTypes equippedFilter = adventureFilter;
 
             if (!_actionLibraryFilterInitialized)
             {
@@ -3488,6 +3466,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 foreach (WeaponDefinitionAsset asset in catalog.Weapons)
                 {
                     if (asset == null
+                        || asset.WeaponType != ToWeaponType(state.AdventureWeaponType)
                         || !state.Equipment.Owns(EquipmentCategory.Weapon, asset.WeaponId))
                     {
                         continue;
@@ -3725,8 +3704,35 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             PlayerEquipmentCatalogAsset catalog,
             string weaponId)
         {
+            if (!catalog.TryGetWeapon(weaponId, out WeaponDefinition weapon, out _)
+                || weapon.WeaponType != ToWeaponType(state.AdventureWeaponType))
+            {
+                return;
+            }
+
             state.Equipment.EquipWeapon(weaponId);
             FinishEquipmentChange(state, catalog, EquipmentSlot.Weapon);
+        }
+
+        private static CompatibleWeaponTypes ToCompatibilityFlag(
+            AdventureWeaponType weaponType)
+        {
+            return WeaponCompatibility.ToCompatibilityFlag(ToWeaponType(weaponType));
+        }
+
+        private static WeaponType ToWeaponType(AdventureWeaponType weaponType)
+        {
+            switch (weaponType)
+            {
+                case AdventureWeaponType.Greatsword:
+                    return WeaponType.Greatsword;
+                case AdventureWeaponType.SwordAndShield:
+                    return WeaponType.SwordAndShield;
+                case AdventureWeaponType.GlaiveAndShield:
+                    return WeaponType.GlaiveAndShield;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(weaponType));
+            }
         }
 
         private void EquipArmor(

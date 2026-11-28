@@ -1,4 +1,5 @@
 using System;
+using SER494.Gameplay.PlayerState;
 using SER494.Gameplay.PlayerState.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -14,14 +15,24 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private const string MainSelectedClass = "title-selected";
         private const string SlotSelectedClass = "load-slot-selected";
 
-        private enum Page { Main, SaveSlots, Settings, DeleteSlots, DeleteConfirmation }
+        private enum Page
+        {
+            Main,
+            SaveSlots,
+            WeaponSelection,
+            Settings,
+            DeleteSlots,
+            DeleteConfirmation
+        }
 
         private readonly Button[] _mainButtons = new Button[4];
         private readonly Button[] _slotButtons = new Button[PlayerSaveStorage.SlotCount];
+        private readonly Button[] _weaponButtons = new Button[3];
         private readonly Button[] _deleteSlotButtons = new Button[PlayerSaveStorage.SlotCount];
         private readonly Button[] _confirmationButtons = new Button[2];
         private VisualElement _mainPage;
         private VisualElement _loadPage;
+        private VisualElement _weaponSelectionPage;
         private VisualElement _settingsPage;
         private VisualElement _deleteSavePage;
         private VisualElement _deleteConfirmationOverlay;
@@ -34,6 +45,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private Page _page;
         private int _mainIndex;
         private int _slotIndex;
+        private int _weaponIndex;
+        private int _pendingNewAdventureSlot;
         private int _deleteSlotIndex;
         private int _confirmationIndex;
         private int _deleteConfirmationStage;
@@ -49,6 +62,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             VisualElement root = GetComponent<UIDocument>().rootVisualElement;
             _mainPage = root.Q<VisualElement>("mainMenuPage");
             _loadPage = root.Q<VisualElement>("loadGamePage");
+            _weaponSelectionPage = root.Q<VisualElement>("weaponSelectionPage");
             _settingsPage = root.Q<VisualElement>("settingsPage");
             _deleteSavePage = root.Q<VisualElement>("deleteSavePage");
             _deleteConfirmationOverlay = root.Q<VisualElement>("deleteConfirmationOverlay");
@@ -63,6 +77,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _mainButtons[1] = root.Q<Button>("loadGameButton");
             _mainButtons[2] = root.Q<Button>("settingsButton");
             _mainButtons[3] = root.Q<Button>("quitGameButton");
+            _weaponButtons[0] = root.Q<Button>("greatswordButton");
+            _weaponButtons[1] = root.Q<Button>("swordAndShieldButton");
+            _weaponButtons[2] = root.Q<Button>("glaiveAndShieldButton");
 
             for (int index = 0; index < PlayerSaveStorage.SlotCount; index++)
             {
@@ -82,6 +99,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _mainButtons[2].clicked += ShowSettingsPage;
             _mainButtons[3].clicked += QuitGame;
             root.Q<Button>("backToMainButton").clicked += ShowMainPage;
+            root.Q<Button>("backFromWeaponButton").clicked += ShowNewGameSlots;
             root.Q<Button>("backFromSettingsButton").clicked += ShowMainPage;
             root.Q<Button>("backFromDeleteButton").clicked += ShowSettingsPage;
             _deleteSaveButton.clicked += ShowDeleteSavePage;
@@ -92,6 +110,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 int captured = index;
                 RegisterPointerSelection(_mainButtons[index], () => SelectMain(captured));
+            }
+            for (int index = 0; index < _weaponButtons.Length; index++)
+            {
+                int captured = index;
+                _weaponButtons[index].clicked += () => StartSelectedAdventure(captured);
+                RegisterPointerSelection(_weaponButtons[index], () => SelectWeapon(captured));
             }
             RegisterPointerSelection(_deleteSaveButton, SelectSettings);
             RegisterPointerSelection(_confirmationButtons[0], () => SelectConfirmation(0));
@@ -132,6 +156,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 case Page.Main: SelectMain(Wrap(_mainIndex + movement, _mainButtons.Length)); break;
                 case Page.SaveSlots: SelectSlot(Wrap(_slotIndex + movement, _slotButtons.Length)); break;
+                case Page.WeaponSelection:
+                    SelectWeapon(Wrap(_weaponIndex + movement, _weaponButtons.Length));
+                    break;
                 case Page.DeleteSlots: SelectDeleteSlot(Wrap(_deleteSlotIndex + movement, _deleteSlotButtons.Length)); break;
                 case Page.DeleteConfirmation: SelectConfirmation(Wrap(_confirmationIndex + movement, 2)); break;
             }
@@ -143,6 +170,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 case Page.Main: ActivateMainSelection(); break;
                 case Page.SaveSlots: ChooseSlot(_slotIndex); break;
+                case Page.WeaponSelection: StartSelectedAdventure(_weaponIndex); break;
                 case Page.Settings: ShowDeleteSavePage(); break;
                 case Page.DeleteSlots: ChooseDeleteSlot(_deleteSlotIndex); break;
                 case Page.DeleteConfirmation:
@@ -160,6 +188,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case Page.DeleteSlots: ShowSettingsPage(); break;
                 case Page.Settings:
                 case Page.SaveSlots: ShowMainPage(); break;
+                case Page.WeaponSelection: ShowNewGameSlots(); break;
             }
         }
 
@@ -167,6 +196,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         {
             _mainPage.style.display = DisplayStyle.None;
             _loadPage.style.display = DisplayStyle.None;
+            _weaponSelectionPage.style.display = DisplayStyle.None;
             _settingsPage.style.display = DisplayStyle.None;
             _deleteSavePage.style.display = DisplayStyle.None;
             _deleteConfirmationOverlay.style.display = DisplayStyle.None;
@@ -208,10 +238,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _startingNewGame = startingNewGame;
             _overwriteConfirmationSlot = -1;
             _loadPage.style.display = DisplayStyle.Flex;
-            _slotPageHeading.text = startingNewGame ? "New Game" : "Load Game";
+            _slotPageHeading.text = startingNewGame
+                ? "New Adventure"
+                : "Continue Adventure";
             _message.text = startingNewGame
-                ? "Choose the save slot for this new game."
-                : "Choose a valid save slot. Empty or damaged slots cannot be loaded.";
+                ? "Choose an Adventure Record for this new run."
+                : "Choose a valid Adventure Record. Empty or damaged records cannot be loaded.";
             RefreshSlotButtons(_slotButtons);
             SelectSlot(0);
         }
@@ -236,19 +268,38 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (info.State != SaveSlotState.Empty && _overwriteConfirmationSlot != slotNumber)
             {
                 _overwriteConfirmationSlot = slotNumber;
-                _message.text = $"Slot {slotNumber} already contains progress. Confirm again to overwrite it.";
+                _message.text =
+                    $"Adventure Record {slotNumber} already contains progress. Confirm again to overwrite it.";
                 return;
             }
-            StartNewGame(slotNumber);
+            ShowWeaponSelection(slotNumber);
         }
 
-        private void StartNewGame(int slotNumber)
+        private void ShowWeaponSelection(int slotNumber)
+        {
+            HideAllPages();
+            _pendingNewAdventureSlot = slotNumber;
+            _page = Page.WeaponSelection;
+            _weaponSelectionPage.style.display = DisplayStyle.Flex;
+            SelectWeapon(0);
+        }
+
+        private void StartSelectedAdventure(int weaponIndex)
+        {
+            SelectWeapon(weaponIndex);
+            AdventureWeaponType weaponType = (AdventureWeaponType)weaponIndex;
+            StartNewGame(_pendingNewAdventureSlot, weaponType);
+        }
+
+        private void StartNewGame(
+            int slotNumber,
+            AdventureWeaponType weaponType)
         {
             try
             {
                 if (!PlayerStateService.TryGetActive(out PlayerStateService stateService))
                     throw new InvalidOperationException("Player state service is unavailable.");
-                stateService.StartNewGame();
+                stateService.StartNewGame(weaponType);
                 if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
                     throw new InvalidOperationException("Save service is unavailable.");
                 saveService.BeginNewGameInSlot(slotNumber, TitleMenuBootstrap.ExplorationSceneName);
@@ -297,7 +348,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             SaveSlotInfo info = saveService.InspectSlot(index + 1);
             if (info.State == SaveSlotState.Empty)
             {
-                _deleteMessage.text = $"Save Slot {index + 1} is already empty.";
+                _deleteMessage.text = $"Adventure Record {index + 1} is already empty.";
                 return;
             }
             _pendingDeleteSlot = index + 1;
@@ -313,8 +364,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             bool finalStage = _deleteConfirmationStage == 2;
             _deleteConfirmationTitle.text = finalStage ? "Final Confirmation" : "Delete Save Data?";
             _deleteConfirmationMessage.text = finalStage
-                ? $"Permanently delete Save Slot {_pendingDeleteSlot}? This cannot be undone."
-                : $"Delete Save Slot {_pendingDeleteSlot}? All saved data in this slot will be removed.";
+                ? $"Permanently delete Adventure Record {_pendingDeleteSlot}? This cannot be undone."
+                : $"Delete Adventure Record {_pendingDeleteSlot}? All saved data in this record will be removed.";
             _confirmationButtons[0].text = finalStage ? "Delete Permanently" : "Continue";
         }
 
@@ -334,7 +385,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 int deletedSlot = _pendingDeleteSlot;
                 saveService.DeleteSlot(deletedSlot);
                 CloseDeleteConfirmation();
-                _deleteMessage.text = $"Save Slot {deletedSlot} was deleted.";
+                _deleteMessage.text = $"Adventure Record {deletedSlot} was deleted.";
                 RefreshSlotButtons(_deleteSlotButtons);
                 SelectDeleteSlot(deletedSlot - 1);
             }
@@ -361,7 +412,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
             {
                 for (int index = 0; index < buttons.Length; index++)
-                    buttons[index].text = $"Save Slot {index + 1}\nUnavailable";
+                    buttons[index].text = $"Adventure Record {index + 1}\nUnavailable";
                 return;
             }
             for (int index = 0; index < buttons.Length; index++)
@@ -370,7 +421,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
 
         private static string FormatSlot(SaveSlotInfo info)
         {
-            string heading = $"Save Slot {info.SlotNumber}";
+            string heading = $"Adventure Record {info.SlotNumber}";
             switch (info.State)
             {
                 case SaveSlotState.Empty: return heading + "\nEmpty";
@@ -389,10 +440,10 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         {
             switch (info.State)
             {
-                case SaveSlotState.Empty: return $"Save Slot {info.SlotNumber} is empty.";
-                case SaveSlotState.Corrupted: return $"Save Slot {info.SlotNumber} is corrupted and cannot be loaded.";
-                case SaveSlotState.UnsupportedVersion: return $"Save Slot {info.SlotNumber} was created by an unsupported save version.";
-                default: return $"Save Slot {info.SlotNumber} is unavailable.";
+                case SaveSlotState.Empty: return $"Adventure Record {info.SlotNumber} is empty.";
+                case SaveSlotState.Corrupted: return $"Adventure Record {info.SlotNumber} is corrupted and cannot be loaded.";
+                case SaveSlotState.UnsupportedVersion: return $"Adventure Record {info.SlotNumber} was created by an unsupported save version.";
+                default: return $"Adventure Record {info.SlotNumber} is unavailable.";
             }
         }
 
@@ -432,6 +483,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_slotIndex != index) _overwriteConfirmationSlot = -1;
             _slotIndex = index;
             SelectButton(_slotButtons, index, SlotSelectedClass);
+        }
+
+        private void SelectWeapon(int index)
+        {
+            _weaponIndex = index;
+            SelectButton(_weaponButtons, index, MainSelectedClass);
         }
 
         private void SelectDeleteSlot(int index)

@@ -90,7 +90,8 @@ namespace SER494.Gameplay.PlayerState
         None,
         AlreadyOwned,
         InsufficientGold,
-        InsufficientMaterials
+        InsufficientMaterials,
+        IncompatibleWeaponType
     }
 
     public static class ProcessingShopService
@@ -108,6 +109,15 @@ namespace SER494.Gameplay.PlayerState
             if (recipe == null)
             {
                 throw new ArgumentNullException(nameof(recipe));
+            }
+
+            if (recipe.Category == EquipmentCategory.Weapon
+                && !AdventureWeaponRules.SupportsEquipmentId(
+                    playerState.AdventureWeaponType,
+                    recipe.EquipmentId))
+            {
+                failure = ProcessingCraftFailure.IncompatibleWeaponType;
+                return false;
             }
 
             if (playerState.Equipment.Owns(recipe.Category, recipe.EquipmentId))

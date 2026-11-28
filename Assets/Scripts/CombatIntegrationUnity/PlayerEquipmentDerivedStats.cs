@@ -27,7 +27,8 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             int materialRewardRollModifier = 0,
             double actionLearningChance = ActionLearningRewardRoller.LearnChance,
             string statefulAccessoryId = null,
-            int comboReconfigurationChargeBonus = 0)
+            int comboReconfigurationChargeBonus = 0,
+            double bonusActionLearningChance = 0d)
         {
             MaximumHealthBonus = maximumHealthBonus;
             AllDamageDealtModifier = allDamageDealtModifier;
@@ -47,6 +48,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             ActionLearningChance = actionLearningChance;
             StatefulAccessoryId = statefulAccessoryId;
             ComboReconfigurationChargeBonus = comboReconfigurationChargeBonus;
+            BonusActionLearningChance = bonusActionLearningChance;
         }
 
         public int MaximumHealthBonus { get; }
@@ -80,6 +82,8 @@ namespace SER494.Gameplay.CombatIntegration.Unity
         public int FlatVictoryGoldBonus { get; }
 
         public double ActionLearningChance { get; }
+
+        public double BonusActionLearningChance { get; }
 
         public string StatefulAccessoryId { get; }
 
@@ -119,6 +123,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             int flatVictoryGoldBonus = 0;
             int materialRewardRollModifier = 0;
             double actionLearningChance = ActionLearningRewardRoller.LearnChance;
+            double bonusActionLearningChance = 0d;
             string statefulAccessoryId = null;
             int comboReconfigurationChargeBonus = 0;
             var equippedSeriesCounts = new System.Collections.Generic.Dictionary<string, int>(
@@ -217,7 +222,8 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                                 defenseMultiplierBonus += 0.15d;
                                 break;
                             case "accessory.crystal-pendant":
-                                actionLearningChance = 0.70d;
+                                bonusActionLearningChance =
+                                    ActionLearningRewardRoller.CrystalPendantBonusChance;
                                 break;
                             case "accessory.gold-ring":
                                 materialRewardRollModifier -= 1;
@@ -298,7 +304,8 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 materialRewardRollModifier,
                 actionLearningChance,
                 statefulAccessoryId,
-                comboReconfigurationChargeBonus);
+                comboReconfigurationChargeBonus,
+                bonusActionLearningChance);
             validationError = null;
             return true;
         }

@@ -52,6 +52,8 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         private static PlayerSaveService _active;
         private PlayerSaveStorage _storage;
+        private PermanentProgressStorage _permanentProgressStorage;
+        private PermanentProgressState _permanentProgress;
         private ExplorationSaveSnapshot _exploration = new ExplorationSaveSnapshot();
         private bool _checkpointInteractionPending;
         private bool _restoreCheckpointOnNextSceneLoad;
@@ -68,8 +70,15 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         public ExplorationSaveSnapshot Exploration => _exploration.Clone();
 
+        public PermanentProgressState PermanentProgress =>
+            _permanentProgress ??= PermanentStorage.LoadOrCreate();
+
         private PlayerSaveStorage Storage => _storage ??= new PlayerSaveStorage(
             Path.Combine(Application.persistentDataPath, SaveDirectoryName));
+
+        private PermanentProgressStorage PermanentStorage =>
+            _permanentProgressStorage ??= new PermanentProgressStorage(
+                Path.Combine(Application.persistentDataPath, SaveDirectoryName));
 
         private void Awake()
         {
@@ -108,6 +117,12 @@ namespace SER494.Gameplay.PlayerState.Unity
             RequireAuthority();
             Storage.Save(slotNumber, RequirePlayerStateService().State, _exploration);
             ActiveSlotNumber = slotNumber;
+        }
+
+        public void SavePermanentProgress()
+        {
+            RequireAuthority();
+            PermanentStorage.Save(PermanentProgress);
         }
 
         public void BeginNewGameInSlot(int slotNumber, string initialSceneName)

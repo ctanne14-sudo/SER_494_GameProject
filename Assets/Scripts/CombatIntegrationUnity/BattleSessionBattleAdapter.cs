@@ -297,22 +297,23 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 definition.RollMaterials(
                     random,
                     checked(equipmentStats.MaterialRewardRollModifier + extraMaterialRolls));
-            if (!ActionLearningRewardRoller.TryRoll(
+            if (!ActionLearningRewardRoller.TryRollRewards(
                     playerState,
                     ComboActionCatalogAsset.LoadDefault(),
                     random,
                     equipmentStats.ActionLearningChance,
-                    out string learnedActionId,
+                    equipmentStats.BonusActionLearningChance,
+                    out IReadOnlyList<string> learnedActionIds,
                     out validationError))
             {
                 rewards = null;
                 return false;
             }
 
-            rewards = new BattleRewardSummary(
+            rewards = BattleRewardSummary.CreateWithLearnedActions(
                 equipmentStats.ApplyVictoryGoldModifiers(baseGold),
                 materials,
-                learnedActionId);
+                learnedActionIds);
             validationError = null;
             return true;
         }
@@ -387,11 +388,14 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 playerState.Inventory.Add(material.Key, material.Value);
             }
 
-            if (rewards.HasLearnedAction
-                && !playerState.ActionLibrary.Learn(rewards.LearnedActionId))
+            for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
             {
-                throw new InvalidOperationException(
-                    $"Action '{rewards.LearnedActionId}' was already learned before rewards were granted.");
+                string actionId = rewards.LearnedActionIds[index];
+                if (!playerState.ActionLibrary.Learn(actionId))
+                {
+                    throw new InvalidOperationException(
+                        $"Action '{actionId}' was already learned before rewards were granted.");
+                }
             }
         }
     }

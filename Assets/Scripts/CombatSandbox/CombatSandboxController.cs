@@ -1935,18 +1935,22 @@ namespace SER494.Gameplay.CombatSandbox
                 BattleRewardSummary.RedSilkMaterialId, "Red Silk");
             if (rewards.HasLearnedAction)
             {
-                string displayName = rewards.LearnedActionId;
                 ComboActionCatalogAsset catalog = ComboActionCatalogAsset.LoadDefault();
-                if (catalog != null
-                    && catalog.TryCreateDefinition(
-                        rewards.LearnedActionId,
-                        out ComboActionDefinition definition,
-                        out _))
+                for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
                 {
-                    displayName = definition.DisplayName;
-                }
+                    string actionId = rewards.LearnedActionIds[index];
+                    string displayName = actionId;
+                    if (catalog != null
+                        && catalog.TryCreateDefinition(
+                            actionId,
+                            out ComboActionDefinition definition,
+                            out _))
+                    {
+                        displayName = definition.DisplayName;
+                    }
 
-                rewardParts.Add($"New Action: {displayName}");
+                    rewardParts.Add($"New Action: {displayName}");
+                }
             }
 
             AppendLog(

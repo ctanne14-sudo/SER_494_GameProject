@@ -2,6 +2,67 @@ using System;
 
 namespace SER494.Gameplay.PlayerState
 {
+    public enum AdventureWeaponType
+    {
+        Greatsword = 0,
+        SwordAndShield = 1,
+        GlaiveAndShield = 2
+    }
+
+    public static class AdventureWeaponRules
+    {
+        public static bool SupportsEquipmentId(
+            AdventureWeaponType weaponType,
+            string equipmentId)
+        {
+            if (string.IsNullOrWhiteSpace(equipmentId))
+            {
+                return false;
+            }
+
+            switch (weaponType)
+            {
+                case AdventureWeaponType.Greatsword:
+                    return equipmentId.StartsWith(
+                        "weapon.greatsword.",
+                        StringComparison.Ordinal);
+                case AdventureWeaponType.SwordAndShield:
+                    return string.Equals(
+                            equipmentId,
+                            "weapon.sword-and-shield",
+                            StringComparison.Ordinal)
+                        || equipmentId.StartsWith(
+                            "weapon.sword-and-shield.",
+                            StringComparison.Ordinal);
+                case AdventureWeaponType.GlaiveAndShield:
+                    return string.Equals(
+                            equipmentId,
+                            "weapon.glaive-and-shield",
+                            StringComparison.Ordinal)
+                        || equipmentId.StartsWith(
+                            "weapon.glaive-and-shield.",
+                            StringComparison.Ordinal);
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(weaponType));
+            }
+        }
+
+        public static AdventureWeaponType InferFromEquipmentId(string equipmentId)
+        {
+            if (SupportsEquipmentId(AdventureWeaponType.SwordAndShield, equipmentId))
+            {
+                return AdventureWeaponType.SwordAndShield;
+            }
+
+            if (SupportsEquipmentId(AdventureWeaponType.GlaiveAndShield, equipmentId))
+            {
+                return AdventureWeaponType.GlaiveAndShield;
+            }
+
+            return AdventureWeaponType.Greatsword;
+        }
+    }
+
     public sealed class PlayerState
     {
         public PlayerState(
@@ -28,6 +89,7 @@ namespace SER494.Gameplay.PlayerState
             Equipment = new PlayerEquipmentState();
             ActionLibrary = new PlayerActionLibraryState();
             ComboLoadouts = new PlayerComboLoadoutCollection(initiallyUnlockedLoadoutSlots);
+            AdventureWeaponType = AdventureWeaponType.Greatsword;
         }
 
         public int CurrentHealth { get; private set; }
@@ -66,6 +128,18 @@ namespace SER494.Gameplay.PlayerState
         public PlayerActionLibraryState ActionLibrary { get; }
 
         public PlayerComboLoadoutCollection ComboLoadouts { get; }
+
+        public AdventureWeaponType AdventureWeaponType { get; private set; }
+
+        public void SetAdventureWeaponType(AdventureWeaponType weaponType)
+        {
+            if (!Enum.IsDefined(typeof(AdventureWeaponType), weaponType))
+            {
+                throw new ArgumentOutOfRangeException(nameof(weaponType));
+            }
+
+            AdventureWeaponType = weaponType;
+        }
 
         public void SetCurrentHealth(int value)
         {

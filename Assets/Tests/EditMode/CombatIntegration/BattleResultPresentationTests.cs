@@ -92,6 +92,28 @@ namespace SER494.Gameplay.CombatIntegration.Tests
         }
 
         [Test]
+        public void CrystalPendantReward_PresentsBothLearnedActions()
+        {
+            BattleRewardSummary rewards = BattleRewardSummary.CreateWithLearnedActions(
+                0,
+                null,
+                new[]
+                {
+                    HorizontalSlashActionId,
+                    "greatsword.opening.sweeping-slash"
+                });
+
+            BattleResultPresentation result = BattleResultPresentationFactory.Create(
+                BattleOutcome.PlayerVictory,
+                "Dungeon Guard",
+                rewards);
+
+            Assert.That(result.HasLearnedAction, Is.True);
+            Assert.That(result.LearnedActionName, Does.Contain("Horizontal Slash [O]"));
+            Assert.That(result.LearnedActionName, Does.Contain("Sweeping Slash [O]"));
+        }
+
+        [Test]
         public void OngoingOutcome_IsRejected()
         {
             Assert.That(

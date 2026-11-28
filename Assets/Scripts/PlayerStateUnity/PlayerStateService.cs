@@ -66,6 +66,17 @@ namespace SER494.Gameplay.PlayerState.Unity
             StartNewGame(initialValues);
         }
 
+        public void StartNewGame(AdventureWeaponType weaponType)
+        {
+            if (!IsAuthority)
+            {
+                throw new InvalidOperationException(
+                    "Only the active PlayerStateService can start a new game.");
+            }
+
+            ReplaceState(initialValues.CreateState(weaponType));
+        }
+
         public void StartNewGame(PlayerStateInitialValues values)
         {
             if (values == null)

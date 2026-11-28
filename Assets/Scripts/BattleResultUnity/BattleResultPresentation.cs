@@ -225,16 +225,25 @@ namespace SER494.Gameplay.BattleResult.Unity
             }
 
             ComboActionCatalogAsset catalog = ComboActionCatalogAsset.LoadDefault();
-            if (catalog != null
-                && catalog.TryCreateDefinition(
-                    rewards.LearnedActionId,
-                    out ComboActionDefinition definition,
-                    out _))
+            var names = new List<string>(rewards.LearnedActionIds.Count);
+            for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
             {
-                return definition.DisplayName;
+                string actionId = rewards.LearnedActionIds[index];
+                if (catalog != null
+                    && catalog.TryCreateDefinition(
+                        actionId,
+                        out ComboActionDefinition definition,
+                        out _))
+                {
+                    names.Add(definition.DisplayName);
+                }
+                else
+                {
+                    names.Add(FormatUnknownActionName(actionId));
+                }
             }
 
-            return FormatUnknownActionName(rewards.LearnedActionId);
+            return string.Join("\n", names);
         }
 
         private static string FormatUnknownActionName(string actionId)

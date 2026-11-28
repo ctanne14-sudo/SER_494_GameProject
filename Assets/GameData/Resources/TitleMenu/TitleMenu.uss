@@ -201,6 +201,36 @@
     border-bottom-color: rgb(219, 175, 99);
 }
 
+.weapon-choice-button {
+    height: 82px;
+    margin-bottom: 12px;
+    padding-left: 20px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    font-size: 17px;
+    color: rgb(221, 209, 179);
+    background-color: rgb(50, 50, 47);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(94, 82, 62);
+    border-right-color: rgb(94, 82, 62);
+    border-top-color: rgb(111, 95, 69);
+    border-bottom-color: rgb(69, 59, 46);
+}
+
+.weapon-choice-button:hover,
+.weapon-choice-button:focus,
+.weapon-choice-button.title-selected {
+    color: rgb(255, 235, 184);
+    background-color: rgb(89, 71, 45);
+    border-left-color: rgb(219, 175, 99);
+    border-right-color: rgb(219, 175, 99);
+    border-top-color: rgb(219, 175, 99);
+    border-bottom-color: rgb(219, 175, 99);
+}
+
 
 .settings-list {
     margin-top: 10px;
