@@ -1103,6 +1103,24 @@
     border-bottom-color: rgb(202, 160, 78);
 }
 
+.abandon-confirm-button {
+    color: rgb(244, 184, 162);
+    border-left-color: rgb(150, 78, 62);
+    border-right-color: rgb(150, 78, 62);
+    border-top-color: rgb(150, 78, 62);
+    border-bottom-color: rgb(150, 78, 62);
+}
+
+.abandon-confirm-button:focus,
+.abandon-confirm-button:hover {
+    color: rgb(255, 228, 211);
+    background-color: rgb(104, 50, 40);
+    border-left-color: rgb(221, 133, 105);
+    border-right-color: rgb(221, 133, 105);
+    border-top-color: rgb(221, 133, 105);
+    border-bottom-color: rgb(221, 133, 105);
+}
+
 .timeline-guide-dialog {
     width: 680px;
 }

@@ -390,6 +390,45 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void AbandonActiveAdventure_DeletesOnlyCurrentSlotAndPreservesPermanentProgress()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+            PermanentStorageField.SetValue(
+                saveService,
+                new PermanentProgressStorage(_saveDirectory));
+            saveService.PermanentProgress.AddSkillPoints(3);
+            saveService.SavePermanentProgress();
+
+            saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
+            saveService.BeginNewGameInSlot(2, "Floor1_Cell_A");
+            saveService.BeginNewGameInSlot(3, "Floor1_Cell_A");
+            saveService.LoadSlot(2);
+            saveService.SaveSlot(2);
+            Assert.That(File.Exists(Path.Combine(_saveDirectory, "save-slot-2.json.bak")), Is.True);
+
+            bool abandoned = saveService.TryAbandonActiveAdventure(out string error);
+
+            Assert.That(abandoned, Is.True, error);
+            Assert.That(saveService.HasActiveSlot, Is.False);
+            Assert.That(saveService.InspectSlot(1).State, Is.EqualTo(SaveSlotState.Valid));
+            Assert.That(saveService.InspectSlot(2).State, Is.EqualTo(SaveSlotState.Empty));
+            Assert.That(saveService.InspectSlot(3).State, Is.EqualTo(SaveSlotState.Valid));
+            Assert.That(saveService.PermanentProgress.UnspentSkillPoints, Is.EqualTo(3));
+            Assert.That(File.Exists(Path.Combine(_saveDirectory, "save-slot-2.json.bak")), Is.False);
+        }
+
+        [Test]
+        public void AbandonAdventureWithoutActiveSlot_IsRejected()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+
+            bool abandoned = saveService.TryAbandonActiveAdventure(out string error);
+
+            Assert.That(abandoned, Is.False);
+            Assert.That(error, Does.Contain("no active Adventure"));
+        }
+
+        [Test]
         public void BeginNewGame_ClearsPendingCheckpointInteractionFromPreviousRun()
         {
             (PlayerStateService _, PlayerSaveService saveService) = CreateServices();

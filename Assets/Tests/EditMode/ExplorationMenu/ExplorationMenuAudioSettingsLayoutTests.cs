@@ -16,6 +16,9 @@ namespace SER494.Gameplay.ExplorationMenu.Tests
 
             VisualElement root = layout.CloneTree();
             Assert.That(root.Q<Button>("settingsButton"), Is.Not.Null);
+            Button abandonButton = root.Q<Button>("abandonAdventureButton");
+            Assert.That(abandonButton, Is.Not.Null);
+            Assert.That(abandonButton.ClassListContains("danger-button"), Is.True);
 
             VisualElement standardContent = root.Q<VisualElement>("standardContentShell");
             VisualElement settingsContent = root.Q<VisualElement>("settingsContent");

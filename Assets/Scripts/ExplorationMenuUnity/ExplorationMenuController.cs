@@ -39,6 +39,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private Button _inventoryButton;
         private Button _equipmentButton;
         private Button _settingsButton;
+        private Button _abandonAdventureButton;
         private Button _returnToTitleButton;
         private Slider _masterVolumeSlider;
         private Slider _musicVolumeSlider;
@@ -128,6 +129,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _inventoryButton = _root.Q<Button>("inventoryButton");
             _equipmentButton = _root.Q<Button>("equipmentButton");
             _settingsButton = _root.Q<Button>("settingsButton");
+            _abandonAdventureButton = _root.Q<Button>("abandonAdventureButton");
             _returnToTitleButton = _root.Q<Button>("returnToTitleButton");
             _masterVolumeSlider = _root.Q<Slider>("masterVolumeSlider");
             _musicVolumeSlider = _root.Q<Slider>("musicVolumeSlider");
@@ -141,6 +143,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 || _pageScroll == null || _statusButton == null
                 || _comboButton == null || _inventoryButton == null
                 || _equipmentButton == null || _settingsButton == null
+                || _abandonAdventureButton == null
                 || _returnToTitleButton == null || _masterVolumeSlider == null
                 || _musicVolumeSlider == null || _sfxVolumeSlider == null)
             {
@@ -156,6 +159,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _sidebarButtons.Add(_inventoryButton);
             _sidebarButtons.Add(_equipmentButton);
             _sidebarButtons.Add(_settingsButton);
+            _sidebarButtons.Add(_abandonAdventureButton);
             _sidebarButtons.Add(_returnToTitleButton);
             _settingsSliders.Clear();
             _settingsSliders.Add(_masterVolumeSlider);
@@ -166,12 +170,14 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             RegisterButtonAction(_inventoryButton, OnInventoryClicked);
             RegisterButtonAction(_equipmentButton, OnEquipmentClicked);
             RegisterButtonAction(_settingsButton, OnSettingsClicked);
+            RegisterButtonAction(_abandonAdventureButton, OnAbandonAdventureClicked);
             RegisterButtonAction(_returnToTitleButton, OnReturnToTitleClicked);
             _statusButton.clicked += OnStatusClicked;
             _comboButton.clicked += OnCombosClicked;
             _inventoryButton.clicked += OnInventoryClicked;
             _equipmentButton.clicked += OnEquipmentClicked;
             _settingsButton.clicked += OnSettingsClicked;
+            _abandonAdventureButton.clicked += OnAbandonAdventureClicked;
             _returnToTitleButton.clicked += OnReturnToTitleClicked;
             _root.RegisterCallback<FocusInEvent>(OnFocusEntered, TrickleDown.TrickleDown);
             _root.style.display = DisplayStyle.None;
@@ -184,6 +190,10 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_inventoryButton != null) _inventoryButton.clicked -= OnInventoryClicked;
             if (_equipmentButton != null) _equipmentButton.clicked -= OnEquipmentClicked;
             if (_settingsButton != null) _settingsButton.clicked -= OnSettingsClicked;
+            if (_abandonAdventureButton != null)
+            {
+                _abandonAdventureButton.clicked -= OnAbandonAdventureClicked;
+            }
             if (_returnToTitleButton != null)
             {
                 _returnToTitleButton.clicked -= OnReturnToTitleClicked;
@@ -3789,6 +3799,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _inventoryButton.text = ExplorationMenuText.Get("nav.inventory");
             _equipmentButton.text = ExplorationMenuText.Get("nav.equipment");
             _settingsButton.text = ExplorationMenuText.Get("nav.settings");
+            _abandonAdventureButton.text = ExplorationMenuText.Get("nav.abandon");
             _returnToTitleButton.text = ExplorationMenuText.Get("nav.title");
             _root.Q<Label>("settingsPageTitle").text =
                 ExplorationMenuText.Get("settings.heading");
@@ -3803,6 +3814,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _inventoryButton.EnableInClassList("nav-selected", selected == _inventoryButton);
             _equipmentButton.EnableInClassList("nav-selected", selected == _equipmentButton);
             _settingsButton.EnableInClassList("nav-selected", selected == _settingsButton);
+            _abandonAdventureButton.EnableInClassList(
+                "nav-selected",
+                selected == _abandonAdventureButton);
             _returnToTitleButton.EnableInClassList(
                 "nav-selected",
                 selected == _returnToTitleButton);
@@ -3856,6 +3870,79 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
 
             CloseMenu();
             SceneManager.LoadScene(TitleMenuBootstrap.TitleSceneName);
+        }
+
+        private void OnAbandonAdventureClicked()
+        {
+            if (!_isOpen)
+            {
+                return;
+            }
+
+            ShowAbandonAdventureDialog();
+        }
+
+        private void ShowAbandonAdventureDialog()
+        {
+            CloseUnsavedChangesDialog();
+
+            var overlay = new VisualElement();
+            overlay.AddToClassList("unsaved-dialog-overlay");
+            var dialog = new VisualElement();
+            dialog.AddToClassList("unsaved-dialog");
+            overlay.Add(dialog);
+
+            var heading = new Label(ExplorationMenuText.Get("abandon.heading"));
+            heading.AddToClassList("unsaved-dialog-heading");
+            dialog.Add(heading);
+            var prompt = new Label(ExplorationMenuText.Get("abandon.prompt"));
+            prompt.AddToClassList("unsaved-dialog-prompt");
+            dialog.Add(prompt);
+
+            var actions = new VisualElement();
+            actions.AddToClassList("unsaved-dialog-actions");
+            dialog.Add(actions);
+
+            void ConfirmAbandonment()
+            {
+                if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
+                {
+                    prompt.text = "Save data is unavailable. The Adventure was not deleted.";
+                    prompt.AddToClassList("unsaved-dialog-error");
+                    return;
+                }
+
+                if (!saveService.TryAbandonActiveAdventure(out string validationError))
+                {
+                    prompt.text = validationError;
+                    prompt.AddToClassList("unsaved-dialog-error");
+                    return;
+                }
+
+                CloseMenu();
+                SceneManager.LoadScene(TitleMenuBootstrap.TitleSceneName);
+            }
+
+            var confirm = new Button(ConfirmAbandonment)
+            {
+                text = ExplorationMenuText.Get("abandon.confirm")
+            };
+            confirm.AddToClassList("unsaved-dialog-button");
+            confirm.AddToClassList("abandon-confirm-button");
+            actions.Add(confirm);
+            RegisterUnsavedDialogButton(confirm, ConfirmAbandonment);
+
+            var cancel = new Button(CloseUnsavedChangesDialog)
+            {
+                text = ExplorationMenuText.Get("abandon.cancel")
+            };
+            cancel.AddToClassList("unsaved-dialog-button");
+            actions.Add(cancel);
+            RegisterUnsavedDialogButton(cancel, CloseUnsavedChangesDialog);
+
+            _unsavedDialog = overlay;
+            _menuFrame.Add(overlay);
+            _root.schedule.Execute(() => cancel.Focus()).ExecuteLater(1);
         }
 
         private void ShowPageWhenChanged(MenuPage page)

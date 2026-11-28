@@ -14,6 +14,7 @@
                     <ui:Button name="equipmentButton" class="nav-button" />
                     <ui:Button name="settingsButton" class="nav-button" />
                     <ui:VisualElement class="nav-spacer" />
+                    <ui:Button name="abandonAdventureButton" class="nav-button danger-button" />
                     <ui:Button name="returnToTitleButton" class="nav-button danger-button" />
                 </ui:VisualElement>
                 <ui:VisualElement name="standardContentShell" class="menu-content-shell">

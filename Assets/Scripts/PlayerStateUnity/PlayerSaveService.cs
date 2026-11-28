@@ -423,6 +423,31 @@ namespace SER494.Gameplay.PlayerState.Unity
             }
         }
 
+        public bool TryAbandonActiveAdventure(out string validationError)
+        {
+            RequireAuthority();
+            if (!HasActiveSlot)
+            {
+                validationError = "There is no active Adventure to abandon.";
+                return false;
+            }
+
+            try
+            {
+                DeleteSlot(ActiveSlotNumber);
+                validationError = null;
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                validationError =
+                    $"The Adventure save could not be deleted: {exception.Message}";
+                return false;
+            }
+        }
+
         private void RequireAuthority()
         {
             if (!IsAuthority)
