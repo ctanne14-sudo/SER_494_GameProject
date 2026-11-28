@@ -210,6 +210,35 @@ namespace SER494.Gameplay.PlayerState.Unity
             return LoadSlot(ActiveSlotNumber);
         }
 
+        public bool TryRestoreAfterDefeat(out string validationError)
+        {
+            RequireAuthority();
+            if (!HasActiveSlot)
+            {
+                validationError =
+                    "Defeat recovery requires an active Adventure save slot.";
+                return false;
+            }
+
+            try
+            {
+                ReloadActiveSlot();
+                validationError = null;
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is FileNotFoundException
+                || exception is InvalidDataException
+                || exception is NotSupportedException
+                || exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                validationError =
+                    $"The latest Save Point could not be restored: {exception.Message}";
+                return false;
+            }
+        }
+
         public void MarkEncounterDefeated(string sceneName, string encounterInstanceId)
         {
             string key = CreateEncounterKey(sceneName, encounterInstanceId);

@@ -437,7 +437,10 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             if (CurrentSession.Outcome == BattleOutcome.PlayerDefeat)
             {
-                saveService.ReloadActiveSlot();
+                if (!saveService.TryRestoreAfterDefeat(out validationError))
+                {
+                    return false;
+                }
             }
             else if (CurrentSession.Outcome == BattleOutcome.Draw)
             {

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using NUnit.Framework;
 using SER494.Gameplay.PlayerState.Unity;
@@ -210,6 +211,99 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void DefeatRecovery_RestoresEntireAdventureCheckpoint()
+        {
+            const string unsavedActionId = "action.unsaved-battle-reward";
+            const string unsavedMaterialId = "material.unsaved-battle-reward";
+            const string unsavedAccessoryId = "accessory.unsaved-battle-reward";
+            (PlayerStateService stateService, PlayerSaveService saveService) =
+                CreateServices();
+            saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
+
+            CompleteSelectedRoom(saveService, 0, enemyDefeated: true);
+            CompleteSelectedRoom(saveService, 0, enemyDefeated: true);
+            int savePointChoice = saveService.Exploration.AdventureRoute.PendingChoices
+                .Select((choice, index) => new { choice, index })
+                .Single(item => item.choice.RoomType == AdventureRoomType.SavePoint)
+                .index;
+            Assert.That(
+                saveService.TryEnterAdventureRoom(savePointChoice, out string enterError),
+                Is.True,
+                enterError);
+            AdventureRoomSnapshot savedRoom =
+                saveService.Exploration.AdventureRoute.CurrentRoom.Clone();
+            saveService.SaveAtCheckpoint(new SavePointContext(
+                "Floor1_Cell_A",
+                "floor1-route-save-point",
+                new Vector3(3f, 0f, 4f),
+                Quaternion.identity));
+
+            stateService.State.Currencies.Add(PlayerCurrencyState.GoldCurrencyId, 250);
+            stateService.State.Inventory.Add(unsavedMaterialId, 3);
+            stateService.State.ActionLibrary.Learn(unsavedActionId);
+            stateService.State.Equipment.Grant(
+                EquipmentCategory.Accessory,
+                unsavedAccessoryId);
+            stateService.State.SetCurrentHealth(1);
+            saveService.MarkEncounterDefeated("Floor1_Cell_A", "unsaved-enemy");
+            saveService.SetWorldObjectState(
+                "Floor1_Cell_A",
+                "unsaved-pickup",
+                WorldObjectStateIds.Collected);
+            Assert.That(
+                saveService.TryCompleteAdventureRoom(
+                    enemyDefeated: false,
+                    out string completionError),
+                Is.True,
+                completionError);
+            Assert.That(
+                saveService.TryEnterAdventureRoom(0, out enterError),
+                Is.True,
+                enterError);
+
+            bool restored = saveService.TryRestoreAfterDefeat(out string restoreError);
+
+            Assert.That(restored, Is.True, restoreError);
+            Assert.That(stateService.State.Currencies.Gold, Is.Zero);
+            Assert.That(stateService.State.Inventory.GetCount(unsavedMaterialId), Is.Zero);
+            Assert.That(stateService.State.ActionLibrary.Owns(unsavedActionId), Is.False);
+            Assert.That(
+                stateService.State.Equipment.Owns(
+                    EquipmentCategory.Accessory,
+                    unsavedAccessoryId),
+                Is.False);
+            Assert.That(
+                stateService.State.CurrentHealth,
+                Is.EqualTo(stateService.State.MaximumHealth));
+            Assert.That(
+                saveService.IsEncounterDefeated("Floor1_Cell_A", "unsaved-enemy"),
+                Is.False);
+            Assert.That(
+                saveService.TryGetWorldObjectState(
+                    "Floor1_Cell_A",
+                    "unsaved-pickup",
+                    out _),
+                Is.False);
+            AdventureRouteSnapshot restoredRoute = saveService.Exploration.AdventureRoute;
+            Assert.That(restoredRoute.CurrentRoom, Is.Not.Null);
+            Assert.That(restoredRoute.CurrentRoom.RoomId, Is.EqualTo(savedRoom.RoomId));
+            Assert.That(restoredRoute.CurrentRoom.RoomType, Is.EqualTo(AdventureRoomType.SavePoint));
+            Assert.That(restoredRoute.RoomsCleared, Is.EqualTo(2));
+            Assert.That(restoredRoute.PendingChoices, Is.Empty);
+        }
+
+        [Test]
+        public void DefeatRecovery_WithoutActiveAdventureIsRejected()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+
+            bool restored = saveService.TryRestoreAfterDefeat(out string error);
+
+            Assert.That(restored, Is.False);
+            Assert.That(error, Does.Contain("active Adventure save slot"));
+        }
+
+        [Test]
         public void WorldObjectState_ReplacesByStableSceneObjectKeyAndCanBeCleared()
         {
             (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
@@ -337,6 +431,23 @@ namespace SER494.Gameplay.PlayerState.Tests
 
             StorageField.SetValue(saveService, new PlayerSaveStorage(_saveDirectory));
             return (stateService, saveService);
+        }
+
+        private static void CompleteSelectedRoom(
+            PlayerSaveService saveService,
+            int choiceIndex,
+            bool enemyDefeated)
+        {
+            Assert.That(
+                saveService.TryEnterAdventureRoom(choiceIndex, out string enterError),
+                Is.True,
+                enterError);
+            Assert.That(
+                saveService.TryCompleteAdventureRoom(
+                    enemyDefeated,
+                    out string completionError),
+                Is.True,
+                completionError);
         }
     }
 }
