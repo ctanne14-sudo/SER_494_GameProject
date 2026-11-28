@@ -126,6 +126,36 @@ namespace SER494.Gameplay.PlayerState.Unity
             PermanentStorage.Save(PermanentProgress);
         }
 
+        public bool TryPurchasePermanentUpgrade(
+            PermanentUpgradeType upgradeType,
+            out string validationError)
+        {
+            RequireAuthority();
+            PermanentProgressState proposed = PermanentProgressState.Restore(
+                PermanentProgress.Capture());
+            if (!proposed.TryPurchaseUpgrade(upgradeType))
+            {
+                validationError = "No unspent Skill Points are available.";
+                return false;
+            }
+
+            try
+            {
+                PermanentStorage.Save(proposed);
+                _permanentProgress = proposed;
+                validationError = null;
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                validationError =
+                    $"Permanent progress could not be saved: {exception.Message}";
+                return false;
+            }
+        }
+
         public void BeginNewGameInSlot(int slotNumber, string initialSceneName)
         {
             RequireAuthority();

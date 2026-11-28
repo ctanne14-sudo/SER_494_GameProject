@@ -125,12 +125,24 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         public PlayerState CreateState(AdventureWeaponType weaponType)
         {
+            return CreateState(weaponType, 0, 0, 0, 0);
+        }
+
+        public PlayerState CreateState(
+            AdventureWeaponType weaponType,
+            int maximumHealthBonus,
+            int maximumCombatStaminaBonus,
+            int attackBonus,
+            int defenseBonus)
+        {
             var state = new PlayerState(
-                maximumHealth,
+                checked(maximumHealth + maximumHealthBonus),
                 maximumMana,
-                maximumCombatStamina,
+                checked(maximumCombatStamina + maximumCombatStaminaBonus),
                 initiallyUnlockedLoadoutSlots,
-                baseStaminaRecoveryPerRound);
+                baseStaminaRecoveryPerRound,
+                attackBonus,
+                defenseBonus);
 
             state.SetAdventureWeaponType(weaponType);
             ApplyStartingEquipment(state, weaponType);

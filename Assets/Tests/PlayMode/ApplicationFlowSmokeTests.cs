@@ -188,11 +188,14 @@ namespace SER494.Gameplay.PlayModeTests
             Assert.That(document, Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("newGameButton"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("loadGameButton"), Is.Not.Null);
+            Assert.That(document.rootVisualElement.Q<Button>("permanentGrowthButton"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("settingsButton"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("quitGameButton"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("deleteSaveDataButton"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<Button>("deleteSlot1"), Is.Not.Null);
             Assert.That(document.rootVisualElement.Q<VisualElement>("deleteConfirmationOverlay"), Is.Not.Null);
+            Assert.That(document.rootVisualElement.Q<VisualElement>("permanentGrowthPage"), Is.Not.Null);
+            Assert.That(document.rootVisualElement.Q<VisualElement>("upgradeConfirmationOverlay"), Is.Not.Null);
 
             GameObject titleCamera = GameObject.Find("Title Camera");
             Assert.That(titleCamera, Is.Not.Null,

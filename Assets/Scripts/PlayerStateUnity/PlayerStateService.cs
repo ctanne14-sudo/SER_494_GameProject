@@ -77,6 +77,29 @@ namespace SER494.Gameplay.PlayerState.Unity
             ReplaceState(initialValues.CreateState(weaponType));
         }
 
+        public void StartNewGame(
+            AdventureWeaponType weaponType,
+            PermanentProgressState permanentProgress)
+        {
+            if (!IsAuthority)
+            {
+                throw new InvalidOperationException(
+                    "Only the active PlayerStateService can start a new game.");
+            }
+
+            if (permanentProgress == null)
+            {
+                throw new ArgumentNullException(nameof(permanentProgress));
+            }
+
+            ReplaceState(initialValues.CreateState(
+                weaponType,
+                permanentProgress.MaximumHealthBonus,
+                permanentProgress.MaximumStaminaBonus,
+                permanentProgress.AttackBonus,
+                permanentProgress.DefenseBonus));
+        }
+
         public void StartNewGame(PlayerStateInitialValues values)
         {
             if (values == null)

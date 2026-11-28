@@ -949,7 +949,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 weaponName =
                     $"{ExplorationMenuText.EquipmentName(weapon.WeaponId, weapon.DisplayName)}"
-                    + $"  |  ATK {weapon.WeaponAttack}";
+                    + $"  |  ATK {checked(weapon.WeaponAttack + state.PermanentAttackBonus)}";
             }
 
             AddValueRow(ExplorationMenuText.Get("status.weapon"), weaponName);
@@ -3583,7 +3583,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             string attack = catalog.TryGetWeapon(
                 state.Equipment.EquippedWeaponId,
                 out var weapon,
-                out _) ? weapon.WeaponAttack.ToString() : "—";
+                out _)
+                ? checked(weapon.WeaponAttack + state.PermanentAttackBonus).ToString()
+                : "—";
             string defense = TryGetEffectiveDefense(
                 state,
                 catalog,
@@ -4882,7 +4884,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 return false;
             }
 
-            defense = stats.ApplyDefenseMultiplier(baseDefense);
+            defense = stats.ApplyDefenseMultiplier(
+                checked(baseDefense + state.PermanentDefenseBonus));
             return true;
         }
 
@@ -4921,7 +4924,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         {
             return catalog.TryGetWeapon(state.Equipment.EquippedWeaponId, out var weapon, out _)
                 ? $"{ExplorationMenuText.EquipmentName(weapon.WeaponId, weapon.DisplayName)}"
-                    + $"  |  ATK {weapon.WeaponAttack}"
+                    + $"  |  ATK {checked(weapon.WeaponAttack + state.PermanentAttackBonus)}"
                 : "—";
         }
 

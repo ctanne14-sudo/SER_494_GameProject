@@ -50,6 +50,27 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void UpgradeRanks_HaveRequestedBonusesAndNoDesignCap()
+        {
+            var state = new PermanentProgressState();
+            state.AddSkillPoints(44);
+            for (int index = 0; index < 11; index++)
+            {
+                Assert.That(state.TryPurchaseUpgrade(PermanentUpgradeType.MaximumHealth), Is.True);
+                Assert.That(state.TryPurchaseUpgrade(PermanentUpgradeType.MaximumStamina), Is.True);
+                Assert.That(state.TryPurchaseUpgrade(PermanentUpgradeType.Attack), Is.True);
+                Assert.That(state.TryPurchaseUpgrade(PermanentUpgradeType.Defense), Is.True);
+            }
+
+            Assert.That(state.MaximumHealthRank, Is.EqualTo(11));
+            Assert.That(state.MaximumHealthBonus, Is.EqualTo(55));
+            Assert.That(state.MaximumStaminaBonus, Is.EqualTo(22));
+            Assert.That(state.AttackBonus, Is.EqualTo(11));
+            Assert.That(state.DefenseBonus, Is.EqualTo(11));
+            Assert.That(state.UnspentSkillPoints, Is.Zero);
+        }
+
+        [Test]
         public void SaveAndLoad_PreservesCompletedAdventureArchive()
         {
             var state = new PermanentProgressState();

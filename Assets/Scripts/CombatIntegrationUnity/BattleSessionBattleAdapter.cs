@@ -119,14 +119,15 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             derivedStats.ApplyPersistentMaximumHealth(playerState);
             derivedStats.ApplyPersistentMaximumCombatStamina(playerState);
-            defense = derivedStats.ApplyDefenseMultiplier(defense);
+            defense = derivedStats.ApplyDefenseMultiplier(
+                checked(defense + playerState.PermanentDefenseBonus));
 
             try
             {
                 CombatantState playerCombatant = PlayerBattleStateTransfer.CreateCombatant(
                         playerState,
                         "Player",
-                        weapon.WeaponAttack,
+                        checked(weapon.WeaponAttack + playerState.PermanentAttackBonus),
                         defense);
                 derivedStats.ApplyCombatModifiers(playerCombatant);
                 battle = new SoloComboBattleState(

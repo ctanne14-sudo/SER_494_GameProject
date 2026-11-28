@@ -52,7 +52,7 @@ namespace SER494.Gameplay.PlayerState
     [Serializable]
     public sealed class PlayerStateSnapshot
     {
-        public const int CurrentVersion = 4;
+        public const int CurrentVersion = 5;
 
         public int Version = CurrentVersion;
         public int CurrentHealth;
@@ -66,6 +66,8 @@ namespace SER494.Gameplay.PlayerState
         public int MaximumCombatStamina;
         public int CurrentCombatStamina;
         public int BaseStaminaRecoveryPerRound;
+        public int PermanentAttackBonus;
+        public int PermanentDefenseBonus;
         public List<IdAmountSnapshot> Inventory = new List<IdAmountSnapshot>();
         public List<IdAmountSnapshot> Currencies = new List<IdAmountSnapshot>();
         public PlayerEquipmentSnapshot Equipment = new PlayerEquipmentSnapshot();
@@ -98,6 +100,8 @@ namespace SER494.Gameplay.PlayerState
                 MaximumCombatStamina = state.MaximumCombatStamina,
                 CurrentCombatStamina = state.CurrentCombatStamina,
                 BaseStaminaRecoveryPerRound = state.BaseStaminaRecoveryPerRound,
+                PermanentAttackBonus = state.PermanentAttackBonus,
+                PermanentDefenseBonus = state.PermanentDefenseBonus,
                 Inventory = CaptureAmounts(state.Inventory.ItemCounts),
                 Currencies = CaptureAmounts(state.Currencies.Amounts),
                 Equipment = CaptureEquipment(state.Equipment),
@@ -159,12 +163,21 @@ namespace SER494.Gameplay.PlayerState
                 maximumCombatStamina,
                 nameof(snapshot.CurrentCombatStamina));
 
+            int permanentAttackBonus = snapshot.Version <= 4
+                ? 0
+                : snapshot.PermanentAttackBonus;
+            int permanentDefenseBonus = snapshot.Version <= 4
+                ? 0
+                : snapshot.PermanentDefenseBonus;
+
             var state = new PlayerState(
                 snapshot.BaseMaximumHealth,
                 snapshot.MaximumMana,
                 baseMaximumCombatStamina,
                 loadoutCount,
-                snapshot.BaseStaminaRecoveryPerRound);
+                snapshot.BaseStaminaRecoveryPerRound,
+                permanentAttackBonus,
+                permanentDefenseBonus);
 
             RestoreAmounts(snapshot.Inventory, state.Inventory.SetCount);
             RestoreAmounts(snapshot.Currencies, state.Currencies.Add);

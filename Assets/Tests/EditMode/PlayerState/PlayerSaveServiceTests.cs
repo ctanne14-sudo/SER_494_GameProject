@@ -111,6 +111,27 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void PurchasePermanentUpgrade_SavesTheIrreversibleRankChange()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+            var permanentStorage = new PermanentProgressStorage(_saveDirectory);
+            PermanentStorageField.SetValue(saveService, permanentStorage);
+            saveService.PermanentProgress.AddSkillPoints(1);
+            saveService.SavePermanentProgress();
+
+            bool purchased = saveService.TryPurchasePermanentUpgrade(
+                PermanentUpgradeType.MaximumHealth,
+                out string error);
+
+            Assert.That(purchased, Is.True, error);
+            Assert.That(saveService.PermanentProgress.UnspentSkillPoints, Is.Zero);
+            Assert.That(saveService.PermanentProgress.MaximumHealthRank, Is.EqualTo(1));
+            PermanentProgressState restored = permanentStorage.Load();
+            Assert.That(restored.UnspentSkillPoints, Is.Zero);
+            Assert.That(restored.MaximumHealthRank, Is.EqualTo(1));
+        }
+
+        [Test]
         public void FailedLoad_DoesNotReplaceAuthoritativePlayerState()
         {
             (PlayerStateService stateService, PlayerSaveService saveService) =

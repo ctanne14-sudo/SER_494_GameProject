@@ -70,7 +70,9 @@ namespace SER494.Gameplay.PlayerState
             int maximumMana,
             int maximumCombatStamina,
             int initiallyUnlockedLoadoutSlots = 1,
-            int baseStaminaRecoveryPerRound = 10)
+            int baseStaminaRecoveryPerRound = 10,
+            int permanentAttackBonus = 0,
+            int permanentDefenseBonus = 0)
         {
             BaseMaximumHealth = RequirePositive(maximumHealth, nameof(maximumHealth));
             MaximumMana = RequireNonNegative(maximumMana, nameof(maximumMana));
@@ -80,6 +82,12 @@ namespace SER494.Gameplay.PlayerState
             BaseStaminaRecoveryPerRound = RequireNonNegative(
                 baseStaminaRecoveryPerRound,
                 nameof(baseStaminaRecoveryPerRound));
+            PermanentAttackBonus = RequireNonNegative(
+                permanentAttackBonus,
+                nameof(permanentAttackBonus));
+            PermanentDefenseBonus = RequireNonNegative(
+                permanentDefenseBonus,
+                nameof(permanentDefenseBonus));
             CurrentHealth = MaximumHealth;
             CurrentMana = MaximumMana;
             CurrentCombatStamina = MaximumCombatStamina;
@@ -118,6 +126,12 @@ namespace SER494.Gameplay.PlayerState
         // Persistent base value. Equipment and battle statuses can modify the
         // actual recovery used by an individual battle without mutating this value.
         public int BaseStaminaRecoveryPerRound { get; }
+
+        // These values are captured when an Adventure begins. They remain part of
+        // that run even if the global permanent profile changes later.
+        public int PermanentAttackBonus { get; }
+
+        public int PermanentDefenseBonus { get; }
 
         public PlayerInventoryState Inventory { get; }
 

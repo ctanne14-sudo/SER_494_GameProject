@@ -60,6 +60,11 @@ namespace SER494.Gameplay.PlayerState.Unity
 
     public sealed class PermanentProgressState
     {
+        public const int MaximumHealthBonusPerRank = 5;
+        public const int MaximumStaminaBonusPerRank = 2;
+        public const int AttackBonusPerRank = 1;
+        public const int DefenseBonusPerRank = 1;
+
         private readonly List<CompletedAdventureSnapshot> _completedAdventures;
 
         internal PermanentProgressState(
@@ -110,6 +115,16 @@ namespace SER494.Gameplay.PlayerState.Unity
         public int DefenseRank { get; private set; }
 
         public IReadOnlyList<CompletedAdventureSnapshot> CompletedAdventures { get; }
+
+        public int MaximumHealthBonus => checked(
+            MaximumHealthRank * MaximumHealthBonusPerRank);
+
+        public int MaximumStaminaBonus => checked(
+            MaximumStaminaRank * MaximumStaminaBonusPerRank);
+
+        public int AttackBonus => checked(AttackRank * AttackBonusPerRank);
+
+        public int DefenseBonus => checked(DefenseRank * DefenseBonusPerRank);
 
         public void AddSkillPoints(int amount)
         {

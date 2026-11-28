@@ -72,6 +72,25 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void StartNewGame_AppliesPermanentBonusesToNewAdventureSnapshot()
+        {
+            PlayerStateService service = CreateService("Player State");
+            var progress = new PermanentProgressState();
+            progress.AddSkillPoints(4);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.MaximumHealth), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.MaximumStamina), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.Attack), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.Defense), Is.True);
+
+            service.StartNewGame(AdventureWeaponType.SwordAndShield, progress);
+
+            Assert.That(service.State.MaximumHealth, Is.EqualTo(505));
+            Assert.That(service.State.MaximumCombatStamina, Is.EqualTo(102));
+            Assert.That(service.State.PermanentAttackBonus, Is.EqualTo(1));
+            Assert.That(service.State.PermanentDefenseBonus, Is.EqualTo(1));
+        }
+
+        [Test]
         public void InitialValues_CreateStartingEquipmentItemsActionsAndEmptyLoadout()
         {
             PlayerState state = new PlayerStateInitialValues().CreateState();
