@@ -90,6 +90,10 @@ namespace SER494.Gameplay.PlayerState.Tests
                 new PermanentProgressStorage(_saveDirectory));
             saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
 
+            Assert.That(saveService.TryCompleteAdventureRoom(
+                enemyDefeated: false,
+                out string prologueError), Is.True, prologueError);
+
             while (!saveService.Exploration.AdventureRoute.BossCleared)
             {
                 Assert.That(saveService.TryEnterAdventureRoom(0, out string enterError),
@@ -108,6 +112,27 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(saveService.PermanentProgress.CompletedAdventures, Has.Count.EqualTo(1));
             Assert.That(saveService.PermanentProgress.CompletedAdventures[0].RoomsCleared,
                 Is.EqualTo(15));
+        }
+
+        [Test]
+        public void PrologueProgress_IsSavedBeforeFirstFormalRoom()
+        {
+            (PlayerStateService _, PlayerSaveService saveService) = CreateServices();
+            saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
+
+            Assert.That(saveService.TryMarkAdventurePrologueViewed(out string viewError),
+                Is.True, viewError);
+            Assert.That(saveService.TryCompleteAdventureRoom(
+                enemyDefeated: false,
+                out string exitError), Is.True, exitError);
+
+            LoadedPlayerSave restored = saveService.LoadSlot(1);
+            AdventureRouteSnapshot route = restored.Exploration.AdventureRoute;
+            Assert.That(route.PrologueViewed, Is.True);
+            Assert.That(route.CurrentRoom, Is.Null);
+            Assert.That(route.PendingChoices, Has.Count.EqualTo(3));
+            Assert.That(route.RoomsCleared, Is.Zero);
+            Assert.That(route.EnemiesDefeated, Is.Zero);
         }
 
         [Test]
@@ -241,6 +266,9 @@ namespace SER494.Gameplay.PlayerState.Tests
                 CreateServices();
             saveService.BeginNewGameInSlot(1, "Floor1_Cell_A");
 
+            Assert.That(saveService.TryCompleteAdventureRoom(
+                enemyDefeated: false,
+                out string prologueError), Is.True, prologueError);
             CompleteSelectedRoom(saveService, 0, enemyDefeated: true);
             CompleteSelectedRoom(saveService, 0, enemyDefeated: true);
             int savePointChoice = saveService.Exploration.AdventureRoute.PendingChoices

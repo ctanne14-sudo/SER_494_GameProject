@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SER494.Gameplay.Combat.Authoring.SoloCombo;
 using SER494.Gameplay.CombatIntegration.Unity;
+using SER494.Gameplay.ExplorationMenu.Unity;
 using SER494.Gameplay.PlayerState.Unity;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -25,6 +26,13 @@ public sealed class AdventureRoomFlow : MonoBehaviour
     private float _previousTimeScale;
     private CursorLockMode _previousCursorLockMode;
     private bool _previousCursorVisible;
+    private bool _previousInputGate;
+
+    private const string PrologueTitle = "The Prisoner Awakens";
+    private const string PrologueBody =
+        "Cold stone. Rusted bars. No memory of how you arrived.\n\n"
+        + "Beyond the cell lies the only path forward. Prepare yourself, "
+        + "then find the exit.";
 
     public static bool TryLeaveCurrentRoom()
     {
@@ -95,14 +103,28 @@ public sealed class AdventureRoomFlow : MonoBehaviour
 
     private void Update()
     {
+        bool showingPrologue = ShouldShowPrologue();
         IReadOnlyList<AdventureRoomSnapshot> choices = GetChoices();
-        if (choices.Count == 0 || _selectionInProgress)
+        if ((choices.Count == 0 && !showingPrologue) || _selectionInProgress)
         {
             RestoreInteraction();
             return;
         }
 
         PauseInteraction();
+
+        bool confirm = Keyboard.current != null
+                && (Keyboard.current.enterKey.wasPressedThisFrame
+                    || Keyboard.current.fKey.wasPressedThisFrame)
+            || Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
+        if (showingPrologue)
+        {
+            if (confirm)
+            {
+                DismissPrologue();
+            }
+            return;
+        }
 
         bool previous = Keyboard.current != null
                 && (Keyboard.current.aKey.wasPressedThisFrame
@@ -121,10 +143,6 @@ public sealed class AdventureRoomFlow : MonoBehaviour
             _selectedChoice = (_selectedChoice + 1) % choices.Count;
         }
 
-        bool confirm = Keyboard.current != null
-                && (Keyboard.current.enterKey.wasPressedThisFrame
-                    || Keyboard.current.fKey.wasPressedThisFrame)
-            || Gamepad.current != null && Gamepad.current.buttonSouth.wasPressedThisFrame;
         if (confirm)
         {
             SelectChoice(_selectedChoice);
@@ -133,50 +151,146 @@ public sealed class AdventureRoomFlow : MonoBehaviour
 
     private void OnGUI()
     {
+        int previousDepth = GUI.depth;
+        GUI.depth = -1000;
+        bool showingPrologue = ShouldShowPrologue();
         IReadOnlyList<AdventureRoomSnapshot> choices = GetChoices();
-        if (choices.Count > 0 && !_selectionInProgress)
+        if ((showingPrologue || choices.Count > 0) && !_selectionInProgress)
         {
-            float width = Mathf.Min(920f, Screen.width - 80f);
-            float height = 300f;
+            DrawFullScreenBackdrop();
+        }
+
+        if (showingPrologue && !_selectionInProgress)
+        {
+            DrawPrologue();
+        }
+        else if (choices.Count > 0 && !_selectionInProgress)
+        {
+            float width = Mathf.Min(1180f, Screen.width - 80f);
+            float height = Mathf.Min(620f, Screen.height - 80f);
             Rect frame = new Rect(
                 (Screen.width - width) * 0.5f,
                 (Screen.height - height) * 0.5f,
                 width,
                 height);
-            GUI.Box(frame, GUIContent.none);
-            GUI.Label(new Rect(frame.x + 30f, frame.y + 22f, width - 60f, 40f),
+            DrawPanel(frame);
+            GUI.Label(new Rect(frame.x + 40f, frame.y + 50f, width - 80f, 52f),
                 $"Choose Room {choices[0].FloorNumber}-{choices[0].RoomNumber}",
-                CreateStyle(26, TextAnchor.MiddleCenter));
+                CreateStyle(ScaleFont(38), TextAnchor.MiddleCenter));
+            GUI.Label(new Rect(frame.x + 40f, frame.y + 110f, width - 80f, 34f),
+                "Choose the next destination for this Adventure.",
+                CreateStyle(ScaleFont(20), TextAnchor.MiddleCenter));
 
-            float buttonWidth = (width - 80f) / choices.Count;
+            float buttonsWidth = width - 100f;
+            float gap = 16f;
+            float buttonWidth = (buttonsWidth - gap * (choices.Count - 1)) / choices.Count;
             for (int index = 0; index < choices.Count; index++)
             {
                 AdventureRoomSnapshot choice = choices[index];
                 Rect button = new Rect(
-                    frame.x + 30f + index * (buttonWidth + 10f),
-                    frame.y + 90f,
+                    frame.x + 50f + index * (buttonWidth + gap),
+                    frame.y + 190f,
                     buttonWidth,
-                    130f);
+                    230f);
                 Color previousColor = GUI.backgroundColor;
                 GUI.backgroundColor = index == _selectedChoice
                     ? new Color(0.66f, 0.48f, 0.23f)
-                    : new Color(0.25f, 0.23f, 0.2f);
-                if (GUI.Button(button, $"{RoomTypeLabel(choice.RoomType)}\n\n{choice.DisplayName}"))
+                    : new Color(0.20f, 0.18f, 0.16f);
+                if (GUI.Button(
+                    button,
+                    $"{RoomTypeLabel(choice.RoomType)}\n\n{choice.DisplayName}",
+                    CreateButtonStyle(ScaleFont(24))))
                 {
                     SelectChoice(index);
                 }
                 GUI.backgroundColor = previousColor;
             }
 
-            GUI.Label(new Rect(frame.x + 20f, frame.yMax - 50f, width - 40f, 30f),
+            GUI.Label(new Rect(frame.x + 30f, frame.yMax - 70f, width - 60f, 34f),
                 "A / D or Left / Right: Select     Enter / F / A: Confirm",
-                CreateStyle(15, TextAnchor.MiddleCenter));
+                CreateStyle(ScaleFont(17), TextAnchor.MiddleCenter));
         }
 
         if (!string.IsNullOrWhiteSpace(_message) && Time.unscaledTime < _messageUntil)
         {
             Rect message = new Rect((Screen.width - 620f) * 0.5f, Screen.height - 110f, 620f, 54f);
             GUI.Box(message, _message);
+        }
+
+        GUI.depth = previousDepth;
+    }
+
+    private void DrawPrologue()
+    {
+        float width = Mathf.Min(900f, Screen.width - 80f);
+        float height = Mathf.Min(560f, Screen.height - 80f);
+        Rect frame = new Rect(
+            (Screen.width - width) * 0.5f,
+            (Screen.height - height) * 0.5f,
+            width,
+            height);
+        DrawPanel(frame);
+        GUI.Label(new Rect(frame.x + 60f, frame.y + 70f, width - 120f, 60f),
+            PrologueTitle,
+            CreateStyle(38, TextAnchor.MiddleCenter));
+        GUI.Label(new Rect(frame.x + 90f, frame.y + 165f, width - 180f, 190f),
+            PrologueBody,
+            CreateStyle(22, TextAnchor.UpperCenter));
+
+        Rect continueButton = new Rect(frame.center.x - 150f, frame.yMax - 120f, 300f, 58f);
+        Color previousColor = GUI.backgroundColor;
+        GUI.backgroundColor = new Color(0.66f, 0.48f, 0.23f);
+        if (GUI.Button(continueButton, "Continue"))
+        {
+            DismissPrologue();
+        }
+        GUI.backgroundColor = previousColor;
+        GUI.Label(new Rect(frame.x + 40f, frame.yMax - 52f, width - 80f, 28f),
+            "Enter / F / A: Continue",
+            CreateStyle(14, TextAnchor.MiddleCenter));
+    }
+
+    private static void DrawFullScreenBackdrop()
+    {
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.025f, 0.025f, 0.035f, 1f);
+        GUI.DrawTexture(new Rect(0f, 0f, Screen.width, Screen.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+    }
+
+    private static void DrawPanel(Rect frame)
+    {
+        Color previousColor = GUI.color;
+        GUI.color = new Color(0.08f, 0.07f, 0.06f, 1f);
+        GUI.DrawTexture(frame, Texture2D.whiteTexture);
+        GUI.color = new Color(0.66f, 0.48f, 0.23f, 1f);
+        const float border = 4f;
+        GUI.DrawTexture(new Rect(frame.x, frame.y, frame.width, border), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(frame.x, frame.yMax - border, frame.width, border), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(frame.x, frame.y, border, frame.height), Texture2D.whiteTexture);
+        GUI.DrawTexture(new Rect(frame.xMax - border, frame.y, border, frame.height), Texture2D.whiteTexture);
+        GUI.color = previousColor;
+    }
+
+    private bool ShouldShowPrologue()
+    {
+        if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
+        {
+            return false;
+        }
+
+        AdventureRouteSnapshot route = saveService.Exploration.AdventureRoute;
+        return route?.CurrentRoom?.RoomType == AdventureRoomType.Prologue
+            && !route.PrologueViewed;
+    }
+
+    private void DismissPrologue()
+    {
+        string error = "The active Adventure save is unavailable.";
+        if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService)
+            || !saveService.TryMarkAdventurePrologueViewed(out error))
+        {
+            ShowMessage(error);
         }
     }
 
@@ -229,9 +343,11 @@ public sealed class AdventureRoomFlow : MonoBehaviour
         _previousTimeScale = Time.timeScale;
         _previousCursorLockMode = Cursor.lockState;
         _previousCursorVisible = Cursor.visible;
+        _previousInputGate = ExplorationMenuInputGate.IsOpen;
         Time.timeScale = 0f;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
+        ExplorationMenuInputGate.SetModalOpen(true);
         _interactionPaused = true;
     }
 
@@ -245,6 +361,7 @@ public sealed class AdventureRoomFlow : MonoBehaviour
         Time.timeScale = _previousTimeScale;
         Cursor.lockState = _previousCursorLockMode;
         Cursor.visible = _previousCursorVisible;
+        ExplorationMenuInputGate.SetModalOpen(_previousInputGate);
         _interactionPaused = false;
     }
 
@@ -259,6 +376,27 @@ public sealed class AdventureRoomFlow : MonoBehaviour
         };
     }
 
+    private static GUIStyle CreateButtonStyle(int fontSize)
+    {
+        return new GUIStyle(GUI.skin.button)
+        {
+            fontSize = fontSize,
+            alignment = TextAnchor.MiddleCenter,
+            wordWrap = true,
+            padding = new RectOffset(18, 18, 18, 18),
+            normal = { textColor = new Color(0.95f, 0.87f, 0.66f) },
+            hover = { textColor = Color.white },
+            active = { textColor = Color.white },
+            focused = { textColor = Color.white }
+        };
+    }
+
+    private static int ScaleFont(int baseSize)
+    {
+        float scale = Mathf.Clamp(Screen.height / 1080f, 1f, 1.35f);
+        return Mathf.RoundToInt(baseSize * scale);
+    }
+
     private static string RoomTypeLabel(AdventureRoomType roomType)
     {
         switch (roomType)
@@ -269,17 +407,35 @@ public sealed class AdventureRoomFlow : MonoBehaviour
             case AdventureRoomType.SavePointProcessingShop: return "Save Point + Shop";
             case AdventureRoomType.ProcessingShop: return "Processing Shop";
             case AdventureRoomType.BossBattle: return "Boss Battle";
+            case AdventureRoomType.Prologue: return "Prologue";
             default: return roomType.ToString();
         }
     }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void EnsureController()
+    internal static string GetRoomTypeLabel(AdventureRoomType roomType)
     {
-        if (IsAdventureScene(SceneManager.GetActiveScene().name)
+        return RoomTypeLabel(roomType);
+    }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+    private static void RegisterSceneLoadedCallback()
+    {
+        SceneManager.sceneLoaded -= HandleSceneLoaded;
+        SceneManager.sceneLoaded += HandleSceneLoaded;
+    }
+
+    private static void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
+    {
+        EnsureController(scene.name);
+        AdventureRoomRuntimeBootstrap.ConfigureCurrentRoom(scene.name);
+    }
+
+    private static void EnsureController(string sceneName)
+    {
+        if (IsAdventureScene(sceneName)
             && UnityEngine.Object.FindAnyObjectByType<AdventureRoomFlow>() == null
             && PlayerSaveService.TryGetActive(out PlayerSaveService saveService)
-            && saveService.HasActiveSlot)
+            && saveService.Exploration.AdventureRoute != null)
         {
             new GameObject("Adventure Room Flow").AddComponent<AdventureRoomFlow>();
         }
@@ -298,14 +454,156 @@ public sealed class AdventureRoomFlow : MonoBehaviour
     }
 }
 
+public sealed class AdventureRoomExitAction : Action
+{
+    private AdventureRoomSnapshot _room;
+    private Renderer[] _gateRenderers = Array.Empty<Renderer>();
+    private bool _showPrompt;
+    private bool _lastUnlocked;
+
+    public void Configure(AdventureRoomSnapshot room, Renderer[] gateRenderers)
+    {
+        _room = room;
+        _gateRenderers = gateRenderers ?? Array.Empty<Renderer>();
+        RefreshAppearance(true);
+    }
+
+    public override void action(PlayerInteractor interactor)
+    {
+        AdventureRoomFlow.TryLeaveCurrentRoom();
+    }
+
+    public override void showUI(bool show)
+    {
+        _showPrompt = show;
+    }
+
+    private void Update()
+    {
+        RefreshAppearance(false);
+    }
+
+    private void OnGUI()
+    {
+        if (!_showPrompt || ExplorationMenuInputGate.IsOpen || _room == null)
+        {
+            return;
+        }
+
+        bool unlocked = IsUnlocked();
+        string prompt = unlocked
+            ? "E / A  Choose Next Room"
+            : "Defeat the enemy to unlock the exit";
+        Rect frame = new Rect((Screen.width - 500f) * 0.5f, Screen.height - 125f, 500f, 50f);
+        GUI.Box(frame, prompt);
+    }
+
+    private void RefreshAppearance(bool force)
+    {
+        bool unlocked = IsUnlocked();
+        if (!force && unlocked == _lastUnlocked)
+        {
+            return;
+        }
+
+        _lastUnlocked = unlocked;
+        Color color = unlocked
+            ? new Color(0.72f, 0.52f, 0.19f)
+            : new Color(0.31f, 0.12f, 0.09f);
+        for (int index = 0; index < _gateRenderers.Length; index++)
+        {
+            if (_gateRenderers[index] != null)
+            {
+                _gateRenderers[index].material.color = color;
+            }
+        }
+    }
+
+    private bool IsUnlocked()
+    {
+        if (_room == null || !IsBattleRoom(_room.RoomType))
+        {
+            return true;
+        }
+
+        return PlayerSaveService.TryGetActive(out PlayerSaveService saveService)
+            && saveService.IsEncounterDefeated(
+                SceneManager.GetActiveScene().name,
+                _room.RoomId);
+    }
+
+    private static bool IsBattleRoom(AdventureRoomType roomType)
+    {
+        return roomType == AdventureRoomType.NormalBattle
+            || roomType == AdventureRoomType.EliteBattle
+            || roomType == AdventureRoomType.BossBattle;
+    }
+}
+
+public sealed class AdventureRoomPresentation : MonoBehaviour
+{
+    private AdventureRoomSnapshot _room;
+    private float _visibleUntil;
+
+    public void Configure(AdventureRoomSnapshot room)
+    {
+        _room = room;
+        _visibleUntil = Time.unscaledTime + 6f;
+    }
+
+    private void OnGUI()
+    {
+        if (_room == null || Time.unscaledTime >= _visibleUntil)
+        {
+            return;
+        }
+
+        Rect frame = new Rect((Screen.width - 620f) * 0.5f, 25f, 620f, 70f);
+        GUI.Box(frame, GUIContent.none);
+        var style = new GUIStyle(GUI.skin.label)
+        {
+            alignment = TextAnchor.MiddleCenter,
+            fontSize = 20,
+            wordWrap = true,
+            normal = { textColor = new Color(0.95f, 0.87f, 0.66f) }
+        };
+        GUI.Label(
+            frame,
+            $"Room {_room.FloorNumber}-{_room.RoomNumber}  |  "
+                + $"{AdventureRoomFlow.GetRoomTypeLabel(_room.RoomType)}\n{_room.DisplayName}",
+            style);
+    }
+}
+
 public static class AdventureRoomRuntimeBootstrap
 {
     private const string BattleSceneName = "CombatSandbox";
+    private const string RuntimeRootName = "Adventure Room Runtime";
+    private const string ContentCatalogResourcePath =
+        "AdventureRooms/AdventureRoomContentCatalog";
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
-    private static void ConfigureCurrentRoom()
+    private readonly struct RoomAnchors
     {
-        string sceneName = SceneManager.GetActiveScene().name;
+        public RoomAnchors(Vector3 origin, Vector3 forward, Vector3 right)
+        {
+            Origin = origin;
+            Rotation = Quaternion.LookRotation(forward, Vector3.up);
+            Encounter = origin + forward * 6f;
+            SavePoint = origin + forward * 4f - right * 2.25f;
+            ProcessingShop = origin + forward * 4f + right * 2.25f;
+            Exit = origin + forward * 9f;
+        }
+
+        public Vector3 Origin { get; }
+        public Quaternion Rotation { get; }
+        public Vector3 Encounter { get; }
+        public Vector3 SavePoint { get; }
+        public Vector3 ProcessingShop { get; }
+        public Vector3 Exit { get; }
+    }
+
+    internal static void ConfigureCurrentRoom(string sceneName)
+    {
         if (!string.Equals(sceneName, "Floor1_Cell_A", StringComparison.Ordinal)
             && !string.Equals(sceneName, "Floor2_Lobby_A", StringComparison.Ordinal)
             && !string.Equals(sceneName, "Floor3_Boss_A", StringComparison.Ordinal))
@@ -319,11 +617,25 @@ public static class AdventureRoomRuntimeBootstrap
         }
 
         AdventureRoomSnapshot room = saveService.Exploration.AdventureRoute?.CurrentRoom;
+        if (saveService.Exploration.AdventureRoute == null)
+        {
+            // Opening an exploration scene directly is still supported for the
+            // authored-scene smoke tests and for editor iteration. Adventure
+            // content should only replace those authored objects when a run has
+            // actually created a route.
+            return;
+        }
+
+        RemoveExistingRuntimeContent();
         if (room == null)
         {
             SetAuthoredRoomObjectsActive(false, false, false);
             return;
         }
+
+        GameObject runtimeRoot = new GameObject(RuntimeRootName);
+        RoomAnchors anchors = CreateAnchors();
+        runtimeRoot.AddComponent<AdventureRoomPresentation>().Configure(room);
 
         bool battle = room.RoomType == AdventureRoomType.NormalBattle
             || room.RoomType == AdventureRoomType.EliteBattle
@@ -332,22 +644,130 @@ public static class AdventureRoomRuntimeBootstrap
             || room.RoomType == AdventureRoomType.SavePointProcessingShop;
         bool shop = room.RoomType == AdventureRoomType.ProcessingShop
             || room.RoomType == AdventureRoomType.SavePointProcessingShop;
-        SetAuthoredRoomObjectsActive(battle, savePoint, shop);
+        SetAuthoredRoomObjectsActive(false, false, false);
+
+        AdventureRoomContent content = InstantiateRoomContent(room, runtimeRoot.transform, anchors);
+        if (content != null)
+        {
+            CreateExitGate(runtimeRoot.transform, content.ExitAnchor, room);
+            ConfigureInstantiatedContent(room, content, battle, savePoint, shop);
+            return;
+        }
+
+        Debug.LogWarning(
+            $"Adventure room content is unavailable for '{room.DisplayName}'. "
+            + "Using the runtime fallback presentation.");
+        CreateExitGate(runtimeRoot.transform, anchors, room);
         if (battle)
         {
-            ConfigureBattle(room);
+            ConfigureBattleFallback(room, runtimeRoot.transform, anchors);
         }
-        if (savePoint && FindCurrentSceneObject<SavePointAction>() == null)
+        if (savePoint)
         {
-            CreateStation<SavePointAction>("Adventure Save Point", new Vector3(-2f, 0f, 4f));
+            SavePointAction savePointAction = FindCurrentSceneObject<SavePointAction>();
+            if (savePointAction == null)
+            {
+                savePointAction = CreateStation<SavePointAction>(
+                    "Adventure Save Point",
+                    runtimeRoot.transform);
+            }
+            PlaceObject(savePointAction.transform, anchors.SavePoint, anchors.Rotation);
         }
-        if (shop && FindCurrentSceneObject<ProcessingShopAction>() == null)
+        if (shop)
         {
-            CreateStation<ProcessingShopAction>("Adventure Processing Shop", new Vector3(2f, 0f, 4f));
+            ProcessingShopAction shopAction = FindCurrentSceneObject<ProcessingShopAction>();
+            if (shopAction == null)
+            {
+                shopAction = CreateStation<ProcessingShopAction>(
+                    "Adventure Processing Shop",
+                    runtimeRoot.transform);
+            }
+            PlaceObject(shopAction.transform, anchors.ProcessingShop, anchors.Rotation);
         }
     }
 
-    private static void ConfigureBattle(AdventureRoomSnapshot room)
+    private static void RemoveExistingRuntimeContent()
+    {
+        GameObject[] roots = SceneManager.GetActiveScene().GetRootGameObjects();
+        for (int index = 0; index < roots.Length; index++)
+        {
+            if (string.Equals(roots[index].name, RuntimeRootName, StringComparison.Ordinal))
+            {
+                UnityEngine.Object.Destroy(roots[index]);
+            }
+        }
+    }
+
+    private static AdventureRoomContent InstantiateRoomContent(
+        AdventureRoomSnapshot room,
+        Transform runtimeRoot,
+        RoomAnchors anchors)
+    {
+        AdventureRoomContentCatalog catalog =
+            Resources.Load<AdventureRoomContentCatalog>(ContentCatalogResourcePath);
+        GameObject prefab = catalog != null ? catalog.FindPrefab(room) : null;
+        if (prefab == null)
+        {
+            return null;
+        }
+
+        GameObject instance = UnityEngine.Object.Instantiate(
+            prefab,
+            anchors.Origin,
+            anchors.Rotation,
+            runtimeRoot);
+        instance.name = $"{room.DisplayName} Room Content";
+        return instance.GetComponent<AdventureRoomContent>();
+    }
+
+    private static void ConfigureInstantiatedContent(
+        AdventureRoomSnapshot room,
+        AdventureRoomContent content,
+        bool battle,
+        bool savePoint,
+        bool shop)
+    {
+        ExplorationBattleTrigger trigger =
+            content.GetComponentInChildren<ExplorationBattleTrigger>(true);
+        SavePointAction savePointAction = content.GetComponentInChildren<SavePointAction>(true);
+        ProcessingShopAction shopAction =
+            content.GetComponentInChildren<ProcessingShopAction>(true);
+
+        if (trigger != null)
+        {
+            trigger.gameObject.SetActive(battle);
+        }
+        if (savePointAction != null)
+        {
+            savePointAction.gameObject.SetActive(savePoint);
+        }
+        if (shopAction != null)
+        {
+            shopAction.gameObject.SetActive(shop);
+        }
+
+        if (!battle)
+        {
+            return;
+        }
+
+        SoloComboEncounterDefinitionAsset encounter = FindEncounter(room.EncounterId);
+        if (encounter == null || trigger == null)
+        {
+            Debug.LogError(
+                $"Adventure room content for '{room.DisplayName}' is missing its "
+                + "Encounter definition or battle trigger.");
+            return;
+        }
+
+        var loadout = ScriptableObject.CreateInstance<SoloComboLoadoutSession>();
+        trigger.Configure(encounter, loadout, room.RoomId, BattleSceneName);
+    }
+
+    private static void ConfigureBattleFallback(
+        AdventureRoomSnapshot room,
+        Transform runtimeRoot,
+        RoomAnchors anchors)
     {
         SoloComboEncounterDefinitionAsset encounter = FindEncounter(room.EncounterId);
         if (encounter == null)
@@ -358,17 +778,27 @@ public static class AdventureRoomRuntimeBootstrap
 
         ExplorationBattleTrigger[] triggers = Resources.FindObjectsOfTypeAll<ExplorationBattleTrigger>();
         ExplorationBattleTrigger selected = null;
+        string expectedTriggerName = $"{room.DisplayName} Encounter";
         for (int index = 0; index < triggers.Length; index++)
         {
             if (triggers[index].gameObject.scene != SceneManager.GetActiveScene())
             {
                 continue;
             }
-            if (selected == null)
+
+            if (string.Equals(
+                    triggers[index].gameObject.name,
+                    expectedTriggerName,
+                    StringComparison.OrdinalIgnoreCase))
             {
                 selected = triggers[index];
             }
-            else
+        }
+
+        for (int index = 0; index < triggers.Length; index++)
+        {
+            if (triggers[index].gameObject.scene == SceneManager.GetActiveScene()
+                && !ReferenceEquals(triggers[index], selected))
             {
                 triggers[index].gameObject.SetActive(false);
             }
@@ -376,26 +806,39 @@ public static class AdventureRoomRuntimeBootstrap
 
         if (selected == null)
         {
-            selected = CreateBattleTrigger(room.DisplayName);
+            selected = CreateBattleTrigger(room, runtimeRoot);
         }
 
         selected.gameObject.SetActive(true);
+        PlaceObject(selected.transform, anchors.Encounter, anchors.Rotation);
         var loadout = ScriptableObject.CreateInstance<SoloComboLoadoutSession>();
         selected.Configure(encounter, loadout, room.RoomId, BattleSceneName);
     }
 
-    private static ExplorationBattleTrigger CreateBattleTrigger(string displayName)
+    private static ExplorationBattleTrigger CreateBattleTrigger(
+        AdventureRoomSnapshot room,
+        Transform parent)
     {
         GameObject enemy = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-        enemy.name = $"{displayName} (Adventure Encounter)";
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        enemy.transform.position = player != null
-            ? player.transform.position + player.transform.forward * 6f
-            : new Vector3(0f, 1f, 5f);
+        enemy.name = $"{room.DisplayName} (Adventure Encounter)";
+        enemy.transform.SetParent(parent, true);
         Collider collider = enemy.GetComponent<Collider>();
         collider.isTrigger = true;
         Renderer renderer = enemy.GetComponent<Renderer>();
-        renderer.material.color = new Color(0.42f, 0.18f, 0.12f);
+        if (room.RoomType == AdventureRoomType.BossBattle)
+        {
+            enemy.transform.localScale = new Vector3(2.4f, 2.4f, 2.4f);
+            renderer.material.color = new Color(0.52f, 0.07f, 0.05f);
+        }
+        else if (room.RoomType == AdventureRoomType.EliteBattle)
+        {
+            enemy.transform.localScale = new Vector3(1.6f, 1.6f, 1.6f);
+            renderer.material.color = new Color(0.32f, 0.13f, 0.42f);
+        }
+        else
+        {
+            renderer.material.color = new Color(0.42f, 0.18f, 0.12f);
+        }
         return enemy.AddComponent<ExplorationBattleTrigger>();
     }
 
@@ -432,15 +875,100 @@ public static class AdventureRoomRuntimeBootstrap
         return null;
     }
 
-    private static T CreateStation<T>(string name, Vector3 offset) where T : Component
+    private static T CreateStation<T>(string name, Transform parent) where T : Component
     {
         var station = GameObject.CreatePrimitive(PrimitiveType.Cube);
         station.name = name;
-        GameObject player = GameObject.FindGameObjectWithTag("Player");
-        station.transform.position = (player != null ? player.transform.position : Vector3.zero) + offset;
+        station.transform.SetParent(parent, true);
+        station.layer = GetInteractableLayer();
         station.transform.localScale = new Vector3(1.5f, 1.5f, 1.5f);
         station.GetComponent<Renderer>().material.color = new Color(0.5f, 0.36f, 0.17f);
         return station.AddComponent<T>();
+    }
+
+    private static RoomAnchors CreateAnchors()
+    {
+        GameObject player = GameObject.FindGameObjectWithTag("Player");
+        Vector3 origin = player != null ? player.transform.position : Vector3.zero;
+        Vector3 forward = player != null ? player.transform.forward : Vector3.forward;
+        forward.y = 0f;
+        if (forward.sqrMagnitude < 0.01f)
+        {
+            forward = Vector3.forward;
+        }
+        forward.Normalize();
+        Vector3 right = Vector3.Cross(Vector3.up, forward).normalized;
+        return new RoomAnchors(origin, forward, right);
+    }
+
+    private static void CreateExitGate(
+        Transform parent,
+        RoomAnchors anchors,
+        AdventureRoomSnapshot room)
+    {
+        GameObject anchor = new GameObject("Runtime Exit Anchor");
+        anchor.transform.SetParent(parent, true);
+        PlaceObject(anchor.transform, anchors.Exit, anchors.Rotation);
+        CreateExitGate(parent, anchor.transform, room);
+    }
+
+    private static void CreateExitGate(
+        Transform parent,
+        Transform exitAnchor,
+        AdventureRoomSnapshot room)
+    {
+        GameObject gate = new GameObject("Adventure Exit Gate");
+        gate.transform.SetParent(parent, true);
+        PlaceObject(gate.transform, exitAnchor.position, exitAnchor.rotation);
+        gate.layer = GetInteractableLayer();
+
+        BoxCollider interactionCollider = gate.AddComponent<BoxCollider>();
+        interactionCollider.size = new Vector3(3.6f, 3.2f, 1.2f);
+        interactionCollider.center = new Vector3(0f, 1.6f, 0f);
+        interactionCollider.isTrigger = true;
+
+        var renderers = new List<Renderer>(3)
+        {
+            CreateGatePart(gate.transform, "Left Pillar", new Vector3(-1.6f, 1.5f, 0f), new Vector3(0.35f, 3f, 0.45f)),
+            CreateGatePart(gate.transform, "Right Pillar", new Vector3(1.6f, 1.5f, 0f), new Vector3(0.35f, 3f, 0.45f)),
+            CreateGatePart(gate.transform, "Lintel", new Vector3(0f, 3f, 0f), new Vector3(3.55f, 0.35f, 0.45f))
+        };
+        gate.AddComponent<AdventureRoomExitAction>().Configure(room, renderers.ToArray());
+    }
+
+    private static Renderer CreateGatePart(
+        Transform parent,
+        string name,
+        Vector3 localPosition,
+        Vector3 localScale)
+    {
+        GameObject part = GameObject.CreatePrimitive(PrimitiveType.Cube);
+        part.name = name;
+        part.transform.SetParent(parent, false);
+        part.transform.localPosition = localPosition;
+        part.transform.localScale = localScale;
+        Collider collider = part.GetComponent<Collider>();
+        if (collider != null)
+        {
+            UnityEngine.Object.Destroy(collider);
+        }
+        return part.GetComponent<Renderer>();
+    }
+
+    private static void PlaceObject(Transform target, Vector3 position, Quaternion rotation)
+    {
+        target.SetPositionAndRotation(position, rotation);
+    }
+
+    private static int GetInteractableLayer()
+    {
+        int layer = LayerMask.NameToLayer("Interactable");
+        if (layer < 0)
+        {
+            Debug.LogError("Adventure room setup requires an 'Interactable' layer.");
+            return 0;
+        }
+        return layer;
     }
 
     private static SoloComboEncounterDefinitionAsset FindEncounter(string encounterId)

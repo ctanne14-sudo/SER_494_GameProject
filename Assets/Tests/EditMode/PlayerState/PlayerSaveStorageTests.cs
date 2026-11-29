@@ -262,7 +262,7 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
-        public void SaveAndLoad_PreservesAdventureRouteAndPendingChoices()
+        public void SaveAndLoad_PreservesAdventurePrologueRoom()
         {
             var storage = new PlayerSaveStorage(_saveDirectory);
             AdventureRouteSnapshot route = AdventureRouteRules.CreateNew(
@@ -279,12 +279,11 @@ namespace SER494.Gameplay.PlayerState.Tests
 
             Assert.That(loaded.Exploration.AdventureRoute.AdventureId,
                 Is.EqualTo("adventure-persistence"));
-            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom, Is.Null,
-                "JsonUtility's empty Current Room placeholder must be restored to null.");
-            Assert.That(loaded.Exploration.AdventureRoute.PendingChoices, Has.Count.EqualTo(3));
-            Assert.That(
-                loaded.Exploration.AdventureRoute.PendingChoices[0].EncounterId,
-                Is.EqualTo(route.PendingChoices[0].EncounterId));
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom, Is.Not.Null);
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom.RoomType,
+                Is.EqualTo(AdventureRoomType.Prologue));
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom.RoomNumber, Is.Zero);
+            Assert.That(loaded.Exploration.AdventureRoute.PendingChoices, Is.Empty);
         }
 
         [Test]

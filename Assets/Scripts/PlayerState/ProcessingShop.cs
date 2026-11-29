@@ -209,9 +209,9 @@ namespace SER494.Gameplay.PlayerState
             AddUniformWeaponSeries(recipes, "white-copper", "White Copper", WhiteCopperId, "White Copper", 3, 80);
             AddUniformWeaponSeries(recipes, "bronze", "Bronze", BronzeId, "Bronze", 3, 80);
             AddUniformWeaponSeries(recipes, "brass", "Brass", BrassId, "Brass", 3, 80);
-            AddWeaponSeries(recipes, "ape-beast", "Ape Beast", 100,
-                new ProcessingMaterialCost(ApeBeastFreshBloodId, "Ape Beast Fresh Blood", 1),
-                new ProcessingMaterialCost(ApeBeastArmguardId, "Ape Beast Armguard", 2));
+            AddWeaponSeries(recipes, "ape-beast", "One-Eyed Orc", 100,
+                new ProcessingMaterialCost(ApeBeastFreshBloodId, "One-Eyed Orc Fresh Blood", 1),
+                new ProcessingMaterialCost(ApeBeastArmguardId, "One-Eyed Orc Hard Bone", 2));
             AddWeaponSeriesWithBaseMetal(recipes, "slime", "Slime", SlimeChunkId, "Slime Chunk", 3, 100);
             AddWeaponSeriesWithBaseMetal(recipes, "thorn", "Thorn", ThornId, "Thorn", 3, 100);
             AddAdvancedWeaponSeries(recipes, "crystal", "Crystal", CrystalId, "Crystal", PureGoldId, "Pure Gold", 200);
@@ -227,9 +227,9 @@ namespace SER494.Gameplay.PlayerState
                 new ProcessingMaterialCost(BronzeId, "Bronze", 2));
             AddAccessoryRecipe(recipes, "brass-ring", "Brass Ring", "Brass", 120,
                 new ProcessingMaterialCost(BrassId, "Brass", 2));
-            AddAccessoryRecipe(recipes, "ape-beast-fresh-blood-ornament", "Ape Beast Fresh Blood Ornament", "Ape Beast", 220,
-                new ProcessingMaterialCost(ApeBeastFreshBloodId, "Ape Beast Fresh Blood", 2),
-                new ProcessingMaterialCost(ApeBeastBlackFurId, "Ape Beast Black Fur", 1));
+            AddAccessoryRecipe(recipes, "ape-beast-fresh-blood-ornament", "One-Eyed Orc Fresh Blood Ornament", "One-Eyed Orc", 220,
+                new ProcessingMaterialCost(ApeBeastFreshBloodId, "One-Eyed Orc Fresh Blood", 2),
+                new ProcessingMaterialCost(ApeBeastBlackFurId, "One-Eyed Orc Black Horn", 1));
             AddAccessoryRecipe(recipes, "slime-ornament", "Slime Ornament", "Slime", 190,
                 new ProcessingMaterialCost(SlimeChunkId, "Slime Chunk", 2));
             AddAccessoryRecipe(recipes, "yellow-handkerchief", "Yellow Handkerchief", "Yellow Silk", 290,
@@ -265,14 +265,14 @@ namespace SER494.Gameplay.PlayerState
 
         private static void AddApeBeastSeries(ICollection<ProcessingRecipe> recipes)
         {
-            AddRecipe(recipes, "ape-beast", "Ape Beast", "head", "Headpiece", 60,
-                new ProcessingMaterialCost(ApeBeastBlackFurId, "Ape Beast Black Fur", 2));
-            AddRecipe(recipes, "ape-beast", "Ape Beast", "upper", "Upper Armor", 60,
-                new ProcessingMaterialCost(ApeBeastPeltId, "Ape Beast Pelt", 1),
-                new ProcessingMaterialCost(ApeBeastArmguardId, "Ape Beast Armguard", 2));
-            AddRecipe(recipes, "ape-beast", "Ape Beast", "lower", "Lower Armor", 60,
-                new ProcessingMaterialCost(ApeBeastPeltId, "Ape Beast Pelt", 2),
-                new ProcessingMaterialCost(ApeBeastArmguardId, "Ape Beast Armguard", 1));
+            AddRecipe(recipes, "ape-beast", "One-Eyed Orc", "head", "Headpiece", 60,
+                new ProcessingMaterialCost(ApeBeastBlackFurId, "One-Eyed Orc Black Horn", 2));
+            AddRecipe(recipes, "ape-beast", "One-Eyed Orc", "upper", "Upper Armor", 60,
+                new ProcessingMaterialCost(ApeBeastPeltId, "One-Eyed Orc Tough Hide", 1),
+                new ProcessingMaterialCost(ApeBeastArmguardId, "One-Eyed Orc Hard Bone", 2));
+            AddRecipe(recipes, "ape-beast", "One-Eyed Orc", "lower", "Lower Armor", 60,
+                new ProcessingMaterialCost(ApeBeastPeltId, "One-Eyed Orc Tough Hide", 2),
+                new ProcessingMaterialCost(ApeBeastArmguardId, "One-Eyed Orc Hard Bone", 1));
         }
 
         private static void AddRecipe(

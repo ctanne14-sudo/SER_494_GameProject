@@ -1903,22 +1903,22 @@ namespace SER494.Gameplay.CombatSandbox
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastPeltMaterialId,
-                "Ape Beast Pelt");
+                "One-Eyed Orc Tough Hide");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastArmguardMaterialId,
-                "Ape Beast Armguard");
+                "One-Eyed Orc Hard Bone");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastBlackFurMaterialId,
-                "Ape Beast Black Fur");
+                "One-Eyed Orc Black Horn");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastBloodMaterialId,
-                "Ape Beast Blood");
+                "One-Eyed Orc Fresh Blood");
             AddMaterialReward(rewardParts, rewards,
                 BattleRewardSummary.SlimeChunkMaterialId, "Slime Chunk");
             AddMaterialReward(rewardParts, rewards,

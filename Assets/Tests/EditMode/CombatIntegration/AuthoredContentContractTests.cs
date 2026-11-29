@@ -639,7 +639,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity.Tests
             AssertReusableEncounter(
                 "ApeBeastEncounter.asset",
                 "encounter.ape-beast",
-                "Ape Beast",
+                "One-Eyed Orc",
                 maximumHealth: 450,
                 attack: 60,
                 defense: 0,

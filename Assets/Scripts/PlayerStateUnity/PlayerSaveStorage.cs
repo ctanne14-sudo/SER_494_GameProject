@@ -524,13 +524,20 @@ namespace SER494.Gameplay.PlayerState.Unity
             AdventureRoomSnapshot room,
             HashSet<string> roomIds)
         {
+            bool validFormalRoom = room != null
+                && room.RoomType != AdventureRoomType.Prologue
+                && room.FloorNumber >= 1
+                && room.FloorNumber <= AdventureRouteRules.FloorCount
+                && room.RoomNumber >= 1
+                && room.RoomNumber <= AdventureRouteRules.RoomsPerFloor;
+            bool validPrologue = room != null
+                && room.RoomType == AdventureRoomType.Prologue
+                && room.FloorNumber == 1
+                && room.RoomNumber == 0;
             if (room == null
                 || string.IsNullOrWhiteSpace(room.RoomId)
                 || string.IsNullOrWhiteSpace(room.DisplayName)
-                || room.FloorNumber < 1
-                || room.FloorNumber > AdventureRouteRules.FloorCount
-                || room.RoomNumber < 1
-                || room.RoomNumber > AdventureRouteRules.RoomsPerFloor
+                || (!validFormalRoom && !validPrologue)
                 || !Enum.IsDefined(typeof(AdventureRoomType), room.RoomType)
                 || !roomIds.Add(room.RoomId))
             {

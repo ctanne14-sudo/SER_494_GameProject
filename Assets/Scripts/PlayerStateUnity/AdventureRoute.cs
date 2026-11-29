@@ -10,7 +10,8 @@ namespace SER494.Gameplay.PlayerState.Unity
         SavePoint = 2,
         SavePointProcessingShop = 3,
         ProcessingShop = 4,
-        BossBattle = 5
+        BossBattle = 5,
+        Prologue = 6
     }
 
     [Serializable]
@@ -50,6 +51,7 @@ namespace SER494.Gameplay.PlayerState.Unity
         public int RoomsCleared;
         public int EnemiesDefeated;
         public bool BossCleared;
+        public bool PrologueViewed;
 
         public AdventureRouteSnapshot Clone()
         {
@@ -72,7 +74,8 @@ namespace SER494.Gameplay.PlayerState.Unity
                 PendingChoices = choices,
                 RoomsCleared = RoomsCleared,
                 EnemiesDefeated = EnemiesDefeated,
-                BossCleared = BossCleared
+                BossCleared = BossCleared,
+                PrologueViewed = PrologueViewed
             };
         }
     }
@@ -87,7 +90,7 @@ namespace SER494.Gameplay.PlayerState.Unity
         {
             Battle("encounter.dungeon-guard", "Dungeon Guard"),
             Battle("encounter.armored-guard", "Armored Guard"),
-            Battle("encounter.ape-beast", "Ape Beast"),
+            Battle("encounter.ape-beast", "One-Eyed Orc"),
             Battle("encounter.thorn-slime", "Thorn Slime"),
             Battle("encounter.ore-monster", "Ore Monster"),
             Battle("encounter.dungeon-thief-1", "Dungeon Thief I"),
@@ -123,9 +126,16 @@ namespace SER494.Gameplay.PlayerState.Unity
                 AdventureId = adventureId.Trim(),
                 Seed = seed,
                 CurrentFloor = 1,
-                CurrentRoomNumber = 0
+                CurrentRoomNumber = 0,
+                CurrentRoom = new AdventureRoomSnapshot
+                {
+                    RoomId = "room.1-0.prologue",
+                    FloorNumber = 1,
+                    RoomNumber = 0,
+                    RoomType = AdventureRoomType.Prologue,
+                    DisplayName = "The Prisoner's Awakening"
+                }
             };
-            route.PendingChoices = CreateChoices(route, 1, 1);
             return route;
         }
 
@@ -174,6 +184,16 @@ namespace SER494.Gameplay.PlayerState.Unity
             }
 
             AdventureRoomSnapshot completed = route.CurrentRoom;
+            if (completed.RoomType == AdventureRoomType.Prologue)
+            {
+                route.CurrentRoom = null;
+                route.CurrentFloor = 1;
+                route.CurrentRoomNumber = 0;
+                route.PendingChoices = CreateChoices(route, 1, 1);
+                validationError = null;
+                return true;
+            }
+
             bool battleRoom = completed.RoomType == AdventureRoomType.NormalBattle
                 || completed.RoomType == AdventureRoomType.EliteBattle
                 || completed.RoomType == AdventureRoomType.BossBattle;

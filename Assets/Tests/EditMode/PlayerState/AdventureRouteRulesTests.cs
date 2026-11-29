@@ -9,16 +9,28 @@ namespace SER494.Gameplay.PlayerState.Tests
     public sealed class AdventureRouteRulesTests
     {
         [Test]
-        public void NewAdventure_FirstNodeOffersThreeDistinctNormalBattles()
+        public void NewAdventure_StartsInUncountedPrologueBeforeFirstChoices()
         {
             AdventureRouteSnapshot route = AdventureRouteRules.CreateNew("adventure-1", 42);
 
+            Assert.That(route.CurrentRoom, Is.Not.Null);
+            Assert.That(route.CurrentRoom.RoomType, Is.EqualTo(AdventureRoomType.Prologue));
+            Assert.That(route.CurrentRoom.FloorNumber, Is.EqualTo(1));
+            Assert.That(route.CurrentRoom.RoomNumber, Is.Zero);
+            Assert.That(route.PendingChoices, Is.Empty);
+
+            Assert.That(AdventureRouteRules.TryCompleteCurrentRoom(
+                route,
+                enemyDefeated: false,
+                out string error), Is.True, error);
             Assert.That(route.PendingChoices, Has.Count.EqualTo(3));
             Assert.That(route.PendingChoices.All(
                 choice => choice.RoomType == AdventureRoomType.NormalBattle), Is.True);
             Assert.That(
                 route.PendingChoices.Select(choice => choice.EncounterId).Distinct().Count(),
                 Is.EqualTo(3));
+            Assert.That(route.RoomsCleared, Is.Zero);
+            Assert.That(route.EnemiesDefeated, Is.Zero);
         }
 
         [Test]
@@ -58,6 +70,8 @@ namespace SER494.Gameplay.PlayerState.Tests
         {
             AdventureRouteSnapshot first = AdventureRouteRules.CreateNew("first", 1234);
             AdventureRouteSnapshot second = AdventureRouteRules.CreateNew("second", 1234);
+            CompletePrologue(first);
+            CompletePrologue(second);
 
             Assert.That(
                 first.PendingChoices.Select(choice => choice.EncounterId),
@@ -68,6 +82,7 @@ namespace SER494.Gameplay.PlayerState.Tests
         public void BattleRoomCannotCompleteUntilEnemyIsDefeated()
         {
             AdventureRouteSnapshot route = AdventureRouteRules.CreateNew("adventure-4", 8);
+            CompletePrologue(route);
             Assert.That(AdventureRouteRules.TryEnterChoice(route, 0, out _), Is.True);
 
             bool completed = AdventureRouteRules.TryCompleteCurrentRoom(
@@ -85,6 +100,7 @@ namespace SER494.Gameplay.PlayerState.Tests
             int targetFloor,
             int targetRoom)
         {
+            CompletePrologue(route);
             while (route.PendingChoices[0].FloorNumber != targetFloor
                 || route.PendingChoices[0].RoomNumber != targetRoom)
             {
@@ -94,6 +110,19 @@ namespace SER494.Gameplay.PlayerState.Tests
                     enemyDefeated: true,
                     out _), Is.True);
             }
+        }
+
+        private static void CompletePrologue(AdventureRouteSnapshot route)
+        {
+            if (route.CurrentRoom?.RoomType != AdventureRoomType.Prologue)
+            {
+                return;
+            }
+
+            Assert.That(AdventureRouteRules.TryCompleteCurrentRoom(
+                route,
+                enemyDefeated: false,
+                out string error), Is.True, error);
         }
     }
 }

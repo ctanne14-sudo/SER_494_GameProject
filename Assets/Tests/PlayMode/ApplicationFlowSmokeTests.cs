@@ -248,6 +248,80 @@ namespace SER494.Gameplay.PlayModeTests
         }
 
         [UnityTest]
+        public IEnumerator AdventureRoomBootstrap_CreatesInteractiveStationsAndExit()
+        {
+            yield return LoadScene(ExplorationSceneName);
+
+            Assert.That(PlayerSaveService.TryGetActive(out PlayerSaveService saveService),
+                Is.True);
+            var room = new AdventureRoomSnapshot
+            {
+                RoomId = "play-mode-save-shop",
+                FloorNumber = 1,
+                RoomNumber = 3,
+                RoomType = AdventureRoomType.SavePointProcessingShop,
+                DisplayName = "Save Point + Processing Shop"
+            };
+            var route = new AdventureRouteSnapshot
+            {
+                AdventureId = "play-mode-room-bootstrap",
+                CurrentFloor = 1,
+                CurrentRoomNumber = 3,
+                CurrentRoom = room,
+                PendingChoices = new List<AdventureRoomSnapshot>()
+            };
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot
+            {
+                SceneName = ExplorationSceneName,
+                AdventureRoute = route
+            });
+
+            yield return LoadScene(ExplorationSceneName);
+
+            GameObject player = GameObject.FindGameObjectWithTag("Player");
+            Assert.That(player, Is.Not.Null);
+            Assert.That(FindComponentByTypeName("AdventureRoomFlow"), Is.Not.Null,
+                "Loading an Adventure scene must create its room-flow controller.");
+
+            int interactableLayer = LayerMask.NameToLayer("Interactable");
+            Assert.That(interactableLayer, Is.GreaterThanOrEqualTo(0));
+
+            GameObject exit = GameObject.Find("Adventure Exit Gate");
+            Assert.That(exit, Is.Not.Null,
+                "Every active Adventure room must provide a usable exit.");
+            Assert.That(exit.layer, Is.EqualTo(interactableLayer));
+            Assert.That(exit.GetComponent<BoxCollider>(), Is.Not.Null);
+            Assert.That(FindComponentByTypeName("AdventureRoomExitAction"), Is.Not.Null);
+
+            GameObject roomContentObject = GameObject.Find($"{room.DisplayName} Room Content");
+            Assert.That(roomContentObject, Is.Not.Null,
+                "The selected room must instantiate its dedicated content Prefab.");
+            Component savePoint = FindComponentByTypeName(
+                roomContentObject,
+                "SavePointAction");
+            Component shop = FindComponentByTypeName(
+                roomContentObject,
+                "ProcessingShopAction");
+            Assert.That(savePoint, Is.Not.Null);
+            Assert.That(shop, Is.Not.Null);
+            Assert.That(savePoint.gameObject.layer, Is.EqualTo(interactableLayer));
+            Assert.That(shop.gameObject.layer, Is.EqualTo(interactableLayer));
+
+            Assert.That(Vector2.Distance(
+                    HorizontalPosition(savePoint.transform.localPosition),
+                    new Vector2(-2.25f, 4f)),
+                Is.LessThan(0.01f));
+            Assert.That(Vector2.Distance(
+                    HorizontalPosition(shop.transform.localPosition),
+                    new Vector2(2.25f, 4f)),
+                Is.LessThan(0.01f));
+            Assert.That(FindComponentByTypeName("AdventureRoomPresentation"),
+                Is.Not.Null);
+
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot());
+        }
+
+        [UnityTest]
         public IEnumerator ExplorationMenu_OpensComboLoadoutsWithoutGrantingPreviewContent()
         {
             yield return LoadScene(ExplorationSceneName);
@@ -572,13 +646,13 @@ namespace SER494.Gameplay.PlayModeTests
         }
 
         [UnityTest]
-        public IEnumerator ApeBeastEncounter_StartsItsAuthoredBattleSession()
+        public IEnumerator OneEyedOrcEncounter_StartsItsAuthoredBattleSession()
         {
             yield return VerifyAuthoredExplorationEncounter(
                 "Ape Beast Encounter",
                 "encounter.ape-beast",
                 "floor1.ape-beast.01",
-                "Ape Beast");
+                "One-Eyed Orc");
         }
 
         [UnityTest]
@@ -710,6 +784,41 @@ namespace SER494.Gameplay.PlayModeTests
                 BindingFlags.Instance | BindingFlags.NonPublic);
             Assert.That(field, Is.Not.Null, $"Private field '{name}' was not found.");
             field.SetValue(target, value);
+        }
+
+        private static Component FindComponentByTypeName(string typeName)
+        {
+            MonoBehaviour[] components = Object.FindObjectsByType<MonoBehaviour>(
+                FindObjectsInactive.Exclude,
+                FindObjectsSortMode.None);
+            for (int index = 0; index < components.Length; index++)
+            {
+                if (components[index] != null
+                    && components[index].GetType().Name == typeName)
+                {
+                    return components[index];
+                }
+            }
+            return null;
+        }
+
+        private static Component FindComponentByTypeName(GameObject root, string typeName)
+        {
+            MonoBehaviour[] components = root.GetComponentsInChildren<MonoBehaviour>(false);
+            for (int index = 0; index < components.Length; index++)
+            {
+                if (components[index] != null
+                    && components[index].GetType().Name == typeName)
+                {
+                    return components[index];
+                }
+            }
+            return null;
+        }
+
+        private static Vector2 HorizontalPosition(Vector3 position)
+        {
+            return new Vector2(position.x, position.z);
         }
     }
 }

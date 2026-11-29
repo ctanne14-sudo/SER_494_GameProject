@@ -298,10 +298,77 @@ namespace SER494.Gameplay.PlayerState.Unity
             out string validationError)
         {
             RequireAuthority();
-            return AdventureRouteRules.TryCompleteCurrentRoom(
-                _exploration.AdventureRoute,
-                enemyDefeated,
-                out validationError);
+            bool completingPrologue =
+                _exploration.AdventureRoute?.CurrentRoom?.RoomType
+                == AdventureRoomType.Prologue;
+            ExplorationSaveSnapshot previous = completingPrologue
+                ? _exploration.Clone()
+                : null;
+            if (!AdventureRouteRules.TryCompleteCurrentRoom(
+                    _exploration.AdventureRoute,
+                    enemyDefeated,
+                    out validationError))
+            {
+                return false;
+            }
+
+            if (!completingPrologue)
+            {
+                return true;
+            }
+
+            try
+            {
+                Storage.Save(ActiveSlotNumber, RequirePlayerStateService().State, _exploration);
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                _exploration = previous;
+                validationError = $"The prologue exit could not be saved: {exception.Message}";
+                return false;
+            }
+        }
+
+        public bool TryMarkAdventurePrologueViewed(out string validationError)
+        {
+            RequireAuthority();
+            if (!HasActiveSlot)
+            {
+                validationError = "There is no active Adventure to update.";
+                return false;
+            }
+
+            AdventureRouteSnapshot route = _exploration.AdventureRoute;
+            if (route?.CurrentRoom?.RoomType != AdventureRoomType.Prologue)
+            {
+                validationError = "The Adventure prologue is not active.";
+                return false;
+            }
+
+            if (route.PrologueViewed)
+            {
+                validationError = null;
+                return true;
+            }
+
+            route.PrologueViewed = true;
+            try
+            {
+                Storage.Save(ActiveSlotNumber, RequirePlayerStateService().State, _exploration);
+                validationError = null;
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                route.PrologueViewed = false;
+                validationError = $"The prologue progress could not be saved: {exception.Message}";
+                return false;
+            }
         }
 
         public bool IsActiveBossRoom =>

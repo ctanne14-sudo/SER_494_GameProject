@@ -55,11 +55,11 @@ namespace SER494.Gameplay.CombatIntegration.Tests
 
             BattleResultPresentation result = BattleResultPresentationFactory.Create(
                 BattleOutcome.PlayerDefeat,
-                "Ape Beast",
+                "One-Eyed Orc",
                 rewards);
 
             Assert.That(result.OutcomeTitle, Is.EqualTo("DEFEAT"));
-            Assert.That(result.EnemyName, Is.EqualTo("Ape Beast"));
+            Assert.That(result.EnemyName, Is.EqualTo("One-Eyed Orc"));
             Assert.That(result.Gold, Is.Zero);
             Assert.That(result.Materials.Count, Is.Zero);
             Assert.That(result.HasLearnedAction, Is.False);
