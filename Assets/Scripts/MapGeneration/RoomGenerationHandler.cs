@@ -1,72 +1,208 @@
+
 using UnityEngine;
 using System.Collections.Generic;
+using Roguelike;
 
 public class RoomGenerationHandler : MonoBehaviour
 {
-    [Header("Floor Settings")]
+    [Header("Regular Rooms")]
+    [SerializeField] private List<GameObject> roomPrefabs = new List<GameObject>();
 
-    [Min(1)]
-    public int roomsPerFloor = 10;
+    [SerializeField] private int roomsBeforeFinal = 5;
 
-    [Header("Available Room Prefabs")]
+    [Header("Final Room")]
+    [SerializeField] private GameObject finalRoomPrefab;
 
-    public List<GameObject> roomPrefabs = new List<GameObject>();
+    [Header("Player")]
+    [SerializeField] private Transform player;
 
-    [Header("Generation Settings")]
+    [Header("Room Position")]
+    [SerializeField] private Transform roomSpawnPoint;
 
-    public float roomSpacing = 30f;
+    [Header("Current Room")]
+    [SerializeField] private GameObject currentRoom;
 
-    [Header("Generated Rooms")]
-
-    public List<GameObject> generatedRooms = new List<GameObject>();
+    private int roomsGenerated = 0;
+    private bool isGenerating = false;
 
     private void Start()
     {
-        GenerateFloor();
+        Debug.Log("Player reference at Start: " +
+            (player == null ? "NULL" : player.name));
+
+        if (player == null)
+        {
+            GameObject playerObject =
+                GameObject.FindGameObjectWithTag("Player");
+
+            if (playerObject != null)
+                player = playerObject.transform;
+        }
+
+        GenerateNextRoom();
+
     }
 
-    public void GenerateFloor()
+    public void GenerateNextRoom()
     {
-        ClearFloor();
-
-        // Generate rooms
-        for (int i = 0; i < roomsPerFloor; i++)
+        if (player == null)
         {
-            // Pick a random room prefab
-            GameObject selectedRoom = roomPrefabs[
+            GameObject playerObject =
+                GameObject.FindGameObjectWithTag("Player");
+
+            if (playerObject != null)
+                player = playerObject.transform;
+        }
+        
+        if (isGenerating)
+            return;
+
+        if (roomPrefabs == null || roomPrefabs.Count == 0)
+        {
+            Debug.LogError("RoomGenerationHandler: No regular room prefabs assigned!");
+            return;
+        }
+
+        if (finalRoomPrefab == null)
+        {
+            Debug.LogError("RoomGenerationHandler: No final room prefab assigned!");
+            return;
+        }
+
+        isGenerating = true;
+
+        // Remove the previous room.
+        if (currentRoom != null)
+        {
+            Destroy(currentRoom);
+            currentRoom = null;
+        }
+
+        GameObject selectedPrefab;
+
+        // Generate regular rooms until the limit is reached.
+        if (roomsGenerated < roomsBeforeFinal)
+        {
+            selectedPrefab = roomPrefabs[
                 Random.Range(0, roomPrefabs.Count)
             ];
 
-            // Calculate room position
-            Vector3 spawnPosition = new Vector3(
-                i * roomSpacing,
-                0,
-                0
-            );
+            roomsGenerated++;
 
-            GameObject newRoom = Instantiate(
-                selectedRoom,
-                spawnPosition,
-                Quaternion.identity,
-                transform
-            );
-
-            // Keep track of generated room
-            generatedRooms.Add(newRoom);
+            Debug.Log("Generated regular room " +
+                    roomsGenerated + " of " + roomsBeforeFinal);
         }
+        else
+        {
+            selectedPrefab = finalRoomPrefab;
+
+            Debug.Log("Generating FINAL ROOM");
+        }
+
+        Vector3 spawnPosition = roomSpawnPoint != null
+            ? roomSpawnPoint.position
+            : Vector3.zero;
+
+        Quaternion spawnRotation = roomSpawnPoint != null
+            ? roomSpawnPoint.rotation
+            : Quaternion.identity;
+
+        currentRoom = Instantiate(
+            selectedPrefab,
+            spawnPosition,
+            spawnRotation
+        );
+
+        // Generate this room's enemies and treasure.
+        RoomContentSpawner contentSpawner =
+            currentRoom.GetComponentInChildren<RoomContentSpawner>(true);
+
+        if (contentSpawner != null)
+            contentSpawner.GenerateRoomContents();
+
+        // Connect the doors in this room to this handler.
+        RoomDoorTrigger[] doors =
+            currentRoom.GetComponentsInChildren<RoomDoorTrigger>(true);
+
+        foreach (RoomDoorTrigger door in doors)
+        {
+            door.SetGenerationHandler(this);
+        }
+
+        // Move the player to this room's Player SpawnPoint.
+        Debug.Log("Player reference before teleport: " +
+        (player == null ? "NULL" : player.name));
+
+        MovePlayerToRoom();
+
+        isGenerating = false;
     }
 
-
-    public void ClearFloor()
+    
+    private void MovePlayerToRoom()
     {
-        foreach (GameObject room in generatedRooms)
+        Debug.Log("Player reference inside teleport: " +
+        (player == null ? "NULL" : player.name));
+
+        if (player == null)
         {
-            if (room != null)
+            Debug.LogWarning("Player reference is missing!");
+            return;
+        }
+
+        if (currentRoom == null)
+        {
+            Debug.LogWarning("Current room is missing!");
+            return;
+        }
+
+        SpawnPoint[] spawnPoints =
+            currentRoom.GetComponentsInChildren<SpawnPoint>(true);
+
+        Debug.Log("Found " + spawnPoints.Length + " SpawnPoints.");
+
+        foreach (SpawnPoint point in spawnPoints)
+        {
+            Debug.Log("SpawnPoint found: " + point.name +
+                    " | Type: " + point.type +
+                    " | Position: " + point.transform.position);
+
+            if (point.type == Roguelike.SpawnType.Player)
             {
-                Destroy(room);
+                CharacterController controller =
+                    player.GetComponent<CharacterController>();
+
+                if (controller != null)
+                    controller.enabled = false;
+
+                player.SetPositionAndRotation(
+                    point.transform.position,
+                    point.transform.rotation
+                );
+
+                if (controller != null)
+                    controller.enabled = true;
+
+                Rigidbody rb = player.GetComponent<Rigidbody>();
+
+                if (rb != null)
+                {
+                    rb.linearVelocity = Vector3.zero;
+                    rb.angularVelocity = Vector3.zero;
+                }
+
+                Debug.Log("PLAYER TELEPORTED TO: " +
+                        point.transform.position);
+
+                return;
             }
         }
 
-        generatedRooms.Clear();
+        Debug.LogWarning(
+            "No Player SpawnPoint found in " + currentRoom.name
+        );
     }
+
+
+
 }

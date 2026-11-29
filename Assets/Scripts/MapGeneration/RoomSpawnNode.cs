@@ -1,16 +1,14 @@
+
 using UnityEngine;
 
-public enum SpawnType
+public enum RoomContentType
 {
-    Chest,
-    Enemy,
-    Loot,
-    Decoration
+    Treasure,
+    Enemy
 }
 
 public class RoomSpawnNode : MonoBehaviour
 {
-    public SpawnType spawnType;
-
+    public RoomContentType spawnType;
     public bool canSpawn = true;
 }

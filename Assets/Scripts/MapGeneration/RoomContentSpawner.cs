@@ -1,55 +1,63 @@
+
 using UnityEngine;
 using System.Collections.Generic;
 
 public class RoomContentSpawner : MonoBehaviour
 {
-    [Header("Spawnable Objects")]
+    [Header("Room-Specific Prefabs")]
+    [SerializeField] private List<GameObject> treasurePrefabs = new List<GameObject>();
+    [SerializeField] private List<GameObject> enemyPrefabs = new List<GameObject>();
 
-    public GameObject chestPrefab;
-    public GameObject enemyPrefab;
-    public GameObject merchantPrefab;
-
-    private void Start()
-    {
-        GenerateRoomContents();
-    }
+    private bool hasGenerated = false;
 
     public void GenerateRoomContents()
     {
+        if (hasGenerated)
+            return;
+
+        hasGenerated = true;
+
         RoomSpawnNode[] spawnNodes =
-            GetComponentsInChildren<RoomSpawnNode>();
+            GetComponentsInChildren<RoomSpawnNode>(true);
 
         foreach (RoomSpawnNode node in spawnNodes)
         {
             if (!node.canSpawn)
                 continue;
 
-            GameObject prefabToSpawn = null;
+            List<GameObject> availablePrefabs = null;
 
             switch (node.spawnType)
             {
-                case SpawnType.Chest:
-                    prefabToSpawn = chestPrefab;
+                case RoomContentType.Treasure:
+                    availablePrefabs = treasurePrefabs;
                     break;
 
-                case SpawnType.Enemy:
-                    prefabToSpawn = enemyPrefab;
-                    break;
-
-                case SpawnType.Loot:
-                    prefabToSpawn = merchantPrefab;
+                case RoomContentType.Enemy:
+                    availablePrefabs = enemyPrefabs;
                     break;
             }
 
-            if (prefabToSpawn != null)
+            if (availablePrefabs == null || availablePrefabs.Count == 0)
             {
-                Instantiate(
-                    prefabToSpawn,
-                    node.transform.position,
-                    node.transform.rotation,
-                    transform
+                Debug.LogWarning(
+                    "No prefabs assigned for " + node.spawnType +
+                    " in " + gameObject.name
                 );
+
+                continue;
             }
+
+            GameObject prefab = availablePrefabs[
+                Random.Range(0, availablePrefabs.Count)
+            ];
+
+            Instantiate(
+                prefab,
+                node.transform.position,
+                node.transform.rotation,
+                transform
+            );
         }
     }
 }
