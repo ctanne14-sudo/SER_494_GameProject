@@ -7,6 +7,16 @@ namespace Roguelike
     {
         private static RunSequence sequence;
         private static int pendingFloor = -1;
+        private const string BossFightScene = "Floor3_Boss_Fight";
+        private const string WinScene = "CutsceneWin";
+        private const string MainMenuScene = "MainMenu";
+
+        public static void ResetRun()
+        {
+            pendingFloor = -1;
+            CurrentFloor = 0;
+            MerchantStock.ResetRun();
+        }
 
         public static int CurrentFloor { get; private set; }
 
@@ -47,6 +57,18 @@ namespace Roguelike
             }
 
             string activeScene = SceneManager.GetActiveScene().name;
+
+            if (activeScene == BossFightScene)
+            {
+                SceneManager.LoadScene(WinScene);
+                return;
+            }
+
+            if (activeScene == WinScene)
+            {
+                SceneManager.LoadScene(MainMenuScene);
+                return;
+            }
 
             if (Contains(Sequence.merchantScenes, activeScene))
             {
@@ -125,7 +147,7 @@ namespace Roguelike
         private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
         {
             if (Sequence == null) return;
-            bool isCutscene = Contains(Sequence.cutScenes, scene.name);
+            bool isCutscene = Contains(Sequence.cutScenes, scene.name) || scene.name == WinScene;
             PlayerPersistance.SetPersistentObjectsActive(!isCutscene);
         }
 

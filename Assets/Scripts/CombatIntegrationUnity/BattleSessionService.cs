@@ -313,6 +313,10 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 encounterInstanceId));
         }
 
+        public void ResetForNewRun()
+        {
+            _defeatedEncounterKeys.Clear();
+        }
         public void ClearCurrentSession()
         {
             if (!IsAuthority)
@@ -433,6 +437,14 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 return true;
             }
 
+            if (CurrentSession.Outcome == BattleOutcome.PlayerDefeat)
+            {
+                _returnSceneName = "MainMenu";
+                _hasReturnTransform = false;
+                _returnCompletesAdventure = true;
+                validationError = null;
+                return true;
+            }
             if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService)
                 || !saveService.HasActiveSlot)
             {

@@ -240,6 +240,13 @@ namespace SER494.Gameplay.PlayerState.Unity
             return LoadSlot(ActiveSlotNumber);
         }
 
+        public void ResetForNewRun()
+        {
+            _exploration = new ExplorationSaveSnapshot();
+            ActiveSlotNumber = 0;
+            _checkpointInteractionPending = false;
+            _restoreCheckpointOnNextSceneLoad = false;
+        }
         public bool TryRestoreAfterDefeat(out string validationError)
         {
             RequireAuthority();

@@ -53,6 +53,17 @@ public class PlayerPersistance : MonoBehaviour
         }
     }
 
+        public static void DestroyAll()
+    {
+        for (int i = 0; i < persistantObjects.Length; i++)
+        {
+            if (persistantObjects[i] != null)
+            {
+                Destroy(persistantObjects[i]);
+            }
+            persistantObjects[i] = null;
+        }
+    }
     void MoveToThis(GameObject target)
     {
         var cc = target.GetComponent<CharacterController>();
