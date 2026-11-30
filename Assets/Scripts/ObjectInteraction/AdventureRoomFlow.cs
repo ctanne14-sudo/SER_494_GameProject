@@ -703,7 +703,8 @@ public static class AdventureRoomRuntimeBootstrap
             Vector3 origin,
             Vector3 exit,
             AdventureEnemySpawnAnchor enemySpawnAnchor,
-            AdventureSavePointAnchor savePointAnchor)
+            AdventureSavePointAnchor savePointAnchor,
+            AdventureProcessingShopAnchor processingShopAnchor)
         {
             Vector3 horizontalExit = new Vector3(exit.x, origin.y, exit.z);
             Vector3 forward = horizontalExit - origin;
@@ -735,7 +736,12 @@ public static class AdventureRoomRuntimeBootstrap
             SavePoint = savePointAnchor != null
                 ? savePointAnchor.transform.position
                 : origin + forward * 4f - right * 2.25f;
-            ProcessingShop = origin + forward * 4f + right * 2.25f;
+            ProcessingShopRotation = processingShopAnchor != null
+                ? processingShopAnchor.transform.rotation
+                : Quaternion.LookRotation(-right, Vector3.up);
+            ProcessingShop = processingShopAnchor != null
+                ? processingShopAnchor.transform.position
+                : origin + forward * 4f + right * 2.25f;
             Exit = horizontalExit;
         }
 
@@ -745,6 +751,7 @@ public static class AdventureRoomRuntimeBootstrap
         public Vector3 Encounter { get; }
         public Quaternion SavePointRotation { get; }
         public Vector3 SavePoint { get; }
+        public Quaternion ProcessingShopRotation { get; }
         public Vector3 ProcessingShop { get; }
         public Vector3 Exit { get; }
     }
@@ -829,7 +836,10 @@ public static class AdventureRoomRuntimeBootstrap
                     "Adventure Processing Shop",
                     runtimeRoot.transform);
             }
-            PlaceObject(shopAction.transform, anchors.ProcessingShop, anchors.Rotation);
+            PlaceObject(
+                shopAction.transform,
+                anchors.ProcessingShop,
+                anchors.ProcessingShopRotation);
         }
     }
 
@@ -899,6 +909,13 @@ public static class AdventureRoomRuntimeBootstrap
         if (shopAction != null)
         {
             shopAction.gameObject.SetActive(shop);
+            if (shop)
+            {
+                PlaceObject(
+                    shopAction.transform,
+                    anchors.ProcessingShop,
+                    anchors.ProcessingShopRotation);
+            }
         }
 
         if (!battle)
@@ -1054,6 +1071,8 @@ public static class AdventureRoomRuntimeBootstrap
             UnityEngine.Object.FindAnyObjectByType<AdventureEnemySpawnAnchor>();
         AdventureSavePointAnchor savePointAnchor =
             UnityEngine.Object.FindAnyObjectByType<AdventureSavePointAnchor>();
+        AdventureProcessingShopAnchor processingShopAnchor =
+            UnityEngine.Object.FindAnyObjectByType<AdventureProcessingShopAnchor>();
         GameObject player = GameObject.FindGameObjectWithTag("Player");
 
         Vector3 origin = spawn != null
@@ -1074,7 +1093,17 @@ public static class AdventureRoomRuntimeBootstrap
         {
             savePointAnchor = null;
         }
-        return new RoomAnchors(origin, exitPosition, enemySpawnAnchor, savePointAnchor);
+        if (processingShopAnchor != null
+            && processingShopAnchor.gameObject.scene != SceneManager.GetActiveScene())
+        {
+            processingShopAnchor = null;
+        }
+        return new RoomAnchors(
+            origin,
+            exitPosition,
+            enemySpawnAnchor,
+            savePointAnchor,
+            processingShopAnchor);
     }
 
     private static Transform FindCurrentSceneTransform(string objectName)

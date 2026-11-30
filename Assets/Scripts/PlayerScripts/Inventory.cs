@@ -42,8 +42,15 @@ public class Inventory : MonoBehaviour
     **/
     void Awake()
     {
-        invSlotObject = inventoryPanel.GetComponentInChildren<InvSlot>().gameObject;
-        invSlots.Add(invSlotObject.GetComponent<InvSlot>());
+        if (inventoryPanel != null)
+        {
+            InvSlot initialSlot = inventoryPanel.GetComponentInChildren<InvSlot>();
+            if (initialSlot != null)
+            {
+                invSlotObject = initialSlot.gameObject;
+                invSlots.Add(initialSlot);
+            }
+        }
 
         for (int i = 0; i < hotbarSlots.Length; i++)
         {
@@ -64,7 +71,10 @@ public class Inventory : MonoBehaviour
 
             foreach (KeyValuePair<string, int> key in inventory.ItemCounts)
             {
-                addToInvSlot(key.Key);
+                if (invSlotObject != null)
+                {
+                    addToInvSlot(key.Key);
+                }
             }
             }
 
@@ -146,6 +156,11 @@ public class Inventory : MonoBehaviour
     **/
     public void addToInvSlot(string itemID)
     {
+        if (invSlotObject == null || inventory == null)
+        {
+            return;
+        }
+
         bool added = false;
         while (!added) {
             addInvSlot();
@@ -167,6 +182,11 @@ public class Inventory : MonoBehaviour
     **/
     private void addInvSlot()
     {
+        if (invSlotObject == null || inventory == null)
+        {
+            return;
+        }
+
         while (invSlots.Count <= (((inventory.ItemCounts.Count / 8) + 2) * 8 - 1)) {
             GameObject spawn = Instantiate(invSlotObject);
             spawn.transform.SetParent(invSlotObject.transform.parent);

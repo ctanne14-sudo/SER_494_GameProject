@@ -46,6 +46,18 @@ namespace SER494.Gameplay.ExplorationMenu.Tests
                 Is.False);
         }
 
+        [TestCase("full-healing-potion", "Berry Pudding")]
+        [TestCase("full-stamina-tonic", "Honey Porridge")]
+        public void ExplorationFoods_UseFoodPresentationNames(
+            string itemId,
+            string expectedName)
+        {
+            Assert.That(
+                InventoryPresentationCatalog.TryGet(itemId, out InventoryItemPresentation item),
+                Is.True);
+            Assert.That(item.DisplayName, Is.EqualTo(expectedName));
+        }
+
         [TestCase(1, "×1")]
         [TestCase(27, "×27")]
         [TestCase(999, "×999")]

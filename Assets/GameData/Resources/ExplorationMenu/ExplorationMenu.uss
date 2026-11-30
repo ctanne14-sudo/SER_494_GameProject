@@ -1663,6 +1663,23 @@
     color: rgb(220, 207, 180);
 }
 
+.inventory-use-button {
+    height: 48px;
+    margin-top: 22px;
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(244, 224, 181);
+    background-color: rgb(73, 53, 31);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(174, 130, 67);
+    border-right-color: rgb(174, 130, 67);
+    border-top-color: rgb(219, 172, 88);
+    border-bottom-color: rgb(108, 74, 39);
+}
+
 /* Apply the established gold scrollbar treatment to every menu scroll view. */
 .unity-scroller--vertical,
 .unity-scroller--horizontal {
