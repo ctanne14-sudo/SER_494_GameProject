@@ -15,5 +15,5 @@ MonoBehaviour:
   id: greater-healing-potion
   displayName: Greater Healing Potion
   action: +100 HP
-  icon: {fileID: 2800000, guid: 566319a7f5cfc0d4281c23ade3fc160e, type: 3}
-  prefab: {fileID: 8398601021662225049, guid: 3f4e443556a80c545ad0c7969aa84762, type: 3}
+  icon: {fileID: 2800000, guid: 123aa862dab06064681b3b4e6c47b111, type: 3}
+  prefab: {fileID: 7215856734752065869, guid: 9f1027ebe2fc38b4b90100a9a14649e7, type: 3}

@@ -12,7 +12,7 @@ GameObject:
   - component: {fileID: 7677451474598488838}
   - component: {fileID: 7068876736068302737}
   - component: {fileID: 7686295892496877291}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -908,7 +908,7 @@ GameObject:
   - component: {fileID: 7040523138272603622}
   - component: {fileID: 8995758506923556597}
   - component: {fileID: 1486590135697319349}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Placeholder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1506,7 +1506,7 @@ GameObject:
   - component: {fileID: 1961385502917006052}
   - component: {fileID: 2238622858964791813}
   - component: {fileID: 8981680260480373982}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Placeholder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -1618,7 +1618,7 @@ GameObject:
   - component: {fileID: 7119904342081649780}
   - component: {fileID: 6776130516270967885}
   - component: {fileID: 216772017940940552}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Placeholder
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -2292,6 +2292,7 @@ GameObject:
   m_Component:
   - component: {fileID: 7226053028001089230}
   - component: {fileID: 3051230312346950014}
+  - component: {fileID: 2733237302706261649}
   m_Layer: 0
   m_Name: Pedestal_2
   m_TagString: Untagged
@@ -2331,6 +2332,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Roguelike.MerchantPedestal
   displayPoint: {fileID: 6155691040601993719}
   placeholder: {fileID: 4958816951618518717}
+--- !u!114 &2733237302706261649
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5930609272554695924}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8511e9093ba67844a511c1d62bd5443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MerchantPedestalAction
 --- !u!1 &6032139317922770540
 GameObject:
   m_ObjectHideFlags: 0
@@ -2341,6 +2354,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2561912062698384827}
   - component: {fileID: 7677663542222970403}
+  - component: {fileID: 4187392957135430459}
   m_Layer: 0
   m_Name: Pedestal_1
   m_TagString: Untagged
@@ -2380,6 +2394,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Roguelike.MerchantPedestal
   displayPoint: {fileID: 1156193273708023181}
   placeholder: {fileID: 3450544762725329910}
+--- !u!114 &4187392957135430459
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6032139317922770540}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8511e9093ba67844a511c1d62bd5443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MerchantPedestalAction
 --- !u!1 &6102995052842654965
 GameObject:
   m_ObjectHideFlags: 0
@@ -2679,6 +2705,7 @@ GameObject:
   m_Component:
   - component: {fileID: 3171756941658471194}
   - component: {fileID: 5478547000307797379}
+  - component: {fileID: 3186492738814792324}
   m_Layer: 0
   m_Name: Pedestal_3
   m_TagString: Untagged
@@ -2718,6 +2745,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Roguelike.MerchantPedestal
   displayPoint: {fileID: 4464315415984814141}
   placeholder: {fileID: 4922087857205364693}
+--- !u!114 &3186492738814792324
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7102846619532667951}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e8511e9093ba67844a511c1d62bd5443, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::MerchantPedestalAction
 --- !u!1 &7129410703453379236
 GameObject:
   m_ObjectHideFlags: 0
@@ -3068,7 +3107,7 @@ GameObject:
   - component: {fileID: 749806616665482663}
   - component: {fileID: 6420327908867516884}
   - component: {fileID: 5262871448429958505}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3217,7 +3256,7 @@ GameObject:
   - component: {fileID: 6105477976761618455}
   - component: {fileID: 4260829986651277536}
   - component: {fileID: 5082276518982186814}
-  m_Layer: 0
+  m_Layer: 6
   m_Name: Base
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -3443,6 +3482,7 @@ GameObject:
   m_Component:
   - component: {fileID: 1848476644535817235}
   - component: {fileID: 1014500647456808970}
+  - component: {fileID: 2936439539535512796}
   m_Layer: 0
   m_Name: Lantern
   m_TagString: Untagged
@@ -3473,7 +3513,7 @@ Light:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 7886302046538116098}
   m_Enabled: 1
-  serializedVersion: 13
+  serializedVersion: 12
   m_Type: 2
   m_Color: {r: 1, g: 0.8, b: 0.45, a: 1}
   m_Intensity: 3
@@ -3525,11 +3565,40 @@ Light:
   m_UseBoundingSphereOverride: 0
   m_UseViewFrustumForShadowCasterCull: 1
   m_ForceVisible: 0
-  m_ShapeRadius: 0.025
+  m_ShadowRadius: 0
   m_ShadowAngle: 0
   m_LightUnit: 1
   m_LuxAtDistance: 1
   m_EnableSpotReflector: 1
+--- !u!114 &2936439539535512796
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7886302046538116098}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 474bcb49853aa07438625e644c072ee6, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.RenderPipelines.Universal.Runtime::UnityEngine.Rendering.Universal.UniversalAdditionalLightData
+  m_UsePipelineSettings: 1
+  m_AdditionalLightsShadowResolutionTier: 2
+  m_CustomShadowLayers: 0
+  m_LightCookieSize: {x: 1, y: 1}
+  m_LightCookieOffset: {x: 0, y: 0}
+  m_SoftShadowQuality: 0
+  m_RenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_ShadowRenderingLayersMask:
+    serializedVersion: 0
+    m_Bits: 1
+  m_Version: 4
+  m_LightLayerMask: 1
+  m_ShadowLayerMask: 1
+  m_RenderingLayers: 1
+  m_ShadowRenderingLayers: 1
 --- !u!1 &8001020956402257255
 GameObject:
   m_ObjectHideFlags: 0
@@ -3649,6 +3718,7 @@ Transform:
   - {fileID: 5611045130166852844}
   - {fileID: 2794084010795175463}
   - {fileID: 1264525040702463384}
+  - {fileID: 8899006287179210632}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &6235284563251163751
@@ -3722,3 +3792,69 @@ Transform:
   - {fileID: 3171756941658471194}
   m_Father: {fileID: 2815510878332290178}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1001 &5901475362939958912
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 2815510878332290178}
+    m_Modifications:
+    - target: {fileID: 2410732064023059766, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_Controller
+      value: 
+      objectReference: {fileID: 0}
+    - target: {fileID: 2437027040234959794, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_Name
+      value: MerchantNPC
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -7.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0.7071068
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: -0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+--- !u!4 &8899006287179210632 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3069730374688549128, guid: 2429e83043fda08429fb1990eafd4850, type: 3}
+  m_PrefabInstance: {fileID: 5901475362939958912}
+  m_PrefabAsset: {fileID: 0}

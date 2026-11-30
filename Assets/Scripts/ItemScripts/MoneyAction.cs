@@ -7,7 +7,7 @@ public class MoneyAction : Action
     public override void action(PlayerInteractor interactor)
     {
         if (PlayerStateService.TryGetActive(out PlayerStateService service)
-                || service.State != null)
+                && service.State != null)
             {
                 PersistentPlayerState state = service.State;
                 state.Currencies.Add("currency.gold", 50);

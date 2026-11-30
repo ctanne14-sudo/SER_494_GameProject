@@ -27,6 +27,7 @@ public class ChestAction : Action {
 	[SerializeField] private ItemData lockId;
 	[SerializeField] private bool setLock;
 	[SerializeField] private Hotbar hotbar;
+	private GameObject HUD;
 
     private bool unlocked;
 	private bool hasKey;
@@ -65,6 +66,10 @@ public class ChestAction : Action {
 			uiShake.enabled = false;
         }
 		itemSpawned = new GameObject[spawnPoints.Length + 1];
+
+		HUD = GameObject.Find("PlayerHud");
+		rewardDisplay = HUD.GetComponentInChildren<MaterialRewardDisplay>();
+		hotbar = HUD.GetComponentInChildren<Hotbar>();
     }
 
 
@@ -81,13 +86,15 @@ public class ChestAction : Action {
 
 	private void checkForKey()
 	{
-		string item = hotbar.getSelectedHotbar();
-		bool stateChange = item != null && item == lockId.id;
-
-		if (stateChange == hasKey) return;
-
-		hasKey = stateChange;
-		uiTextComponent.text = setUiPrompt();
+		if (pSInventory.GetCount(lockId.id) > 0)
+		{
+			hasKey = true;
+			uiTextComponent.text = setUiPrompt();
+		} else
+		{
+			hasKey = false;
+			uiTextComponent.text = setUiPrompt();
+		}
 	}
 	
 	void spawnItem()

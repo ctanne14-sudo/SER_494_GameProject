@@ -9,7 +9,6 @@ using SER494.Gameplay.Combat.Weapons;
 using SER494.Gameplay.CombatIntegration.Unity;
 using SER494.Gameplay.PlayerState;
 using SER494.Gameplay.PlayerState.Unity;
-using UnityEditor.Graphs;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
@@ -4581,7 +4580,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
         }
 
-        private int GetConsumableSlotOf(string itemId) 
+        private int GetConsumableSlotOf(string itemId)
         {
             for (int i = 0; i < HotbarBridge.SlotCount; i++)
             {
@@ -4894,10 +4893,49 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _inventoryDetail.Add(quantity);
             _inventoryDetail.Add(descriptionHeading);
             _inventoryDetail.Add(description);
-            if (entry.Presentation.Category != InventoryItemCategory.Material)
+            if (ExplorationConsumableService.IsSupported(entry.Presentation.ItemId)
+                && TryGetContext(out PersistentPlayerState state, out _))
+            {
+                bool isHealth = string.Equals(
+                    entry.Presentation.ItemId,
+                    ExplorationConsumableService.FullHealingPotionId,
+                    StringComparison.Ordinal);
+                bool resourceFull = isHealth
+                    ? state.CurrentHealth >= state.MaximumHealth
+                    : state.CurrentCombatStamina >= state.MaximumCombatStamina;
+                var useButton = new Button(
+                    () => UseExplorationConsumable(entry.Presentation.ItemId))
+                {
+                    text = resourceFull
+                        ? (isHealth ? "Health Already Full" : "Stamina Already Full")
+                        : "Use Item"
+                };
+                useButton.AddToClassList("inventory-use-button");
+                useButton.SetEnabled(!resourceFull && entry.Count > 0);
+                _inventoryDetail.Add(useButton);
+            }
+            else if (entry.Presentation.Category != InventoryItemCategory.Material)
             {
                 AddConsumableEquipActions(entry.Presentation);
             }
+        }
+
+        private void UseExplorationConsumable(string itemId)
+        {
+            if (!TryGetContext(out PersistentPlayerState state, out _))
+            {
+                return;
+            }
+
+            if (!ExplorationConsumableService.TryUse(
+                    state,
+                    itemId,
+                    out ExplorationConsumableFailure failure))
+            {
+                Debug.LogWarning($"Could not use exploration item '{itemId}': {failure}.");
+            }
+
+            RefreshInventoryItems(state);
         }
 
         private void ShowInventoryEmptyDetail()

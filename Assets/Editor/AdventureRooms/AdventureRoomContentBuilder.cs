@@ -15,6 +15,20 @@ public static class AdventureRoomContentBuilder
         "Assets/RPG Monster DUO PBR Polyart/Textures/Albedo.png";
     private const string ThornSlimeEmissionPath =
         "Assets/RPG Monster DUO PBR Polyart/Textures/Emission.png";
+    private const string OreMonsterEncounterId = "encounter.ore-monster";
+    private const string EliteOreMonsterEncounterId = "encounter.elite-ore-monster";
+    private const string OreMonsterNormalPath =
+        "Assets/RockGolemHumanoid/Textures/T_rg_humanoid_Normal.png";
+    private const string OreMonsterMetallicPath =
+        "Assets/RockGolemHumanoid/Textures/T_rg_humanoid_MetallicSmoothness.png";
+    private const string OreMonsterEmissionPath =
+        "Assets/RockGolemHumanoid/Textures/T_rg_humanoid_Emission.png";
+    private const string OreMonsterAlbedoPath =
+        "Assets/RockGolemHumanoid/Textures/T_rg_humanoid_v1_Albedo.png";
+    private const string EliteOreMonsterAlbedoPath =
+        "Assets/RockGolemHumanoid/Textures/T_rg_humanoid_v5_Albedo.png";
+    private const string ProcessingShopModelPath =
+        "Assets/Plugins/Banana Yellow Games/Characters/Banana Man/Banana Man.fbx";
 
     private sealed class RoomSpec
     {
@@ -67,10 +81,15 @@ public static class AdventureRoomContentBuilder
         Material saveMaterial = GetOrCreateMaterial(
             "SavePointMaterial",
             new Color(0.12f, 0.48f, 0.82f));
-        Material shopMaterial = GetOrCreateMaterial(
-            "ProcessingShopMaterial",
-            new Color(0.62f, 0.42f, 0.16f));
         Material thornSlimeMaterial = GetOrCreateThornSlimeMaterial();
+        Material oreMonsterMaterial = GetOrCreateOreMonsterMaterial(
+            "OreMonsterMaterial",
+            OreMonsterAlbedoPath,
+            new Color(0f, 0.13f, 1f));
+        Material eliteOreMonsterMaterial = GetOrCreateOreMonsterMaterial(
+            "EliteOreMonsterMaterial",
+            EliteOreMonsterAlbedoPath,
+            new Color(1f, 0f, 0f));
 
         var prefabPaths = new List<string>(Rooms.Length);
         for (int index = 0; index < Rooms.Length; index++)
@@ -78,8 +97,9 @@ public static class AdventureRoomContentBuilder
             prefabPaths.Add(BuildRoom(
                 Rooms[index],
                 saveMaterial,
-                shopMaterial,
-                thornSlimeMaterial));
+                thornSlimeMaterial,
+                oreMonsterMaterial,
+                eliteOreMonsterMaterial));
         }
 
         BuildCatalog(prefabPaths);
@@ -112,15 +132,21 @@ public static class AdventureRoomContentBuilder
     private static string BuildRoom(
         RoomSpec spec,
         Material saveMaterial,
-        Material shopMaterial,
-        Material thornSlimeMaterial)
+        Material thornSlimeMaterial,
+        Material oreMonsterMaterial,
+        Material eliteOreMonsterMaterial)
     {
         var root = new GameObject(spec.FileName);
         AdventureRoomContent content = root.AddComponent<AdventureRoomContent>();
 
         if (!string.IsNullOrWhiteSpace(spec.ModelPath))
         {
-            CreateEncounter(root.transform, spec, thornSlimeMaterial);
+            CreateEncounter(
+                root.transform,
+                spec,
+                thornSlimeMaterial,
+                oreMonsterMaterial,
+                eliteOreMonsterMaterial);
         }
         if (spec.SavePoint)
         {
@@ -128,7 +154,7 @@ public static class AdventureRoomContentBuilder
         }
         if (spec.ProcessingShop)
         {
-            CreateProcessingShop(root.transform, shopMaterial);
+            CreateProcessingShop(root.transform);
         }
 
         var exitAnchor = new GameObject("Exit Anchor");
@@ -147,7 +173,9 @@ public static class AdventureRoomContentBuilder
     private static void CreateEncounter(
         Transform parent,
         RoomSpec spec,
-        Material thornSlimeMaterial)
+        Material thornSlimeMaterial,
+        Material oreMonsterMaterial,
+        Material eliteOreMonsterMaterial)
     {
         GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(spec.ModelPath);
         if (source == null)
@@ -172,6 +200,17 @@ public static class AdventureRoomContentBuilder
         if (string.Equals(spec.EncounterId, ThornSlimeEncounterId, StringComparison.Ordinal))
         {
             ApplySharedMaterial(model, thornSlimeMaterial);
+        }
+        else if (string.Equals(spec.EncounterId, OreMonsterEncounterId, StringComparison.Ordinal))
+        {
+            ApplySharedMaterial(model, oreMonsterMaterial);
+        }
+        else if (string.Equals(
+                     spec.EncounterId,
+                     EliteOreMonsterEncounterId,
+                     StringComparison.Ordinal))
+        {
+            ApplySharedMaterial(model, eliteOreMonsterMaterial);
         }
         DisableModelColliders(model);
         NormalizeModel(model, encounter.transform.position, spec.ModelHeight);
@@ -221,16 +260,33 @@ public static class AdventureRoomContentBuilder
         light.intensity = 1.5f;
     }
 
-    private static void CreateProcessingShop(Transform parent, Material material)
+    private static void CreateProcessingShop(Transform parent)
     {
-        GameObject shop = GameObject.CreatePrimitive(PrimitiveType.Cube);
-        shop.name = "Processing Shop";
+        GameObject source = AssetDatabase.LoadAssetAtPath<GameObject>(ProcessingShopModelPath);
+        if (source == null)
+        {
+            throw new InvalidOperationException(
+                $"Banana Man model is missing at '{ProcessingShopModelPath}'.");
+        }
+
+        var shop = new GameObject("Processing Shop");
         shop.transform.SetParent(parent, false);
-        shop.transform.localPosition = new Vector3(2.25f, 0.75f, 4f);
-        shop.transform.localScale = new Vector3(2.1f, 1.5f, 1.3f);
         shop.layer = InteractableLayer();
-        shop.GetComponent<Renderer>().sharedMaterial = material;
         shop.AddComponent<ProcessingShopAction>();
+        var interactionCollider = shop.AddComponent<CapsuleCollider>();
+        interactionCollider.center = new Vector3(0f, 1f, 0f);
+        interactionCollider.height = 2.2f;
+        interactionCollider.radius = 0.65f;
+
+        GameObject model = PrefabUtility.InstantiatePrefab(source, shop.transform) as GameObject;
+        if (model == null)
+        {
+            throw new InvalidOperationException("Unable to instantiate the Banana Man model.");
+        }
+
+        model.name = "Banana Man Visual";
+        DisableModelColliders(model);
+        NormalizeModel(model, Vector3.zero, 2.1f);
     }
 
     private static void DisableModelColliders(GameObject model)
@@ -239,6 +295,13 @@ public static class AdventureRoomContentBuilder
         for (int index = 0; index < colliders.Length; index++)
         {
             colliders[index].enabled = false;
+        }
+
+        Rigidbody[] rigidbodies = model.GetComponentsInChildren<Rigidbody>(true);
+        for (int index = 0; index < rigidbodies.Length; index++)
+        {
+            rigidbodies[index].useGravity = false;
+            rigidbodies[index].isKinematic = true;
         }
     }
 
@@ -327,6 +390,43 @@ public static class AdventureRoomContentBuilder
         }
 
         material.color = color;
+        EditorUtility.SetDirty(material);
+        return material;
+    }
+
+    private static Material GetOrCreateOreMonsterMaterial(
+        string name,
+        string albedoPath,
+        Color emissionColor)
+    {
+        Shader shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null)
+        {
+            throw new InvalidOperationException("The URP Lit shader is unavailable.");
+        }
+
+        Material material = GetOrCreateMaterial(name, Color.white);
+        material.shader = shader;
+        Texture2D albedo = AssetDatabase.LoadAssetAtPath<Texture2D>(albedoPath);
+        Texture2D normal = AssetDatabase.LoadAssetAtPath<Texture2D>(OreMonsterNormalPath);
+        Texture2D metallic = AssetDatabase.LoadAssetAtPath<Texture2D>(OreMonsterMetallicPath);
+        Texture2D emission = AssetDatabase.LoadAssetAtPath<Texture2D>(OreMonsterEmissionPath);
+        if (albedo == null || normal == null || metallic == null || emission == null)
+        {
+            throw new InvalidOperationException(
+                $"Ore Monster textures are incomplete for material '{name}'.");
+        }
+
+        material.SetTexture("_BaseMap", albedo);
+        material.SetTexture("_BumpMap", normal);
+        material.SetTexture("_MetallicGlossMap", metallic);
+        material.SetTexture("_EmissionMap", emission);
+        material.SetColor("_BaseColor", Color.white);
+        material.SetColor("_EmissionColor", emissionColor);
+        material.EnableKeyword("_NORMALMAP");
+        material.EnableKeyword("_METALLICSPECGLOSSMAP");
+        material.EnableKeyword("_EMISSION");
+        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
         EditorUtility.SetDirty(material);
         return material;
     }
