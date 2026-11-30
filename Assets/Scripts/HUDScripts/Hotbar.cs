@@ -53,6 +53,11 @@ public class Hotbar : MonoBehaviour
 
     void Update()
     {
+        if (!HotbarBridge.IsAvailable)
+        {
+            HotbarBridge.Register(this, hotbarSlots.Length, GetHotbarItem, EquipFromMenu, ClearFromMenu);
+        }
+
         if (ExplorationMenuInputGate.IsOpen)
         {
             return;
