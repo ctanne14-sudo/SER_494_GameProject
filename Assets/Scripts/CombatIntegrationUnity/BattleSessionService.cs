@@ -155,6 +155,12 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 out validationError);
         }
 
+        //code for checking if encounter done for room exit
+        public bool HasDefeatedEncounter(string sceneName, string encounterInstanceId) {
+            string key = CreateEncounterKey(sceneName, encounterInstanceId);
+            return _defeatedEncounterKeys.Contains(key);
+        }
+
         public bool TryCompleteActiveBattle(
             BattleOutcome outcome,
             BattleRewardSummary grantedRewards,

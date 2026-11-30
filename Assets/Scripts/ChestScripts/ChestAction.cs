@@ -1,7 +1,14 @@
 ﻿using UnityEngine;
 using TMPro;
+using SER494.Gameplay.PlayerState;
+using SER494.Gameplay.PlayerState.Unity;
+using PersistentPlayerState = SER494.Gameplay.PlayerState.PlayerState;
+using SER494.Gameplay.ExplorationMenu.Unity;
+using System.Collections.Generic;
 
 public class ChestAction : Action {
+
+    private PlayerInventoryState pSInventory;
 
 	[Header("Chest Objects")]
 	[SerializeField] private string displayName;
@@ -12,13 +19,14 @@ public class ChestAction : Action {
 
 	[Header("Chest Items")]
     [SerializeField] private GameObject[] items;
+    [SerializeField] private int materialCount;
 
 	[Header("Chest Attributes")]
 	[SerializeField] private float speed = 5F;
     [SerializeField] private bool canClose;
-	[SerializeField] private string lockId;
+	[SerializeField] private ItemData lockId;
 	[SerializeField] private bool setLock;
-	[SerializeField] private Inventory inventory;
+	[SerializeField] private Hotbar hotbar;
 
     private bool unlocked;
 	private bool hasKey;
@@ -28,6 +36,7 @@ public class ChestAction : Action {
 	private bool isOpen;
 	
 	[Header("Chest UI")]
+	[SerializeField] private MaterialRewardDisplay rewardDisplay;
 	[SerializeField] private GameObject uiPrefab;
     [SerializeField] private Vector3 uiOffset = new Vector3(0, 1.5f, 0);
     [SerializeField] private float uiScale = .01f;
@@ -37,6 +46,13 @@ public class ChestAction : Action {
 
     private void Start()
     {
+		if (PlayerStateService.TryGetActive(out PlayerStateService service)
+                && service.State != null)
+            {
+                PersistentPlayerState state = service.State;
+                pSInventory = state.Inventory;
+            }
+
 		unlocked = !setLock || isOpen;
         if (uiPrefab != null)
         {
@@ -65,8 +81,8 @@ public class ChestAction : Action {
 
 	private void checkForKey()
 	{
-		string item = inventory.getSelectedHotbar();
-		bool stateChange = item != null && item == lockId;
+		string item = hotbar.getSelectedHotbar();
+		bool stateChange = item != null && item == lockId.id;
 
 		if (stateChange == hasKey) return;
 
@@ -87,7 +103,7 @@ public class ChestAction : Action {
 			}
 		}
 	}
-	public override void action(PlayerInteractor interactor){
+	public override void action(PlayerInteractor interactor) {
 		if (!canClose && isOpen) return;
         		
 		if (unlocked)
@@ -100,18 +116,52 @@ public class ChestAction : Action {
 				spawned = false;
 			}
 
-			if (!canClose && isOpen) gameObject.layer = 0;
+			IReadOnlyList<InventoryItemPresentation> items = InventoryPresentationCatalog.AllKnownItems;
+			var materials = new List<InventoryItemPresentation>();
+			foreach (InventoryItemPresentation item in items)
+			{
+				if (item.Category != InventoryItemCategory.Consumable)
+				{
+					materials.Add(item);
+				}
+			}
+
+			if (materials.Count > 0)
+			{
+				var addedMaterials = new Dictionary<string, int>();
+				for (int i = 0; i < materialCount; i++)
+				{
+					InventoryItemPresentation item = materials[Random.Range(0, materials.Count)];
+					int itemCount = Random.Range(1, 4);
+
+					pSInventory.SetCount(item.ItemId, pSInventory.GetCount(item.ItemId) + itemCount);
+
+					addedMaterials.TryGetValue(item.DisplayName, out int currCount);
+					addedMaterials[item.DisplayName] = currCount + itemCount;
+
+					Debug.Log("Added " + itemCount + " " + item.DisplayName);
+				}
+
+				if (rewardDisplay != null)
+				{
+					rewardDisplay.Show(addedMaterials);
+				}
+			}
+
+
+            if (!canClose && isOpen) gameObject.layer = 0;
 			unlocked = !setLock || isOpen;
 		} else
 		{
-			/*string item = inventory.getSelectedHotbar();
-			if (item != null && item.id == lockId)
+			int count = pSInventory.GetCount(lockId.id);
+			string item = hotbar.getSelectedHotbar();
+			if ((item != null && item == lockId.id) || count > 0)
 			{
-				item.usesLeft--;
+				pSInventory.SetCount(lockId.id, count - 1);
 				unlocked = true;
 			} else {
 					uiShake.shake();
-			}*/
+			}
 		}
 		uiTextComponent.text = setUiPrompt();
 	}
@@ -121,7 +171,7 @@ public class ChestAction : Action {
 		if (isOpen) return canClose ? "[E] Close " + displayName : "";
 		if (unlocked) return "[E] Open " + displayName;
 		if (hasKey) return "[E] Unlock " + displayName;
-		return lockId + " Required to Open";
+		return lockId.displayName + " Required to Open";
 	}
 
     public override void showUI(bool show)

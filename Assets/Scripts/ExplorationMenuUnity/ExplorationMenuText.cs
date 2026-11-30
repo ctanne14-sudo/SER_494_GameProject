@@ -130,6 +130,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case "settings.controls": return "Esc / B / Right Click: Back    W / S or Up / Down: Select    A / D or Left / Right: Adjust";
                 case "title.unavailable": return "A title scene has not been connected yet.";
                 case "footer.controls": return "Esc / B / Right Click: Back    F / Enter / A / Left Click: Confirm    WASD / Arrows / D-pad: Navigate    Wheel / Right Stick: Scroll";
+                case "inventory.equip-to-slot": return "Equip to Slot";
                 default: return key;
             }
         }

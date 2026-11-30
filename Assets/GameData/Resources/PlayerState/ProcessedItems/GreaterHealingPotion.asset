@@ -10,10 +10,10 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: eb2801586962b0f488b59e0d63028566, type: 3}
-  m_Name: Healingpotion 1
+  m_Name: GreaterHealingPotion
   m_EditorClassIdentifier: Assembly-CSharp::ItemData
   id: greater-healing-potion
   displayName: Greater Healing Potion
-  action: Heals
+  action: +100 HP
   icon: {fileID: 2800000, guid: 123aa862dab06064681b3b4e6c47b111, type: 3}
-  prefab: {fileID: 8398601021662225049, guid: 3f4e443556a80c545ad0c7969aa84762, type: 3}
+  prefab: {fileID: 8398601021662225049, guid: 922c73663a371cf468fca7d33bc12391, type: 3}
