@@ -11,7 +11,7 @@ public class PlayerInteractor : MonoBehaviour
     private Action prevObj;
     private readonly Collider[] hits = new Collider[16];
 
-    
+    public bool cameraLocked = false;
 
     void Update()
     {
