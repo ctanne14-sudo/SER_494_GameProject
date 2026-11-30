@@ -16,5 +16,5 @@ MonoBehaviour:
   displayName: Crystal Pendant
   effectType: 2
   effectAmount: 0
-  effectDescription: Chance to learn a new action after battle increases from 50%
-    to 70%.
+  effectDescription: After learning an action from battle, has a 25% chance to learn
+    one additional distinct action.

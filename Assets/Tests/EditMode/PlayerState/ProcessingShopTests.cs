@@ -125,7 +125,7 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(state.Inventory.GetCount(ProcessingRecipeCatalog.SlimeChunkId), Is.EqualTo(2));
         }
 
-        [TestCase(EquipmentCategory.Weapon, "weapon.test")]
+        [TestCase(EquipmentCategory.Weapon, "weapon.greatsword.test")]
         [TestCase(EquipmentCategory.Accessory, "accessory.test")]
         public void TryCraft_NonArmorRecipeGrantsItsDeclaredEquipmentCategory(
             EquipmentCategory category,
@@ -155,6 +155,28 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(state.Equipment.Owns(EquipmentCategory.Armor, equipmentId), Is.False);
             Assert.That(state.Currencies.Gold, Is.Zero);
             Assert.That(state.Inventory.GetCount("material.test"), Is.Zero);
+        }
+
+        [Test]
+        public void TryCraft_RejectsWeaponOutsideAdventureWeaponTypeWithoutConsumingCosts()
+        {
+            PlayerState state = CreateState();
+            ProcessingRecipe recipe = FindRecipe("weapon.sword-and-shield.white-copper");
+            state.Currencies.Add(PlayerCurrencyState.GoldCurrencyId, recipe.GoldCost);
+            foreach (ProcessingMaterialCost cost in recipe.MaterialCosts)
+            {
+                state.Inventory.Add(cost.ItemId, cost.Amount);
+            }
+
+            bool crafted = ProcessingShopService.TryCraft(
+                state,
+                recipe,
+                out ProcessingCraftFailure failure);
+
+            Assert.That(crafted, Is.False);
+            Assert.That(failure, Is.EqualTo(ProcessingCraftFailure.IncompatibleWeaponType));
+            Assert.That(state.Currencies.Gold, Is.EqualTo(recipe.GoldCost));
+            Assert.That(state.Equipment.Owns(recipe.Category, recipe.EquipmentId), Is.False);
         }
 
         private static ProcessingRecipe FindRecipe(string equipmentId)

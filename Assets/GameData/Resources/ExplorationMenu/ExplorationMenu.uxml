@@ -12,10 +12,12 @@
                     <ui:Button name="comboButton" class="nav-button" />
                     <ui:Button name="inventoryButton" class="nav-button" />
                     <ui:Button name="equipmentButton" class="nav-button" />
+                    <ui:Button name="settingsButton" class="nav-button" />
                     <ui:VisualElement class="nav-spacer" />
+                    <ui:Button name="abandonAdventureButton" class="nav-button danger-button" />
                     <ui:Button name="returnToTitleButton" class="nav-button danger-button" />
                 </ui:VisualElement>
-                <ui:VisualElement class="menu-content-shell">
+                <ui:VisualElement name="standardContentShell" class="menu-content-shell">
                     <ui:VisualElement class="page-heading-row">
                         <ui:Label name="pageTitle" class="page-title" />
                         <ui:Label name="pageHeaderStatus" class="page-header-status" />
@@ -25,6 +27,19 @@
                     <ui:ScrollView name="pageScroll" class="page-scroll">
                         <ui:VisualElement name="pageContent" class="page-content" />
                     </ui:ScrollView>
+                </ui:VisualElement>
+                <ui:VisualElement name="settingsContent" class="menu-content-shell settings-content">
+                    <ui:VisualElement class="page-heading-row">
+                        <ui:Label name="settingsPageTitle" class="page-title" />
+                    </ui:VisualElement>
+                    <ui:VisualElement class="settings-page">
+                        <ui:Label name="settingsDescription" class="settings-description" />
+                        <ui:VisualElement class="settings-card">
+                            <ui:Slider name="masterVolumeSlider" label="Master Volume" low-value="0" high-value="1" value="1" class="in-game-settings-slider" />
+                            <ui:Slider name="musicVolumeSlider" label="Music Volume" low-value="0" high-value="1" value="0.06" class="in-game-settings-slider" />
+                            <ui:Slider name="sfxVolumeSlider" label="Sound Effects" low-value="0" high-value="1" value="0.08" class="in-game-settings-slider" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>
             <ui:Label name="footerLabel" class="menu-footer" />

@@ -26,6 +26,8 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(restored.MaximumCombatStamina, Is.EqualTo(110));
             Assert.That(restored.CurrentCombatStamina, Is.EqualTo(106));
             Assert.That(restored.BaseStaminaRecoveryPerRound, Is.EqualTo(10));
+            Assert.That(restored.PermanentAttackBonus, Is.EqualTo(3));
+            Assert.That(restored.PermanentDefenseBonus, Is.EqualTo(4));
             Assert.That(restored.Inventory.GetCount("item.healing-potion"), Is.EqualTo(3));
             Assert.That(restored.Inventory.GetCount("material.iron"), Is.EqualTo(7));
             Assert.That(restored.Currencies.Gold, Is.EqualTo(250));
@@ -39,6 +41,8 @@ namespace SER494.Gameplay.PlayerState.Tests
             Assert.That(restored.ActionLibrary.Owns("greatsword.main.slash"), Is.True);
             Assert.That(restored.ComboLoadouts.UnlockedSlotCount, Is.EqualTo(2));
             Assert.That(restored.ComboLoadouts.ActiveLoadoutId, Is.EqualTo("loadout.2"));
+            Assert.That(restored.AdventureWeaponType,
+                Is.EqualTo(AdventureWeaponType.Greatsword));
 
             PlayerComboLoadoutState first = restored.ComboLoadouts.Loadouts[0];
             Assert.That(first.Name, Is.EqualTo("Greatsword Loadout"));
@@ -148,6 +152,48 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void CaptureAndRestore_PreservesSelectedAdventureWeaponType()
+        {
+            var state = new PlayerState(100, 30, 100);
+            state.SetAdventureWeaponType(AdventureWeaponType.GlaiveAndShield);
+
+            PlayerState restored = PlayerStateSnapshotMapper.Restore(
+                PlayerStateSnapshotMapper.Capture(state));
+
+            Assert.That(restored.AdventureWeaponType,
+                Is.EqualTo(AdventureWeaponType.GlaiveAndShield));
+        }
+
+        [Test]
+        public void Restore_VersionThreeSnapshot_InfersAdventureWeaponFromEquippedWeapon()
+        {
+            var state = new PlayerState(100, 30, 100);
+            state.Equipment.Grant(EquipmentCategory.Weapon, "weapon.sword-and-shield.bronze");
+            state.Equipment.EquipWeapon("weapon.sword-and-shield.bronze");
+            PlayerStateSnapshot snapshot = PlayerStateSnapshotMapper.Capture(state);
+            snapshot.Version = 3;
+            snapshot.AdventureWeaponType = (int)AdventureWeaponType.Greatsword;
+
+            PlayerState restored = PlayerStateSnapshotMapper.Restore(snapshot);
+
+            Assert.That(restored.AdventureWeaponType,
+                Is.EqualTo(AdventureWeaponType.SwordAndShield));
+        }
+
+        [Test]
+        public void Restore_VersionFourSnapshot_DefaultsPermanentBonusesToZero()
+        {
+            PlayerStateSnapshot snapshot = PlayerStateSnapshotMapper.Capture(
+                CreatePopulatedState());
+            snapshot.Version = 4;
+
+            PlayerState restored = PlayerStateSnapshotMapper.Restore(snapshot);
+
+            Assert.That(restored.PermanentAttackBonus, Is.Zero);
+            Assert.That(restored.PermanentDefenseBonus, Is.Zero);
+        }
+
+        [Test]
         public void Restore_TreatsMissingOptionalCollectionsAsEmpty()
         {
             PlayerStateSnapshot snapshot = PlayerStateSnapshotMapper.Capture(
@@ -173,7 +219,9 @@ namespace SER494.Gameplay.PlayerState.Tests
                 maximumMana: 30,
                 maximumCombatStamina: 100,
                 initiallyUnlockedLoadoutSlots: 2,
-                baseStaminaRecoveryPerRound: 10);
+                baseStaminaRecoveryPerRound: 10,
+                permanentAttackBonus: 3,
+                permanentDefenseBonus: 4);
             state.SetEquipmentMaximumHealthBonus(20);
             state.SetEquipmentMaximumCombatStaminaBonus(10);
             state.SetCurrentHealth(83);

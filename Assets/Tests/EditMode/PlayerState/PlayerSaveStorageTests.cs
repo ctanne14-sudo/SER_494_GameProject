@@ -200,13 +200,13 @@ namespace SER494.Gameplay.PlayerState.Tests
             string json = File.ReadAllText(savePath);
             File.WriteAllText(
                 savePath,
-                json.Replace("\"Version\": 4", "\"Version\": 5"));
+                json.Replace("\"Version\": 5", "\"Version\": 6"));
 
             SaveSlotInfo info = storage.Inspect(3);
 
             Assert.That(info.State, Is.EqualTo(SaveSlotState.UnsupportedVersion));
             Assert.That(info.CanLoad, Is.False);
-            Assert.That(info.ErrorMessage, Does.Contain("version 5"));
+            Assert.That(info.ErrorMessage, Does.Contain("version 6"));
             Assert.Throws<NotSupportedException>(() => storage.Load(3));
         }
 
@@ -219,7 +219,8 @@ namespace SER494.Gameplay.PlayerState.Tests
             string json = File.ReadAllText(savePath);
             File.WriteAllText(
                 savePath,
-                json.Replace("\"Version\": 4", "\"Version\": 1")
+                json.Replace("\"Version\": 5", "\"Version\": 1")
+                    .Replace("\"Version\": 4", "\"Version\": 1")
                     .Replace("\"Version\": 3", "\"Version\": 1"));
 
             LoadedPlayerSave loaded = storage.Load(1);
@@ -238,7 +239,8 @@ namespace SER494.Gameplay.PlayerState.Tests
             string json = File.ReadAllText(savePath);
             File.WriteAllText(
                 savePath,
-                json.Replace("\"Version\": 4", "\"Version\": 2")
+                json.Replace("\"Version\": 5", "\"Version\": 2")
+                    .Replace("\"Version\": 4", "\"Version\": 2")
                     .Replace("\"Version\": 3", "\"Version\": 2"));
 
             LoadedPlayerSave loaded = storage.Load(1);
@@ -257,6 +259,43 @@ namespace SER494.Gameplay.PlayerState.Tests
 
             Assert.That(storage.Inspect(1).State, Is.EqualTo(SaveSlotState.Empty));
             Assert.That(File.Exists(storage.GetSavePath(1) + ".bak"), Is.False);
+        }
+
+        [Test]
+        public void SaveAndLoad_PreservesAdventurePrologueRoom()
+        {
+            var storage = new PlayerSaveStorage(_saveDirectory);
+            AdventureRouteSnapshot route = AdventureRouteRules.CreateNew(
+                "adventure-persistence",
+                31415);
+            var exploration = new ExplorationSaveSnapshot
+            {
+                SceneName = "Floor1_Cell_A",
+                AdventureRoute = route
+            };
+
+            storage.Save(1, CreatePopulatedState(currentHealth: 73), exploration);
+            LoadedPlayerSave loaded = storage.Load(1);
+
+            Assert.That(loaded.Exploration.AdventureRoute.AdventureId,
+                Is.EqualTo("adventure-persistence"));
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom, Is.Not.Null);
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom.RoomType,
+                Is.EqualTo(AdventureRoomType.Prologue));
+            Assert.That(loaded.Exploration.AdventureRoute.CurrentRoom.RoomNumber, Is.Zero);
+            Assert.That(loaded.Exploration.AdventureRoute.PendingChoices, Is.Empty);
+        }
+
+        [Test]
+        public void SaveAndLoad_LeavesAbsentAdventureRouteNull()
+        {
+            var storage = new PlayerSaveStorage(_saveDirectory);
+
+            storage.Save(1, CreatePopulatedState(currentHealth: 73));
+            LoadedPlayerSave loaded = storage.Load(1);
+
+            Assert.That(loaded.Exploration.AdventureRoute, Is.Null,
+                "JsonUtility's empty Adventure Route placeholder must be restored to null.");
         }
 
         [TestCase(0)]

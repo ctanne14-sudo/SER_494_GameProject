@@ -35,6 +35,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
         private Vector3 _returnPosition;
         private Quaternion _returnRotation;
         private bool _hasReturnTransform;
+        private bool _returnCompletesAdventure;
 
         public static BattleSessionService Active => _active;
 
@@ -152,6 +153,12 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 outcome,
                 BattleRewardSummary.None,
                 out validationError);
+        }
+
+        //code for checking if encounter done for room exit
+        public bool HasDefeatedEncounter(string sceneName, string encounterInstanceId) {
+            string key = CreateEncounterKey(sceneName, encounterInstanceId);
+            return _defeatedEncounterKeys.Contains(key);
         }
 
         public bool TryCompleteActiveBattle(
@@ -331,6 +338,14 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 return;
             }
 
+            if (_returnCompletesAdventure)
+            {
+                _explorationPresentation.Resume();
+                CancelPendingReturn();
+                CurrentSession = null;
+                return;
+            }
+
             GameObject player;
             try
             {
@@ -381,6 +396,33 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
         private bool TryPrepareReturnDestination(out string validationError)
         {
+            if ((CurrentSession.Outcome == BattleOutcome.PlayerVictory
+                    || CurrentSession.Outcome == BattleOutcome.Draw)
+                && PlayerSaveService.TryGetActive(out PlayerSaveService bossSaveService)
+                && bossSaveService.IsActiveBossRoom)
+            {
+                if (!Application.CanStreamedLevelBeLoaded("TitleMenu"))
+                {
+                    validationError =
+                        "The Title Menu scene is unavailable, so the completed Adventure was not finalized.";
+                    return false;
+                }
+
+                if (!bossSaveService.TryCompleteAdventureRoom(
+                        enemyDefeated: true,
+                        out validationError)
+                    || !bossSaveService.CompleteActiveAdventure(out validationError))
+                {
+                    return false;
+                }
+
+                _returnSceneName = "TitleMenu";
+                _hasReturnTransform = false;
+                _returnCompletesAdventure = true;
+                validationError = null;
+                return true;
+            }
+
             if (CurrentSession.Outcome == BattleOutcome.PlayerVictory)
             {
                 _returnSceneName = CurrentSession.SourceSceneName;
@@ -401,7 +443,10 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             if (CurrentSession.Outcome == BattleOutcome.PlayerDefeat)
             {
-                saveService.ReloadActiveSlot();
+                if (!saveService.TryRestoreAfterDefeat(out validationError))
+                {
+                    return false;
+                }
             }
             else if (CurrentSession.Outcome == BattleOutcome.Draw)
             {
@@ -452,6 +497,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             _isReturningToSource = false;
             _returnSceneName = null;
             _hasReturnTransform = false;
+            _returnCompletesAdventure = false;
         }
 
         private string ValidateBeginRequest(

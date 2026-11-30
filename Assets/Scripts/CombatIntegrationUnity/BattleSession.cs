@@ -102,6 +102,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             new BattleRewardSummary(0, null);
 
         private readonly IReadOnlyDictionary<string, int> _materials;
+        private readonly IReadOnlyList<string> _learnedActionIds;
 
         public BattleRewardSummary(
             int gold,
@@ -131,18 +132,39 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             Gold = gold;
             _materials = new ReadOnlyDictionary<string, int>(copy);
-            LearnedActionId = string.IsNullOrWhiteSpace(learnedActionId)
-                ? null
-                : learnedActionId.Trim();
+            _learnedActionIds = CreateLearnedActionIds(
+                string.IsNullOrWhiteSpace(learnedActionId)
+                    ? null
+                    : new[] { learnedActionId });
+        }
+
+        private BattleRewardSummary(
+            int gold,
+            IReadOnlyDictionary<string, int> materials,
+            IEnumerable<string> learnedActionIds)
+            : this(gold, materials)
+        {
+            _learnedActionIds = CreateLearnedActionIds(learnedActionIds);
+        }
+
+        public static BattleRewardSummary CreateWithLearnedActions(
+            int gold,
+            IReadOnlyDictionary<string, int> materials,
+            IEnumerable<string> learnedActionIds)
+        {
+            return new BattleRewardSummary(gold, materials, learnedActionIds);
         }
 
         public int Gold { get; }
 
         public IReadOnlyDictionary<string, int> Materials => _materials;
 
-        public string LearnedActionId { get; }
+        public IReadOnlyList<string> LearnedActionIds => _learnedActionIds;
 
-        public bool HasLearnedAction => LearnedActionId != null;
+        public string LearnedActionId =>
+            _learnedActionIds.Count > 0 ? _learnedActionIds[0] : null;
+
+        public bool HasLearnedAction => _learnedActionIds.Count > 0;
 
         public bool HasAnyReward => Gold > 0 || TotalMaterialCount > 0 || HasLearnedAction;
 
@@ -158,6 +180,37 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
                 return total;
             }
+        }
+
+        private static IReadOnlyList<string> CreateLearnedActionIds(
+            IEnumerable<string> learnedActionIds)
+        {
+            var result = new List<string>();
+            var unique = new HashSet<string>(StringComparer.Ordinal);
+            if (learnedActionIds != null)
+            {
+                foreach (string actionId in learnedActionIds)
+                {
+                    if (string.IsNullOrWhiteSpace(actionId))
+                    {
+                        throw new ArgumentException(
+                            "Learned Action rewards require stable Action IDs.",
+                            nameof(learnedActionIds));
+                    }
+
+                    string normalized = actionId.Trim();
+                    if (!unique.Add(normalized))
+                    {
+                        throw new ArgumentException(
+                            $"Learned Action reward '{normalized}' is duplicated.",
+                            nameof(learnedActionIds));
+                    }
+
+                    result.Add(normalized);
+                }
+            }
+
+            return new ReadOnlyCollection<string>(result);
         }
     }
 }

@@ -55,11 +55,11 @@ namespace SER494.Gameplay.CombatIntegration.Tests
 
             BattleResultPresentation result = BattleResultPresentationFactory.Create(
                 BattleOutcome.PlayerDefeat,
-                "Ape Beast",
+                "One-Eyed Orc",
                 rewards);
 
             Assert.That(result.OutcomeTitle, Is.EqualTo("DEFEAT"));
-            Assert.That(result.EnemyName, Is.EqualTo("Ape Beast"));
+            Assert.That(result.EnemyName, Is.EqualTo("One-Eyed Orc"));
             Assert.That(result.Gold, Is.Zero);
             Assert.That(result.Materials.Count, Is.Zero);
             Assert.That(result.HasLearnedAction, Is.False);
@@ -89,6 +89,28 @@ namespace SER494.Gameplay.CombatIntegration.Tests
             Assert.That(result.ConsequenceBody, Does.Contain("1 Stamina"));
             Assert.That(result.ContinueLabel, Is.EqualTo("Return to Save Point"));
             Assert.That(result.HasRewards, Is.True);
+        }
+
+        [Test]
+        public void CrystalPendantReward_PresentsBothLearnedActions()
+        {
+            BattleRewardSummary rewards = BattleRewardSummary.CreateWithLearnedActions(
+                0,
+                null,
+                new[]
+                {
+                    HorizontalSlashActionId,
+                    "greatsword.opening.sweeping-slash"
+                });
+
+            BattleResultPresentation result = BattleResultPresentationFactory.Create(
+                BattleOutcome.PlayerVictory,
+                "Dungeon Guard",
+                rewards);
+
+            Assert.That(result.HasLearnedAction, Is.True);
+            Assert.That(result.LearnedActionName, Does.Contain("Horizontal Slash [O]"));
+            Assert.That(result.LearnedActionName, Does.Contain("Sweeping Slash [O]"));
         }
 
         [Test]

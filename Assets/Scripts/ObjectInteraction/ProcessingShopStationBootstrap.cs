@@ -15,6 +15,19 @@ public static class ProcessingShopStationBootstrap
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void EnsureStationExists()
     {
+        if (SER494.Gameplay.PlayerState.Unity.PlayerSaveService.TryGetActive(
+                out SER494.Gameplay.PlayerState.Unity.PlayerSaveService saveService))
+        {
+            SER494.Gameplay.PlayerState.Unity.AdventureRoomSnapshot room =
+                saveService.Exploration.AdventureRoute?.CurrentRoom;
+            if (room != null
+                && room.RoomType != SER494.Gameplay.PlayerState.Unity.AdventureRoomType.ProcessingShop
+                && room.RoomType != SER494.Gameplay.PlayerState.Unity.AdventureRoomType.SavePointProcessingShop)
+            {
+                return;
+            }
+        }
+
         if (Object.FindAnyObjectByType<ProcessingShopAction>() != null)
         {
             return;

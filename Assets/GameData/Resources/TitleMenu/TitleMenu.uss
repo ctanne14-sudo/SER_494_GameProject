@@ -12,9 +12,9 @@
 
 .title-frame {
     position: relative;
-    width: 780px;
-    min-height: 660px;
-    padding: 32px;
+    width: 1120px;
+    min-height: 780px;
+    padding: 40px;
     justify-content: center;
     background-color: rgb(29, 27, 24);
     background-image: url("project://database/Assets/ThirdParty/Kenney/FantasyUIBorders/PNG/Default/Panel/panel-000.png");
@@ -85,19 +85,30 @@
 
 .title-heading {
     align-items: center;
-    margin-bottom: 38px;
+    margin-bottom: 32px;
 }
 
 .title-name {
-    font-size: 54px;
+    font-size: 64px;
     -unity-font-style: bold;
     color: rgb(241, 223, 176);
 }
 
+.title-tagline {
+    margin-top: 8px;
+    font-size: 17px;
+    color: rgb(174, 158, 128);
+}
+
 .title-page {
-    min-height: 315px;
-    margin-left: 70px;
-    margin-right: 70px;
+    min-height: 430px;
+    margin-left: 170px;
+    margin-right: 170px;
+}
+
+.wide-title-page {
+    margin-left: 20px;
+    margin-right: 20px;
 }
 
 .title-button {
@@ -201,6 +212,36 @@
     border-bottom-color: rgb(219, 175, 99);
 }
 
+.weapon-choice-button {
+    height: 82px;
+    margin-bottom: 12px;
+    padding-left: 20px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    font-size: 17px;
+    color: rgb(221, 209, 179);
+    background-color: rgb(50, 50, 47);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(94, 82, 62);
+    border-right-color: rgb(94, 82, 62);
+    border-top-color: rgb(111, 95, 69);
+    border-bottom-color: rgb(69, 59, 46);
+}
+
+.weapon-choice-button:hover,
+.weapon-choice-button:focus,
+.weapon-choice-button.title-selected {
+    color: rgb(255, 235, 184);
+    background-color: rgb(89, 71, 45);
+    border-left-color: rgb(219, 175, 99);
+    border-right-color: rgb(219, 175, 99);
+    border-top-color: rgb(219, 175, 99);
+    border-bottom-color: rgb(219, 175, 99);
+}
+
 
 .settings-list {
     margin-top: 10px;
@@ -215,4 +256,114 @@
     min-width: 230px;
     font-size: 18px;
     color: rgb(226, 212, 184);
+}
+
+.growth-points {
+    margin-top: 4px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(219, 175, 99);
+}
+
+.growth-message {
+    margin-top: 14px;
+    margin-bottom: 14px;
+}
+
+.growth-content {
+    min-height: 390px;
+    flex-grow: 1;
+    flex-direction: row;
+}
+
+.growth-upgrades-panel,
+.growth-history-panel {
+    padding: 18px;
+    background-color: rgb(35, 33, 29);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(94, 82, 62);
+    border-right-color: rgb(94, 82, 62);
+    border-top-color: rgb(111, 95, 69);
+    border-bottom-color: rgb(69, 59, 46);
+}
+
+.growth-upgrades-panel {
+    width: 47%;
+    margin-right: 16px;
+}
+
+.growth-history-panel {
+    flex-grow: 1;
+}
+
+.growth-section-title {
+    margin-bottom: 14px;
+    font-size: 23px;
+    -unity-font-style: bold;
+    color: rgb(241, 223, 176);
+}
+
+.growth-upgrade-button {
+    height: 70px;
+    margin-bottom: 12px;
+    padding-left: 18px;
+    white-space: normal;
+    -unity-text-align: middle-left;
+    font-size: 17px;
+    color: rgb(221, 209, 179);
+    background-color: rgb(50, 50, 47);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(94, 82, 62);
+    border-right-color: rgb(94, 82, 62);
+    border-top-color: rgb(111, 95, 69);
+    border-bottom-color: rgb(69, 59, 46);
+}
+
+.growth-upgrade-button:hover,
+.growth-upgrade-button:focus,
+.growth-upgrade-button.title-selected {
+    color: rgb(255, 235, 184);
+    background-color: rgb(89, 71, 45);
+    border-left-color: rgb(219, 175, 99);
+    border-right-color: rgb(219, 175, 99);
+    border-top-color: rgb(219, 175, 99);
+    border-bottom-color: rgb(219, 175, 99);
+}
+
+.growth-history-scroll {
+    flex-grow: 1;
+}
+
+.growth-history-empty,
+.growth-history-entry {
+    margin-bottom: 10px;
+    padding: 14px;
+    white-space: normal;
+    font-size: 16px;
+    color: rgb(202, 190, 162);
+    background-color: rgb(45, 43, 39);
+    border-left-width: 2px;
+    border-left-color: rgb(139, 110, 70);
+}
+
+.growth-history-empty {
+    color: rgb(174, 158, 128);
+}
+
+.growth-history-scroll .unity-scroller__slider {
+    background-color: rgb(49, 44, 36);
+}
+
+.growth-history-scroll .unity-scroller__dragger {
+    background-color: rgb(139, 110, 70);
+    border-left-color: rgb(219, 175, 99);
+    border-right-color: rgb(219, 175, 99);
+    border-top-color: rgb(219, 175, 99);
+    border-bottom-color: rgb(219, 175, 99);
 }

@@ -22,7 +22,7 @@ MonoBehaviour:
   manaRecoveryPerTurn: 1
   staminaRecoveryPerTurn: 10
   startingItems: []
-  rewardGold: 0
+  rewardGold: 250
   rewardGoldDrops:
   - amount: 50
     weight: 35
