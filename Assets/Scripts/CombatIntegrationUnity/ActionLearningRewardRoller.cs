@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using SER494.Gameplay.Combat.Authoring.SoloCombo;
 using SER494.Gameplay.Combat.SoloCombo;
+using SER494.Gameplay.Combat.Weapons;
 using SER494.Gameplay.PlayerState;
 using PersistentPlayerState = SER494.Gameplay.PlayerState.PlayerState;
 
@@ -9,7 +10,8 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 {
     public static class ActionLearningRewardRoller
     {
-        public const double LearnChance = 0.5d;
+        public const double LearnChance = 1d;
+        public const double CrystalPendantBonusChance = 0.25d;
 
         public static bool TryRoll(
             PersistentPlayerState playerState,
@@ -18,13 +20,16 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             out string actionId,
             out string validationError)
         {
-            return TryRoll(
+            bool succeeded = TryRollRewards(
                 playerState,
                 catalog,
                 random,
                 LearnChance,
-                out actionId,
+                0d,
+                out IReadOnlyList<string> actionIds,
                 out validationError);
+            actionId = succeeded && actionIds.Count > 0 ? actionIds[0] : null;
+            return succeeded;
         }
 
         public static bool TryRoll(
@@ -35,7 +40,28 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             out string actionId,
             out string validationError)
         {
-            actionId = null;
+            bool succeeded = TryRollRewards(
+                playerState,
+                catalog,
+                random,
+                learnChance,
+                0d,
+                out IReadOnlyList<string> actionIds,
+                out validationError);
+            actionId = succeeded && actionIds.Count > 0 ? actionIds[0] : null;
+            return succeeded;
+        }
+
+        public static bool TryRollRewards(
+            PersistentPlayerState playerState,
+            ComboActionCatalogAsset catalog,
+            Random random,
+            double learnChance,
+            double bonusLearnChance,
+            out IReadOnlyList<string> actionIds,
+            out string validationError)
+        {
+            actionIds = Array.Empty<string>();
             if (playerState == null)
             {
                 validationError = "Player State is required to roll a learned Action reward.";
@@ -62,6 +88,14 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 return false;
             }
 
+            if (bonusLearnChance < 0d || bonusLearnChance > 1d
+                || double.IsNaN(bonusLearnChance)
+                || double.IsInfinity(bonusLearnChance))
+            {
+                validationError = "Bonus Action learning chance must be between zero and one.";
+                return false;
+            }
+
             if (!catalog.TryCreateAllDefinitions(
                     out IReadOnlyList<ComboActionDefinition> definitions,
                     out validationError))
@@ -70,12 +104,17 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             }
 
             var eligibleActionIds = new List<string>(definitions.Count);
+            CompatibleWeaponTypes selectedWeapon = GetCompatibilityFlag(
+                playerState.AdventureWeaponType);
             for (int index = 0; index < definitions.Count; index++)
             {
-                string candidateId = definitions[index].ActionId;
-                string manualItemId = ActionManualLearningService.CreateManualItemId(candidateId);
-                if (!playerState.ActionLibrary.Owns(candidateId)
-                    && playerState.Inventory.GetCount(manualItemId) == 0)
+                ComboActionDefinition definition = definitions[index];
+                string candidateId = definition.ActionId;
+                bool matchesSelectedWeapon =
+                    definition.CompatibleWeaponTypes == CompatibleWeaponTypes.All
+                    || (definition.CompatibleWeaponTypes & selectedWeapon) != 0;
+                if (matchesSelectedWeapon
+                    && !playerState.ActionLibrary.Owns(candidateId))
                 {
                     eligibleActionIds.Add(candidateId);
                 }
@@ -87,9 +126,44 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 return true;
             }
 
-            actionId = eligibleActionIds[random.Next(eligibleActionIds.Count)];
+            var selectedActionIds = new List<string>(2);
+            SelectAndRemove(eligibleActionIds, random, selectedActionIds);
+            if (eligibleActionIds.Count > 0
+                && bonusLearnChance > 0d
+                && random.NextDouble() < bonusLearnChance)
+            {
+                SelectAndRemove(eligibleActionIds, random, selectedActionIds);
+            }
+
+            actionIds = selectedActionIds.AsReadOnly();
             validationError = null;
             return true;
+        }
+
+        private static void SelectAndRemove(
+            List<string> eligibleActionIds,
+            Random random,
+            ICollection<string> selectedActionIds)
+        {
+            int selectedIndex = random.Next(eligibleActionIds.Count);
+            selectedActionIds.Add(eligibleActionIds[selectedIndex]);
+            eligibleActionIds.RemoveAt(selectedIndex);
+        }
+
+        private static CompatibleWeaponTypes GetCompatibilityFlag(
+            AdventureWeaponType weaponType)
+        {
+            switch (weaponType)
+            {
+                case AdventureWeaponType.Greatsword:
+                    return CompatibleWeaponTypes.Greatsword;
+                case AdventureWeaponType.SwordAndShield:
+                    return CompatibleWeaponTypes.SwordAndShield;
+                case AdventureWeaponType.GlaiveAndShield:
+                    return CompatibleWeaponTypes.GlaiveAndShield;
+                default:
+                    throw new ArgumentOutOfRangeException(nameof(weaponType));
+            }
         }
     }
 }

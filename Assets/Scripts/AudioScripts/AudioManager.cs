@@ -75,7 +75,6 @@ public class AudioManager : MonoBehaviour
         }
 
         EnsureListener();
-        hookedMenus.Clear();
         scanTimer = 0f;
     }
 
@@ -217,6 +216,7 @@ public class AudioManager : MonoBehaviour
 
     void HookMenus()
     {
+        hookedMenus.RemoveWhere(item => item == null);
         foreach (UIDocument menu in FindObjectsByType<UIDocument>(FindObjectsSortMode.None))
         {
             if (hookedMenus.Contains(menu) || menu.rootVisualElement == null) continue;

@@ -103,7 +103,7 @@ namespace SER494.Gameplay.Combat.SoloCombo.Tests
         {
             PlayerEquipmentCatalogAsset catalog = PlayerEquipmentCatalogAsset.LoadDefault();
 
-            Assert.That(catalog.Weapons.Count, Is.EqualTo(29));
+            Assert.That(catalog.Weapons.Count, Is.EqualTo(31));
             Assert.That(catalog.Armor.Count, Is.EqualTo(39));
             Assert.That(catalog.Accessories.Count, Is.EqualTo(13));
             Assert.That(
@@ -114,6 +114,20 @@ namespace SER494.Gameplay.Combat.SoloCombo.Tests
                 Is.True,
                 weaponError);
             Assert.That(weapon.WeaponAttack, Is.EqualTo(120));
+            Assert.That(
+                catalog.TryGetWeapon(
+                    "weapon.sword-and-shield",
+                    out _,
+                    out string swordStarterError),
+                Is.True,
+                swordStarterError);
+            Assert.That(
+                catalog.TryGetWeapon(
+                    "weapon.glaive-and-shield",
+                    out _,
+                    out string glaiveStarterError),
+                Is.True,
+                glaiveStarterError);
 
             Assert.That(
                 catalog.TryGetArmor(
@@ -133,7 +147,8 @@ namespace SER494.Gameplay.Combat.SoloCombo.Tests
                 Is.True,
                 accessoryError);
             Assert.That(accessory.EffectType, Is.EqualTo(AccessoryEffectType.Custom));
-            Assert.That(accessory.EffectDescription, Does.Contain("50%").And.Contain("70%"));
+            Assert.That(accessory.EffectDescription,
+                Does.Contain("25%").And.Contain("additional"));
             Assert.That(
                 catalog.TryGetAccessory(
                     "accessory.mithril-ring",

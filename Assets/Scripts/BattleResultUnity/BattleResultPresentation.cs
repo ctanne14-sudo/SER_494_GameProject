@@ -88,10 +88,10 @@ namespace SER494.Gameplay.BattleResult.Unity
                     [BattleRewardSummary.WhiteCopperMaterialId] = "White Copper",
                     [BattleRewardSummary.BronzeMaterialId] = "Bronze",
                     [BattleRewardSummary.BrassMaterialId] = "Brass",
-                    [BattleRewardSummary.ApeBeastPeltMaterialId] = "Ape Beast Pelt",
-                    [BattleRewardSummary.ApeBeastArmguardMaterialId] = "Ape Beast Armguard",
-                    [BattleRewardSummary.ApeBeastBlackFurMaterialId] = "Ape Beast Black Fur",
-                    [BattleRewardSummary.ApeBeastBloodMaterialId] = "Ape Beast Blood",
+                    [BattleRewardSummary.ApeBeastPeltMaterialId] = "One-Eyed Orc Tough Hide",
+                    [BattleRewardSummary.ApeBeastArmguardMaterialId] = "One-Eyed Orc Hard Bone",
+                    [BattleRewardSummary.ApeBeastBlackFurMaterialId] = "One-Eyed Orc Black Horn",
+                    [BattleRewardSummary.ApeBeastBloodMaterialId] = "One-Eyed Orc Fresh Blood",
                     [BattleRewardSummary.SlimeChunkMaterialId] = "Slime Chunk",
                     [BattleRewardSummary.ThornMaterialId] = "Thorn",
                     [BattleRewardSummary.CrystalMaterialId] = "Crystal",
@@ -225,16 +225,25 @@ namespace SER494.Gameplay.BattleResult.Unity
             }
 
             ComboActionCatalogAsset catalog = ComboActionCatalogAsset.LoadDefault();
-            if (catalog != null
-                && catalog.TryCreateDefinition(
-                    rewards.LearnedActionId,
-                    out ComboActionDefinition definition,
-                    out _))
+            var names = new List<string>(rewards.LearnedActionIds.Count);
+            for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
             {
-                return definition.DisplayName;
+                string actionId = rewards.LearnedActionIds[index];
+                if (catalog != null
+                    && catalog.TryCreateDefinition(
+                        actionId,
+                        out ComboActionDefinition definition,
+                        out _))
+                {
+                    names.Add(definition.DisplayName);
+                }
+                else
+                {
+                    names.Add(FormatUnknownActionName(actionId));
+                }
             }
 
-            return FormatUnknownActionName(rewards.LearnedActionId);
+            return string.Join("\n", names);
         }
 
         private static string FormatUnknownActionName(string actionId)

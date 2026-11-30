@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ApeBeastFreshBloodOrnament
   m_EditorClassIdentifier: SER494.Combat.Authoring::SER494.Gameplay.Combat.Authoring.Equipment.AccessoryDefinitionAsset
   accessoryId: accessory.ape-beast-fresh-blood-ornament
-  displayName: Ape Beast Fresh Blood Ornament
+  displayName: One-Eyed Orc Fresh Blood Ornament
   effectType: 2
   effectAmount: 0
   effectDescription: The first time damage is dealt each round, recover HP equal

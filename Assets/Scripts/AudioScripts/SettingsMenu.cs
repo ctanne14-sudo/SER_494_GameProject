@@ -14,39 +14,51 @@ public static class SettingsMenu
         {
             master.SetValueWithoutNotify(GameSettings.MasterVolume);
             ShowPercent(master, "Master Volume");
-            master.RegisterValueChangedCallback(evt =>
+            if (!master.ClassListContains("audio-settings-bound"))
             {
-                if (AudioManager.Instance != null) AudioManager.Instance.SetMasterVolume(evt.newValue);
-                else GameSettings.MasterVolume = evt.newValue;
-                ShowPercent(master, "Master Volume");
-            });
+                master.AddToClassList("audio-settings-bound");
+                master.RegisterValueChangedCallback(evt =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetMasterVolume(evt.newValue);
+                    else GameSettings.MasterVolume = evt.newValue;
+                    ShowPercent(master, "Master Volume");
+                });
+            }
         }
 
         if (music != null)
         {
             music.SetValueWithoutNotify(GameSettings.MusicVolume);
             ShowPercent(music, "Music Volume");
-            music.RegisterValueChangedCallback(evt =>
+            if (!music.ClassListContains("audio-settings-bound"))
             {
-                if (AudioManager.Instance != null) AudioManager.Instance.SetMusicVolume(evt.newValue);
-                else GameSettings.MusicVolume = evt.newValue;
-                ShowPercent(music, "Music Volume");
-            });
+                music.AddToClassList("audio-settings-bound");
+                music.RegisterValueChangedCallback(evt =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.SetMusicVolume(evt.newValue);
+                    else GameSettings.MusicVolume = evt.newValue;
+                    ShowPercent(music, "Music Volume");
+                });
+            }
         }
 
         if (sfx != null)
         {
             sfx.SetValueWithoutNotify(GameSettings.SfxVolume);
             ShowPercent(sfx, "Sound Effects");
-            sfx.RegisterValueChangedCallback(evt =>
+            if (!sfx.ClassListContains("audio-settings-bound"))
             {
-                GameSettings.SfxVolume = evt.newValue;
-                ShowPercent(sfx, "Sound Effects");
-            });
-            sfx.RegisterCallback<PointerUpEvent>(evt =>
-            {
-                if (AudioManager.Instance != null) AudioManager.Instance.PlaySelect();
-            }, TrickleDown.TrickleDown);
+                sfx.AddToClassList("audio-settings-bound");
+                sfx.RegisterValueChangedCallback(evt =>
+                {
+                    GameSettings.SfxVolume = evt.newValue;
+                    ShowPercent(sfx, "Sound Effects");
+                });
+                sfx.RegisterCallback<PointerUpEvent>(evt =>
+                {
+                    if (AudioManager.Instance != null) AudioManager.Instance.PlaySelect();
+                }, TrickleDown.TrickleDown);
+            }
         }
 
         if (sensitivity != null)

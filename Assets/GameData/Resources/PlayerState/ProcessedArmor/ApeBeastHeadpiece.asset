@@ -13,7 +13,7 @@ MonoBehaviour:
   m_Name: ApeBeastHeadpiece
   m_EditorClassIdentifier: SER494.Combat.Authoring::SER494.Gameplay.Combat.Authoring.Equipment.ArmorDefinitionAsset
   armorId: armor.ape-beast.head
-  displayName: Ape Beast Headpiece
+  displayName: One-Eyed Orc Headpiece
   slotId: armor.head
   defense: 15
   seriesId: armor-series.ape-beast

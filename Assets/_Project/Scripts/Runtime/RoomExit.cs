@@ -66,7 +66,10 @@ namespace Roguelike
                 return;
             }
 
-            RunFlow.LoadNextFloor();
+            if (!AdventureRoomFlow.TryLeaveCurrentRoom())
+            {
+                RunFlow.LoadNextFloor();
+            }
         }
     }
 }

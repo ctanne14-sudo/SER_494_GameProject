@@ -72,6 +72,25 @@ namespace SER494.Gameplay.PlayerState.Tests
         }
 
         [Test]
+        public void StartNewGame_AppliesPermanentBonusesToNewAdventureSnapshot()
+        {
+            PlayerStateService service = CreateService("Player State");
+            var progress = new PermanentProgressState();
+            progress.AddSkillPoints(4);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.MaximumHealth), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.MaximumStamina), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.Attack), Is.True);
+            Assert.That(progress.TryPurchaseUpgrade(PermanentUpgradeType.Defense), Is.True);
+
+            service.StartNewGame(AdventureWeaponType.SwordAndShield, progress);
+
+            Assert.That(service.State.MaximumHealth, Is.EqualTo(505));
+            Assert.That(service.State.MaximumCombatStamina, Is.EqualTo(102));
+            Assert.That(service.State.PermanentAttackBonus, Is.EqualTo(1));
+            Assert.That(service.State.PermanentDefenseBonus, Is.EqualTo(1));
+        }
+
+        [Test]
         public void InitialValues_CreateStartingEquipmentItemsActionsAndEmptyLoadout()
         {
             PlayerState state = new PlayerStateInitialValues().CreateState();
@@ -128,6 +147,45 @@ namespace SER494.Gameplay.PlayerState.Tests
                 Assert.That(comboActions, Is.Empty,
                     $"Starting Combo {comboIndex + 1} should be configured by the player.");
             }
+        }
+
+        [TestCase(
+            AdventureWeaponType.SwordAndShield,
+            "weapon.sword-and-shield",
+            "sword-and-shield.opening.horizontal-slash",
+            "sword-and-shield.main.precision-slash",
+            "sword-and-shield.closing.aerial-shield-bash",
+            "sword-and-shield.linked.precision-counter")]
+        [TestCase(
+            AdventureWeaponType.GlaiveAndShield,
+            "weapon.glaive-and-shield",
+            "glaive-and-shield.opening.leaping-slash",
+            "glaive-and-shield.main.flying-round-slash",
+            "glaive-and-shield.closing.empowered-double-slash",
+            "glaive-and-shield.linked.counter-thrust")]
+        public void InitialValues_CreateSelectedWeaponAdventureWithItsStartingActions(
+            AdventureWeaponType weaponType,
+            string weaponId,
+            string openingActionId,
+            string mainActionId,
+            string closingActionId,
+            string linkedActionId)
+        {
+            PlayerState state = new PlayerStateInitialValues().CreateState(weaponType);
+
+            Assert.That(state.AdventureWeaponType, Is.EqualTo(weaponType));
+            Assert.That(state.Equipment.EquippedWeaponId, Is.EqualTo(weaponId));
+            Assert.That(state.ActionLibrary.OwnedActionIds, Has.Count.EqualTo(16));
+            Assert.That(state.ActionLibrary.Owns(openingActionId), Is.True);
+            Assert.That(state.ActionLibrary.Owns(mainActionId), Is.True);
+            Assert.That(state.ActionLibrary.Owns(closingActionId), Is.True);
+            Assert.That(state.ActionLibrary.Owns(linkedActionId), Is.True);
+            Assert.That(state.ActionLibrary.Owns("common.opening.prepare"), Is.True);
+            Assert.That(state.ActionLibrary.Owns("common.main.use-healing-potion"), Is.True);
+            Assert.That(state.ActionLibrary.Owns("common.closing.breather-1"), Is.True);
+            Assert.That(state.ActionLibrary.Owns("common.linked.use-vitality-tonic"), Is.True);
+            Assert.That(state.ActionLibrary.OwnedActionIds,
+                Has.None.StartsWith("greatsword."));
         }
 
         [Test]

@@ -151,6 +151,106 @@
     background-color: rgb(25, 24, 22);
 }
 
+.standard-content-hidden {
+    display: none;
+}
+
+.settings-content {
+    display: none;
+}
+
+.settings-content-visible {
+    display: flex;
+}
+
+.settings-page {
+    flex-grow: 1;
+    padding-top: 18px;
+    padding-right: 14px;
+}
+
+.settings-description {
+    margin-bottom: 18px;
+    color: rgb(174, 158, 128);
+    white-space: normal;
+}
+
+.settings-card {
+    width: 100%;
+    max-width: 920px;
+    padding: 24px 26px 10px 26px;
+    background-color: rgba(18, 20, 21, 0.78);
+    border-left-width: 3px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(143, 110, 65);
+    border-right-color: rgb(74, 63, 49);
+    border-top-color: rgb(95, 79, 57);
+    border-bottom-color: rgb(59, 50, 40);
+}
+
+.in-game-settings-slider {
+    min-height: 66px;
+    margin-bottom: 14px;
+    padding: 12px 14px;
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgba(94, 82, 62, 0);
+    border-right-color: rgba(94, 82, 62, 0);
+    border-top-color: rgba(94, 82, 62, 0);
+    border-bottom-color: rgba(94, 82, 62, 0);
+}
+
+.in-game-settings-slider:hover,
+.in-game-settings-slider:focus {
+    background-color: rgb(43, 39, 33);
+    border-left-color: rgb(170, 136, 82);
+    border-right-color: rgb(170, 136, 82);
+    border-top-color: rgb(170, 136, 82);
+    border-bottom-color: rgb(170, 136, 82);
+}
+
+.in-game-settings-slider > .unity-label {
+    min-width: 260px;
+    font-size: 18px;
+    -unity-font-style: bold;
+    color: rgb(226, 212, 184);
+}
+
+.in-game-settings-slider .unity-base-slider__input {
+    min-height: 30px;
+}
+
+.in-game-settings-slider .unity-base-slider__tracker {
+    height: 8px;
+    background-color: rgb(35, 32, 27);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(67, 56, 43);
+    border-right-color: rgb(67, 56, 43);
+    border-top-color: rgb(67, 56, 43);
+    border-bottom-color: rgb(67, 56, 43);
+}
+
+.in-game-settings-slider .unity-base-slider__dragger {
+    width: 20px;
+    height: 20px;
+    background-color: rgb(186, 145, 79);
+    border-left-width: 2px;
+    border-right-width: 2px;
+    border-top-width: 2px;
+    border-bottom-width: 2px;
+    border-left-color: rgb(241, 210, 146);
+    border-right-color: rgb(241, 210, 146);
+    border-top-color: rgb(241, 210, 146);
+    border-bottom-color: rgb(91, 69, 43);
+}
+
 .page-heading-row {
     height: 56px;
     flex-direction: row;
@@ -1003,6 +1103,24 @@
     border-bottom-color: rgb(202, 160, 78);
 }
 
+.abandon-confirm-button {
+    color: rgb(244, 184, 162);
+    border-left-color: rgb(150, 78, 62);
+    border-right-color: rgb(150, 78, 62);
+    border-top-color: rgb(150, 78, 62);
+    border-bottom-color: rgb(150, 78, 62);
+}
+
+.abandon-confirm-button:focus,
+.abandon-confirm-button:hover {
+    color: rgb(255, 228, 211);
+    background-color: rgb(104, 50, 40);
+    border-left-color: rgb(221, 133, 105);
+    border-right-color: rgb(221, 133, 105);
+    border-top-color: rgb(221, 133, 105);
+    border-bottom-color: rgb(221, 133, 105);
+}
+
 .timeline-guide-dialog {
     width: 680px;
 }
@@ -1543,4 +1661,46 @@
 .inventory-detail-description {
     white-space: normal;
     color: rgb(220, 207, 180);
+}
+
+/* Apply the established gold scrollbar treatment to every menu scroll view. */
+.unity-scroller--vertical,
+.unity-scroller--horizontal {
+    background-color: rgb(25, 24, 21);
+    border-left-width: 1px;
+    border-left-color: rgb(101, 81, 54);
+}
+
+.unity-scroller .unity-base-slider__tracker {
+    background-color: rgb(35, 32, 27);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-left-color: rgb(67, 56, 43);
+    border-right-color: rgb(67, 56, 43);
+}
+
+.unity-scroller .unity-base-slider__dragger {
+    background-color: rgb(126, 99, 61);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(184, 148, 88);
+    border-right-color: rgb(184, 148, 88);
+    border-top-color: rgb(184, 148, 88);
+    border-bottom-color: rgb(74, 58, 39);
+}
+
+.unity-scroller__low-button,
+.unity-scroller__high-button {
+    background-color: rgb(45, 39, 31);
+    -unity-background-image-tint-color: rgb(214, 184, 126);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(101, 81, 54);
+    border-right-color: rgb(101, 81, 54);
+    border-top-color: rgb(126, 99, 61);
+    border-bottom-color: rgb(67, 56, 43);
 }
