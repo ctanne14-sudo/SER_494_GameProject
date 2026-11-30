@@ -20,4 +20,4 @@ MonoBehaviour:
   weight: 3
   minFloor: 0
   oncePerRun: 0
-  displayPrefab: {fileID: 7215856734752065869, guid: 1242a88922ac6d34da67517f4c97626b, type: 3}
+  displayPrefab: {fileID: 6563031673306594924, guid: a3aae120a662a5e459f8344e1924fc22, type: 3}
