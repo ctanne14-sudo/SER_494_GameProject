@@ -94,6 +94,34 @@ namespace SER494.Gameplay.PlayerState
         IncompatibleWeaponType
     }
 
+    public sealed class ProcessingShopSupply
+    {
+        public ProcessingShopSupply(
+            string itemId,
+            string displayName,
+            string description,
+            int goldCost)
+        {
+            ItemId = PlayerStateId.Require(itemId, nameof(itemId));
+            DisplayName = PlayerStateId.Require(displayName, nameof(displayName));
+            Description = PlayerStateId.Require(description, nameof(description));
+            GoldCost = goldCost > 0
+                ? goldCost
+                : throw new ArgumentOutOfRangeException(nameof(goldCost));
+        }
+
+        public string ItemId { get; }
+        public string DisplayName { get; }
+        public string Description { get; }
+        public int GoldCost { get; }
+    }
+
+    public enum ProcessingPurchaseFailure
+    {
+        None,
+        InsufficientGold
+    }
+
     public static class ProcessingShopService
     {
         public static bool TryCraft(
@@ -157,6 +185,69 @@ namespace SER494.Gameplay.PlayerState
             failure = ProcessingCraftFailure.None;
             return true;
         }
+
+        public static bool TryPurchaseSupply(
+            PlayerState playerState,
+            ProcessingShopSupply supply,
+            out ProcessingPurchaseFailure failure)
+        {
+            if (playerState == null)
+            {
+                throw new ArgumentNullException(nameof(playerState));
+            }
+
+            if (supply == null)
+            {
+                throw new ArgumentNullException(nameof(supply));
+            }
+
+            if (!playerState.Currencies.TrySpend(
+                    PlayerCurrencyState.GoldCurrencyId,
+                    supply.GoldCost))
+            {
+                failure = ProcessingPurchaseFailure.InsufficientGold;
+                return false;
+            }
+
+            playerState.Inventory.Add(supply.ItemId, 1);
+            failure = ProcessingPurchaseFailure.None;
+            return true;
+        }
+    }
+
+    public static class ProcessingShopSupplyCatalog
+    {
+        private static readonly IReadOnlyList<ProcessingShopSupply> Supplies =
+            Array.AsReadOnly(new[]
+            {
+                new ProcessingShopSupply(
+                    "healing-potion",
+                    "Healing Potion",
+                    "Restores HP when used in battle.",
+                    30),
+                new ProcessingShopSupply(
+                    "greater-healing-potion",
+                    "Greater Healing Potion",
+                    "Restores more HP than a standard Healing Potion.",
+                    60),
+                new ProcessingShopSupply(
+                    "vitality-tonic",
+                    "Vitality Tonic",
+                    "Restores Stamina when used in battle.",
+                    50),
+                new ProcessingShopSupply(
+                    ExplorationConsumableService.FullHealingPotionId,
+                    "Berry Pudding",
+                    "Can only be used outside battle. Fully restores Health.",
+                    120),
+                new ProcessingShopSupply(
+                    ExplorationConsumableService.FullStaminaTonicId,
+                    "Honey Porridge",
+                    "Can only be used outside battle. Fully restores Stamina.",
+                    80)
+            });
+
+        public static IReadOnlyList<ProcessingShopSupply> All => Supplies;
     }
 
     public static class ProcessingRecipeCatalog

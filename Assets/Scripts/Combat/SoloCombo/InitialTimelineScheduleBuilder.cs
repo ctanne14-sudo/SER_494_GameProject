@@ -53,6 +53,78 @@ namespace SER494.Gameplay.Combat.SoloCombo
             return CreateSchedule(actions, completionTime);
         }
 
+        public static InitialTimelineSchedule BuildRestTurn(
+            EnemyActionSequence enemySequence,
+            int maximumStamina)
+        {
+            if (enemySequence == null)
+            {
+                throw new ArgumentNullException(nameof(enemySequence));
+            }
+
+            if (maximumStamina < 0)
+            {
+                throw new ArgumentOutOfRangeException(nameof(maximumStamina));
+            }
+
+            var actions = new List<ScheduledTimelineAction>(
+                enemySequence.Actions.Count + 1);
+            int enemyCompletionTime = ScheduleEnemyActions(enemySequence.Actions, actions);
+            var resolutions = new[]
+            {
+                new ScheduledResolutionEvent(
+                    30,
+                    null,
+                    ActionResolutionEffect.RestoreStamina,
+                    DamageResolutionTag.None,
+                    null,
+                    ActionStatusTarget.Self,
+                    null,
+                    null,
+                    null,
+                    null,
+                    staminaRecovery: maximumStamina),
+                new ScheduledResolutionEvent(
+                    30,
+                    null,
+                    ActionResolutionEffect.Heal,
+                    DamageResolutionTag.None,
+                    null,
+                    ActionStatusTarget.Self,
+                    null,
+                    null,
+                    null,
+                    null,
+                    healing: ActionHealingDefinition.MaximumHealthPercentage(0.20d))
+            };
+            var uninterruptibleRest = new[]
+            {
+                new DisruptionResponseSegmentDefinition(
+                    1,
+                    30,
+                    ActionDisruptionResponse.Continue,
+                    ActionDisruptionResponse.Continue,
+                    ActionDisruptionResponse.Continue)
+            };
+            actions.Add(new ScheduledTimelineAction(
+                TimelineActorSide.Player,
+                0,
+                "special.rest",
+                "Rest",
+                0,
+                30,
+                30,
+                null,
+                ActionResolutionEffect.RestoreStamina,
+                DamageResolutionTag.None,
+                null,
+                ActionStatusTarget.Self,
+                disruptionResponseSegments: uninterruptibleRest,
+                resolutionEvents: resolutions));
+
+            return CreateSchedule(actions, Math.Max(30, enemyCompletionTime));
+        }
+
         public static InitialTimelineSchedule SelectResolutionTime(
             InitialTimelineSchedule schedule,
             TimelineActorSide side,

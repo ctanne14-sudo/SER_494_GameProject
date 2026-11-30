@@ -46,6 +46,7 @@ namespace SER494.Gameplay.CombatHud.Unity
         private Button _nextTimelinePageButton;
         private Button _enemyIntentDetailsButton;
         private VisualElement _comboList;
+        private Button _restButton;
         private Button _clearPreviewButton;
         private Label _reconfigurationChargesLabel;
         private Button _openReconfigurationButton;
@@ -374,6 +375,16 @@ namespace SER494.Gameplay.CombatHud.Unity
                 _comboButtons.Add(button);
                 _comboList.Add(button);
             }
+
+            _restButton = new Button(RestTurn)
+            {
+                text = "REST\nRestore all Stamina • Heal 20% Max HP at T30"
+            };
+            _restButton.AddToClassList("combat-hud-combo-card");
+            _restButton.AddToClassList("combat-hud-rest-card");
+            _restButton.tooltip =
+                "Only available when current Stamina cannot pay for any Combo.";
+            _comboList.Add(_restButton);
         }
 
         private void RefreshPresentation()
@@ -688,6 +699,15 @@ namespace SER494.Gameplay.CombatHud.Unity
                     : _sandbox.GetFormalComboAvailabilityText(index);
             }
 
+            if (_restButton != null)
+            {
+                bool canRest = battle.CanRest;
+                _restButton.style.display = canRest
+                    ? DisplayStyle.Flex
+                    : DisplayStyle.None;
+                _restButton.SetEnabled(canRest && !_sandbox.IsTimelinePlaying);
+            }
+
             _clearPreviewButton.style.display = _sandbox.PreviewedComboIndex >= 0
                 && !_sandbox.IsTimelinePlaying
                 ? DisplayStyle.Flex
@@ -777,7 +797,17 @@ namespace SER494.Gameplay.CombatHud.Unity
             }
             else
             {
-                _timelineStateLabel.text = "Select a Combo to preview this Round";
+                _timelineStateLabel.text = battle.CanRest
+                    ? "Not enough Stamina for any Combo — REST is the only action this Round"
+                    : "Select a Combo to preview this Round";
+            }
+        }
+
+        private void RestTurn()
+        {
+            if (_sandbox.TryRestFormalTurn())
+            {
+                RefreshPresentation();
             }
         }
 

@@ -326,10 +326,23 @@ namespace SER494.Gameplay.PlayModeTests
                     savePoint.transform.forward,
                     savePointAnchor.transform.forward),
                 Is.GreaterThan(0.999f));
-            Assert.That(Vector2.Distance(
-                    HorizontalPosition(shop.transform.localPosition),
-                    new Vector2(2.25f, 4f)),
+            Component processingShopAnchor = FindComponentByTypeName(
+                "AdventureProcessingShopAnchor");
+            Assert.That(processingShopAnchor, Is.Not.Null);
+            Assert.That(Vector3.Distance(
+                    shop.transform.position,
+                    processingShopAnchor.transform.position),
                 Is.LessThan(0.01f));
+            Assert.That(Vector3.Dot(
+                    shop.transform.forward,
+                    processingShopAnchor.transform.forward),
+                Is.GreaterThan(0.999f));
+            Transform bananaManVisual = shop.transform.Find("Banana Man Visual");
+            Assert.That(bananaManVisual, Is.Not.Null,
+                "The Processing Shop must use the Banana Man model.");
+            Assert.That(
+                bananaManVisual.GetComponentsInChildren<Renderer>(true).Length,
+                Is.GreaterThan(0));
             Assert.That(FindComponentByTypeName("AdventureRoomPresentation"),
                 Is.Not.Null);
             Assert.That(GameObject.Find("Save Point Icon"), Is.Not.Null,

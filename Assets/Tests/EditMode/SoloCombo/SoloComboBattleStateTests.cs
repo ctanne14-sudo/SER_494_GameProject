@@ -995,6 +995,106 @@ namespace SER494.Gameplay.Combat.SoloCombo.Tests
         }
 
         [Test]
+        public void RestTurn_WhenEveryComboCostsTooMuchStamina_RestoresAtTimeThirty()
+        {
+            SoloComboBattleState battle = CreateBattle(
+                new[] { MainOnlyCombo("expensive", 0, 1, 0, 0.10d) });
+            battle.Player.Pay(manaCost: 0, staminaCost: 14);
+
+            Assert.That(battle.CanRest, Is.True);
+
+            SoloComboTurnResult result = battle.RestTurn();
+
+            Assert.That(result.Succeeded, Is.True);
+            Assert.That(battle.Player.CurrentStamina, Is.EqualTo(14));
+            Assert.That(battle.Player.CurrentHealth, Is.EqualTo(56));
+            Assert.That(
+                result.ActionResolutions.Any(resolution =>
+                    resolution.Side == TimelineActorSide.Player
+                    && resolution.TimeStep == 30),
+                Is.True);
+        }
+
+        [Test]
+        public void RestTurn_WhenHitByControl_RemainsUninterruptedUntilTimeThirty()
+        {
+            ComboConfiguration expensiveCombo = MainOnlyCombo(
+                "expensive",
+                manaCost: 0,
+                staminaCost: 1,
+                cooldown: 0,
+                damageMultiplier: 0.10d);
+            var enemySequence = new EnemyActionSequence(
+                "control-attack",
+                "Control Attack",
+                new[]
+                {
+                    new EnemyActionDefinition(
+                        "knockdown",
+                        "Knockdown",
+                        timelineCost: 5,
+                        resolutionOffset: 2,
+                        damageMultiplier: 0.20d,
+                        onHitDisruption: new ActionDisruptionDefinition(
+                            ActionDisruptionType.Knockdown,
+                            duration: 3))
+                });
+            var battle = new SoloComboBattleState(
+                new CombatantState("Player", new CombatantStats(60, 12, 14, 50, 50)),
+                new CombatantState("Enemy", new CombatantStats(100, 0, 0, 50, 50)),
+                new[] { expensiveCombo },
+                enemySequence,
+                manaRecoveryPerTurn: 0,
+                staminaRecoveryPerTurn: 0);
+            battle.Player.Pay(manaCost: 0, staminaCost: 14);
+
+            Assert.That(battle.BeginRestTurn(), Is.EqualTo(SoloComboExecutionFailure.None));
+            battle.AdvanceTimeline();
+            SoloComboTimelineAdvanceResult controlStep = battle.AdvanceTimeline();
+
+            SoloComboActionResolution controlResolution = controlStep.ActionResolutions.Single(
+                resolution => resolution.Side == TimelineActorSide.Enemy);
+            Assert.That(controlResolution.AppliedDisruption.Type,
+                Is.EqualTo(ActionDisruptionType.Knockdown));
+            Assert.That(controlResolution.DisruptionResponse,
+                Is.EqualTo(ActionDisruptionResponse.Continue));
+            ScheduledTimelineAction rest = battle.ActiveTimeline.Actions.Single(
+                action => action.Side == TimelineActorSide.Player);
+            Assert.That(rest.Cancellation, Is.Null);
+            Assert.That(rest.DisruptionPauses, Is.Empty);
+            Assert.That(rest.Restarts, Is.Empty);
+            Assert.That(battle.TimelineCompletionTime, Is.EqualTo(30));
+
+            bool resolvedAtTimeThirty = false;
+            while (battle.IsTimelineResolving)
+            {
+                SoloComboTimelineAdvanceResult step = battle.AdvanceTimeline();
+                resolvedAtTimeThirty |= step.ActionResolutions.Any(resolution =>
+                    resolution.Side == TimelineActorSide.Player
+                    && resolution.TimeStep == 30);
+            }
+
+            Assert.That(resolvedAtTimeThirty, Is.True);
+            Assert.That(battle.Player.CurrentStamina, Is.EqualTo(14));
+        }
+
+        [Test]
+        public void RestTurn_WhenAnyComboIsAffordable_IsUnavailable()
+        {
+            SoloComboBattleState battle = CreateBattle(
+                new[]
+                {
+                    MainOnlyCombo("affordable", 0, 0, 0, 0.10d),
+                    MainOnlyCombo("expensive", 0, 20, 0, 0.10d)
+                });
+
+            Assert.That(battle.CanRest, Is.False);
+            Assert.That(
+                battle.RestTurn().Failure,
+                Is.EqualTo(SoloComboExecutionFailure.RestNotAvailable));
+        }
+
+        [Test]
         public void ExecuteCombo_WhenEnemyIsDefeated_SkipsEnemyTurnAndRecovery()
         {
             ComboConfiguration finisher = MainOnlyCombo(
