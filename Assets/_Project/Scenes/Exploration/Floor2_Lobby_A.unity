@@ -761,8 +761,9 @@ MonoBehaviour:
   roomPrefabs:
   - {fileID: 4224690008099092655, guid: ed9c9cd6115a81949ac4ce62e5f15e5a, type: 3}
   - {fileID: 5237865671978236090, guid: baa64ba15b9de1347adc127a38d0fc9e, type: 3}
+  - {fileID: 7097999990441426763, guid: 07e0005f8763e584b9e4970ff18a73ef, type: 3}
   roomsBeforeFinal: 3
-  finalRoomPrefab: {fileID: 4917866263342853217, guid: 2058642cbc0c2004bbcdef975170c78a, type: 3}
+  finalRoomPrefab: {fileID: 6023912358283575598, guid: 954300efcf99ebf46b44d8c47142ee85, type: 3}
   player: {fileID: 1401631533}
   roomSpawnPoint: {fileID: 1824852735}
   currentRoom: {fileID: 0}
