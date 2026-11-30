@@ -8,6 +8,7 @@ public class PlayerInteractor : MonoBehaviour
     [SerializeField] private LayerMask interactionMask;
     public Inventory inventory;
     public HealthController hc;
+    public PlayerSpeed ps;
     private Action prevObj;
     private readonly Collider[] hits = new Collider[16];
 

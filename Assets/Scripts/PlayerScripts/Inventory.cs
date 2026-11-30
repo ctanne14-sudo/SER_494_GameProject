@@ -257,8 +257,9 @@ public class Inventory : MonoBehaviour
         selectedInvSlot = slot;
     }
 
-    internal void addItem(string id, int uses)
+    internal void addItem(ItemData item, int uses)
     {
+        string id = item.id;
         bool alreadyShown = invSlots.Exists(s => s.getItemID() == id)
         || Array.Exists(hotbarSlots, h => h.getItemID() == id);
         inventory.Add(id, uses);

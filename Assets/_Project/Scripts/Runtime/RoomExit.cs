@@ -10,8 +10,7 @@ namespace Roguelike
         public bool locked = true;
 
         [Header("Required Encounters")]
-        [SerializeField]
-        private List<string> requiredEncounterIds = new List<string>();
+        [SerializeField] private string enemyTag = "Enemy";
 
         private void Reset()
         {
@@ -33,30 +32,7 @@ namespace Roguelike
 
         private void CheckEncounters()
         {
-            if (!BattleSessionService.TryGetActive(
-                out BattleSessionService service))
-            {
-                locked = true;
-                return;
-            }
-
-            if (requiredEncounterIds.Count == 0)
-            {
-                locked = true;
-                return;
-            }
-
-            foreach (string encounterId in requiredEncounterIds)
-            {
-                if (!service.IsEncounterDefeated(
-                    gameObject.scene.name,
-                    encounterId))
-                {
-                    locked = true;
-                    return;
-                }
-            }
-            locked = false;
+            locked = GameObject.FindWithTag(enemyTag) != null;
         }
 
         private void OnTriggerEnter(Collider other)
