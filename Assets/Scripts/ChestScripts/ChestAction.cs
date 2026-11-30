@@ -26,7 +26,7 @@ public class ChestAction : Action {
     [SerializeField] private bool canClose;
 	[SerializeField] private ItemData lockId;
 	[SerializeField] private bool setLock;
-	[SerializeField] private Inventory inventory;
+	[SerializeField] private Hotbar hotbar;
 
     private bool unlocked;
 	private bool hasKey;
@@ -81,25 +81,13 @@ public class ChestAction : Action {
 
 	private void checkForKey()
 	{
-		if (pSInventory.GetCount(lockId.id) > 0)
-		{
-			hasKey = true;
-			uiTextComponent.text = setUiPrompt();
-		} else
-		{
-			hasKey = false;
-			uiTextComponent.text = setUiPrompt();
-		}
-
-
-
-		/*string item = inventory.getSelectedHotbar();
+		string item = hotbar.getSelectedHotbar();
 		bool stateChange = item != null && item == lockId.id;
 
 		if (stateChange == hasKey) return;
 
 		hasKey = stateChange;
-		uiTextComponent.text = setUiPrompt();*/
+		uiTextComponent.text = setUiPrompt();
 	}
 	
 	void spawnItem()
@@ -166,7 +154,7 @@ public class ChestAction : Action {
 		} else
 		{
 			int count = pSInventory.GetCount(lockId.id);
-			string item = inventory.getSelectedHotbar();
+			string item = hotbar.getSelectedHotbar();
 			if ((item != null && item == lockId.id) || count > 0)
 			{
 				pSInventory.SetCount(lockId.id, count - 1);

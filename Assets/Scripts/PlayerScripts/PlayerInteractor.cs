@@ -6,7 +6,6 @@ public class PlayerInteractor : MonoBehaviour
 {
     [SerializeField] private float interactRadius = 2f;
     [SerializeField] private LayerMask interactionMask;
-    public Inventory inventory;
     public HealthController hc;
     public PlayerSpeed ps;
     private Action prevObj;

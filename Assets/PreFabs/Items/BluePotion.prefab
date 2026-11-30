@@ -116,7 +116,7 @@ MonoBehaviour:
   uiScale: 0.025
   displayName: Blue Potion
   uses: 1
-  id: greater-healing-potion
+  item: {fileID: 11400000, guid: 87086d55c8c36574ca7548836c23593d, type: 2}
 --- !u!114 &740726815320311753
 MonoBehaviour:
   m_ObjectHideFlags: 0

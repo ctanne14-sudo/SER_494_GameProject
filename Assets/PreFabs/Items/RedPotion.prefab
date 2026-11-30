@@ -116,7 +116,7 @@ MonoBehaviour:
   uiScale: 0.025
   displayName: Red Potion
   uses: 1
-  id: healing-potion
+  item: {fileID: 11400000, guid: be0ccdfbce220d94a9e0d077eba79339, type: 2}
 --- !u!114 &4928174087731725495
 MonoBehaviour:
   m_ObjectHideFlags: 0

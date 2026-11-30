@@ -1663,6 +1663,60 @@
     color: rgb(220, 207, 180);
 }
 
+.inventory-detail-actions {
+    margin-top: 16px;
+}
+
+.inventory-equip-button {
+    height: 42px;
+    margin-bottom: 8px;
+}
+
+.inventory-slot-choice-row {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+}
+
+.inventory-slot-choice {
+    width: 44px;
+    height: 40px;
+    margin-right: 6px;
+    margin-bottom: 6px;
+    padding-left: 0;
+    padding-right: 0;
+    -unity-text-align: middle-center;
+    -unity-font-style: bold;
+    color: rgb(221, 209, 179);
+    background-color: rgb(48, 43, 36);
+    border-left-width: 1px;
+    border-right-width: 1px;
+    border-top-width: 1px;
+    border-bottom-width: 1px;
+    border-left-color: rgb(94, 78, 57);
+    border-right-color: rgb(94, 78, 57);
+    border-top-color: rgb(112, 91, 61);
+    border-bottom-color: rgb(67, 56, 43);
+}
+
+.inventory-slot-choice:hover,
+.inventory-slot-choice:focus {
+    color: rgb(255, 239, 195);
+    background-color: rgb(101, 72, 39);
+    border-left-color: rgb(220, 174, 91);
+    border-right-color: rgb(220, 174, 91);
+    border-top-color: rgb(220, 174, 91);
+    border-bottom-color: rgb(220, 174, 91);
+}
+
+.inventory-slot-choice-current {
+    background-color: rgb(89, 71, 45);
+    border-left-color: rgb(219, 175, 99);
+    border-right-color: rgb(219, 175, 99);
+    border-top-color: rgb(219, 175, 99);
+    border-bottom-color: rgb(74, 58, 39);
+}
+
 /* Apply the established gold scrollbar treatment to every menu scroll view. */
 .unity-scroller--vertical,
 .unity-scroller--horizontal {

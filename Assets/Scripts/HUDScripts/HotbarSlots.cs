@@ -8,8 +8,10 @@ public class HotbarSlot : MonoBehaviour
     [SerializeField] private Image highlight;
     [SerializeField] private TextMeshProUGUI slotNum;
     [SerializeField] private TextMeshProUGUI itemName;
+    [SerializeField] private TextMeshProUGUI itemCount;
     [SerializeField] private ItemDatabase db;
     private string itemID = null;
+    private int shownCount = -1;
     private GameObject spawnPoint;
     private GameObject spawned;
     private bool isSelected;
@@ -17,6 +19,7 @@ public class HotbarSlot : MonoBehaviour
     void Start()
     {
         setName();
+        setCount(0);
     }
 
     public string setItemID(string itemID, GameObject spawnPoint)
@@ -72,6 +75,7 @@ public class HotbarSlot : MonoBehaviour
         icon.texture = null;
         icon.enabled = false;
         setName();
+        setCount(0);
         if (spawned != null) Destroy(spawned);
     }
 
@@ -82,5 +86,13 @@ public class HotbarSlot : MonoBehaviour
     public void setName() {
         ItemData data = string.IsNullOrEmpty(itemID) ? null : db.Get(itemID);
         itemName.text = data != null ? data.displayName : itemID;
+    }
+
+    public void setCount(int count)
+    {
+        if (count == shownCount) return;
+        shownCount = count;
+        if (itemCount != null)
+            itemCount.text = count > 1 ? "x" + count : "";
     }
 }
