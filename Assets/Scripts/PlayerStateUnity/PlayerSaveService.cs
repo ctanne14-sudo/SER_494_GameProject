@@ -376,7 +376,17 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         public bool CompleteActiveAdventure(out string validationError)
         {
+            return CompleteActiveAdventure(
+                out CompletedAdventureSnapshot _,
+                out validationError);
+        }
+
+        public bool CompleteActiveAdventure(
+            out CompletedAdventureSnapshot completedAdventure,
+            out string validationError)
+        {
             RequireAuthority();
+            completedAdventure = null;
             if (!HasActiveSlot)
             {
                 validationError = "There is no active Adventure save to complete.";
@@ -394,7 +404,7 @@ namespace SER494.Gameplay.PlayerState.Unity
             PermanentProgressState proposed = PermanentProgressState.Restore(
                 PermanentProgress.Capture());
             proposed.AddSkillPoints(1);
-            proposed.RecordCompletedAdventure(new CompletedAdventureSnapshot
+            var completion = new CompletedAdventureSnapshot
             {
                 AdventureId = route.AdventureId,
                 CompletedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
@@ -403,7 +413,8 @@ namespace SER494.Gameplay.PlayerState.Unity
                 EnemiesDefeated = route.EnemiesDefeated,
                 LearnedActionCount = state.ActionLibrary.OwnedActionIds.Count,
                 AwardedSkillPoints = 1
-            });
+            };
+            proposed.RecordCompletedAdventure(completion);
 
             PermanentStorage.Save(proposed);
             int completedSlot = ActiveSlotNumber;
@@ -413,6 +424,7 @@ namespace SER494.Gameplay.PlayerState.Unity
             _exploration = new ExplorationSaveSnapshot();
             _checkpointInteractionPending = false;
             _restoreCheckpointOnNextSceneLoad = false;
+            completedAdventure = completion.Clone();
             validationError = null;
             return true;
         }

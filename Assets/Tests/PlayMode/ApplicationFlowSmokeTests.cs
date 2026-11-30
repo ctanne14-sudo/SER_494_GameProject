@@ -245,6 +245,15 @@ namespace SER494.Gameplay.PlayModeTests
                 "Exploration scene must contain a configured battle trigger.");
             Assert.That(GameObject.Find("Save Point"), Is.Not.Null,
                 "Exploration scene must contain its interactive Save Point.");
+
+            GameObject manaSlider = FindSceneGameObjectIncludingInactive("ManaSlider");
+            GameObject manaIcon = FindSceneGameObjectIncludingInactive("ManaImg");
+            Assert.That(manaSlider, Is.Not.Null);
+            Assert.That(manaIcon, Is.Not.Null);
+            Assert.That(manaSlider.activeInHierarchy, Is.False,
+                "The obsolete Mana row must remain hidden in exploration.");
+            Assert.That(manaIcon.activeInHierarchy, Is.False,
+                "The obsolete Mana icon must remain hidden in exploration.");
         }
 
         [UnityTest]
@@ -307,18 +316,135 @@ namespace SER494.Gameplay.PlayModeTests
             Assert.That(savePoint.gameObject.layer, Is.EqualTo(interactableLayer));
             Assert.That(shop.gameObject.layer, Is.EqualTo(interactableLayer));
 
-            Assert.That(Vector2.Distance(
-                    HorizontalPosition(savePoint.transform.localPosition),
-                    new Vector2(-2.25f, 4f)),
+            Component savePointAnchor = FindComponentByTypeName("AdventureSavePointAnchor");
+            Assert.That(savePointAnchor, Is.Not.Null);
+            Assert.That(Vector3.Distance(
+                    savePoint.transform.position,
+                    savePointAnchor.transform.position),
                 Is.LessThan(0.01f));
+            Assert.That(Vector3.Dot(
+                    savePoint.transform.forward,
+                    savePointAnchor.transform.forward),
+                Is.GreaterThan(0.999f));
             Assert.That(Vector2.Distance(
                     HorizontalPosition(shop.transform.localPosition),
                     new Vector2(2.25f, 4f)),
                 Is.LessThan(0.01f));
             Assert.That(FindComponentByTypeName("AdventureRoomPresentation"),
                 Is.Not.Null);
+            Assert.That(GameObject.Find("Save Point Icon"), Is.Not.Null,
+                "The minimap must mark the active Save Point.");
+            Assert.That(GameObject.Find("Processing Shop Icon"), Is.Not.Null,
+                "The minimap must mark the active Processing Shop.");
+            Assert.That(GameObject.Find("Room"), Is.Not.Null,
+                "The floor guide must expose the current Adventure room.");
 
             SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot());
+        }
+
+        [UnityTest]
+        public IEnumerator AdventureBattleRoom_PlacesEncounterOnLowerCorridorFacingSpawn()
+        {
+            yield return LoadScene(ExplorationSceneName);
+
+            Assert.That(PlayerSaveService.TryGetActive(out PlayerSaveService saveService),
+                Is.True);
+            var room = new AdventureRoomSnapshot
+            {
+                RoomId = "play-mode-centered-encounter",
+                FloorNumber = 1,
+                RoomNumber = 1,
+                RoomType = AdventureRoomType.NormalBattle,
+                EncounterId = "encounter.dungeon-guard",
+                DisplayName = "Dungeon Guard"
+            };
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot
+            {
+                SceneName = ExplorationSceneName,
+                AdventureRoute = new AdventureRouteSnapshot
+                {
+                    AdventureId = "play-mode-centered-encounter",
+                    CurrentFloor = 1,
+                    CurrentRoomNumber = 1,
+                    CurrentRoom = room,
+                    PendingChoices = new List<AdventureRoomSnapshot>()
+                }
+            });
+
+            yield return LoadScene(ExplorationSceneName);
+
+            GameObject roomContentObject = GameObject.Find($"{room.DisplayName} Room Content");
+            Assert.That(roomContentObject, Is.Not.Null);
+            Component trigger = FindComponentByTypeName(
+                roomContentObject,
+                nameof(ExplorationBattleTrigger));
+            Assert.That(trigger, Is.Not.Null);
+
+            Component anchor = FindComponentByTypeName("AdventureEnemySpawnAnchor");
+            Assert.That(anchor, Is.Not.Null);
+            Assert.That(Vector3.Distance(trigger.transform.position, anchor.transform.position),
+                Is.LessThan(0.01f));
+            Assert.That(Vector3.Dot(trigger.transform.forward, anchor.transform.forward),
+                Is.GreaterThan(0.999f));
+
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot());
+        }
+
+        [UnityTest]
+        public IEnumerator AdventureCompletionSummary_PausesGameplayAndBlocksExplorationInput()
+        {
+            yield return LoadScene(ExplorationSceneName);
+
+            Assert.That(PlayerSaveService.TryGetActive(out PlayerSaveService saveService),
+                Is.True);
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot
+            {
+                SceneName = ExplorationSceneName,
+                AdventureRoute = new AdventureRouteSnapshot
+                {
+                    AdventureId = "play-mode-completion-summary",
+                    CurrentFloor = 1,
+                    CurrentRoomNumber = 0,
+                    CurrentRoom = new AdventureRoomSnapshot
+                    {
+                        RoomId = "play-mode-prologue-room",
+                        FloorNumber = 1,
+                        RoomNumber = 0,
+                        RoomType = AdventureRoomType.Prologue,
+                        DisplayName = "The Prisoner Awakens"
+                    },
+                    PendingChoices = new List<AdventureRoomSnapshot>()
+                }
+            });
+            yield return LoadScene(ExplorationSceneName);
+
+            SetPrivateField(saveService, "_exploration", new ExplorationSaveSnapshot());
+
+            Component flow = FindComponentByTypeName("AdventureRoomFlow");
+            Assert.That(flow, Is.Not.Null);
+            InvokePrivateMethod(flow, "RestoreInteraction");
+            InvokePrivateMethod(
+                flow,
+                "ShowAdventureCompletion",
+                new CompletedAdventureSnapshot
+                {
+                    AdventureId = "play-mode-completed-adventure",
+                    WeaponType = (int)AdventureWeaponType.SwordAndShield,
+                    RoomsCleared = 15,
+                    EnemiesDefeated = 12,
+                    LearnedActionCount = 18,
+                    AwardedSkillPoints = 1
+                });
+
+            yield return null;
+
+            Assert.That(Time.timeScale, Is.Zero);
+            Assert.That(ExplorationMenuInputGate.IsOpen, Is.True);
+            Assert.That(GetPrivateField(flow, "_completionSummary"), Is.Not.Null);
+
+            InvokePrivateMethod(flow, "RestoreInteraction");
+            Assert.That(Time.timeScale, Is.EqualTo(1f));
+            Assert.That(ExplorationMenuInputGate.IsOpen, Is.False);
         }
 
         [UnityTest]
@@ -786,6 +912,27 @@ namespace SER494.Gameplay.PlayModeTests
             field.SetValue(target, value);
         }
 
+        private static object GetPrivateField(object target, string name)
+        {
+            FieldInfo field = target.GetType().GetField(
+                name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(field, Is.Not.Null, $"Private field '{name}' was not found.");
+            return field.GetValue(target);
+        }
+
+        private static object InvokePrivateMethod(
+            object target,
+            string name,
+            params object[] arguments)
+        {
+            MethodInfo method = target.GetType().GetMethod(
+                name,
+                BindingFlags.Instance | BindingFlags.NonPublic);
+            Assert.That(method, Is.Not.Null, $"Private method '{name}' was not found.");
+            return method.Invoke(target, arguments);
+        }
+
         private static Component FindComponentByTypeName(string typeName)
         {
             MonoBehaviour[] components = Object.FindObjectsByType<MonoBehaviour>(
@@ -799,6 +946,23 @@ namespace SER494.Gameplay.PlayModeTests
                     return components[index];
                 }
             }
+            return null;
+        }
+
+        private static GameObject FindSceneGameObjectIncludingInactive(string objectName)
+        {
+            Transform[] transforms = Resources.FindObjectsOfTypeAll<Transform>();
+            for (int transformIndex = 0; transformIndex < transforms.Length; transformIndex++)
+            {
+                GameObject candidate = transforms[transformIndex].gameObject;
+                if (candidate.name == objectName
+                    && candidate.scene.IsValid()
+                    && candidate.scene.isLoaded)
+                {
+                    return candidate;
+                }
+            }
+
             return null;
         }
 

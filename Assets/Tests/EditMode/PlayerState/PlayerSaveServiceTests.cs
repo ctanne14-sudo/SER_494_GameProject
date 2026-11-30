@@ -103,9 +103,15 @@ namespace SER494.Gameplay.PlayerState.Tests
                     out string completionError), Is.True, completionError);
             }
 
-            bool completed = saveService.CompleteActiveAdventure(out string error);
+            bool completed = saveService.CompleteActiveAdventure(
+                out CompletedAdventureSnapshot summary,
+                out string error);
 
             Assert.That(completed, Is.True, error);
+            Assert.That(summary, Is.Not.Null);
+            Assert.That(summary.AdventureId, Is.Not.Empty);
+            Assert.That(summary.RoomsCleared, Is.EqualTo(15));
+            Assert.That(summary.AwardedSkillPoints, Is.EqualTo(1));
             Assert.That(saveService.HasActiveSlot, Is.False);
             Assert.That(saveService.InspectSlot(1).State, Is.EqualTo(SaveSlotState.Empty));
             Assert.That(saveService.PermanentProgress.UnspentSkillPoints, Is.EqualTo(1));
