@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 9161204584934172824}
   - component: {fileID: 1479392552739302094}
   m_Layer: 0
-  m_Name: RedPotion_Inv
+  m_Name: GreaterHealingPotion_Inv
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
