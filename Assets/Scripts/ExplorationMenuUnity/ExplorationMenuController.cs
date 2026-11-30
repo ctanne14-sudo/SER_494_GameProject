@@ -26,10 +26,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private VisualElement _root;
         private VisualElement _menuFrame;
         private VisualElement _menuNavigation;
-        private VisualElement _standardContentShell;
-        private VisualElement _settingsContent;
         private VisualElement _content;
-        private Label _footerLabel;
         private Label _pageTitle;
         private Label _pageHeaderStatus;
         private VisualElement _pageHeaderActions;
@@ -38,13 +35,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private Button _comboButton;
         private Button _inventoryButton;
         private Button _equipmentButton;
-        private Button _settingsButton;
-        private Button _abandonAdventureButton;
         private Button _returnToTitleButton;
-        private Slider _masterVolumeSlider;
-        private Slider _musicVolumeSlider;
-        private Slider _sfxVolumeSlider;
-        private readonly List<Slider> _settingsSliders = new List<Slider>();
         private bool _isOpen;
         private float _previousTimeScale;
         private CursorLockMode _previousCursorLockMode;
@@ -116,10 +107,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _root = _document.rootVisualElement;
             _menuFrame = _root.Q<VisualElement>("menuFrame");
             _menuNavigation = _root.Q<VisualElement>("menuNavigation");
-            _standardContentShell = _root.Q<VisualElement>("standardContentShell");
-            _settingsContent = _root.Q<VisualElement>("settingsContent");
             _content = _root.Q<VisualElement>("pageContent");
-            _footerLabel = _root.Q<Label>("footerLabel");
             _pageTitle = _root.Q<Label>("pageTitle");
             _pageHeaderStatus = _root.Q<Label>("pageHeaderStatus");
             _pageHeaderActions = _root.Q<VisualElement>("pageHeaderActions");
@@ -128,24 +116,14 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _comboButton = _root.Q<Button>("comboButton");
             _inventoryButton = _root.Q<Button>("inventoryButton");
             _equipmentButton = _root.Q<Button>("equipmentButton");
-            _settingsButton = _root.Q<Button>("settingsButton");
-            _abandonAdventureButton = _root.Q<Button>("abandonAdventureButton");
             _returnToTitleButton = _root.Q<Button>("returnToTitleButton");
-            _masterVolumeSlider = _root.Q<Slider>("masterVolumeSlider");
-            _musicVolumeSlider = _root.Q<Slider>("musicVolumeSlider");
-            _sfxVolumeSlider = _root.Q<Slider>("sfxVolumeSlider");
 
-            if (_menuFrame == null || _menuNavigation == null
-                || _standardContentShell == null || _settingsContent == null
-                || _content == null || _footerLabel == null
+            if (_menuFrame == null || _menuNavigation == null || _content == null
                 || _pageTitle == null || _pageHeaderStatus == null
                 || _pageHeaderActions == null
                 || _pageScroll == null || _statusButton == null
                 || _comboButton == null || _inventoryButton == null
-                || _equipmentButton == null || _settingsButton == null
-                || _abandonAdventureButton == null
-                || _returnToTitleButton == null || _masterVolumeSlider == null
-                || _musicVolumeSlider == null || _sfxVolumeSlider == null)
+                || _equipmentButton == null || _returnToTitleButton == null)
             {
                 Debug.LogError("ExplorationMenu.uxml is missing required named elements.", this);
                 enabled = false;
@@ -158,26 +136,16 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _sidebarButtons.Add(_comboButton);
             _sidebarButtons.Add(_inventoryButton);
             _sidebarButtons.Add(_equipmentButton);
-            _sidebarButtons.Add(_settingsButton);
-            _sidebarButtons.Add(_abandonAdventureButton);
             _sidebarButtons.Add(_returnToTitleButton);
-            _settingsSliders.Clear();
-            _settingsSliders.Add(_masterVolumeSlider);
-            _settingsSliders.Add(_musicVolumeSlider);
-            _settingsSliders.Add(_sfxVolumeSlider);
             RegisterButtonAction(_statusButton, OnStatusClicked);
             RegisterButtonAction(_comboButton, OnCombosClicked);
             RegisterButtonAction(_inventoryButton, OnInventoryClicked);
             RegisterButtonAction(_equipmentButton, OnEquipmentClicked);
-            RegisterButtonAction(_settingsButton, OnSettingsClicked);
-            RegisterButtonAction(_abandonAdventureButton, OnAbandonAdventureClicked);
             RegisterButtonAction(_returnToTitleButton, OnReturnToTitleClicked);
             _statusButton.clicked += OnStatusClicked;
             _comboButton.clicked += OnCombosClicked;
             _inventoryButton.clicked += OnInventoryClicked;
             _equipmentButton.clicked += OnEquipmentClicked;
-            _settingsButton.clicked += OnSettingsClicked;
-            _abandonAdventureButton.clicked += OnAbandonAdventureClicked;
             _returnToTitleButton.clicked += OnReturnToTitleClicked;
             _root.RegisterCallback<FocusInEvent>(OnFocusEntered, TrickleDown.TrickleDown);
             _root.style.display = DisplayStyle.None;
@@ -189,11 +157,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_comboButton != null) _comboButton.clicked -= OnCombosClicked;
             if (_inventoryButton != null) _inventoryButton.clicked -= OnInventoryClicked;
             if (_equipmentButton != null) _equipmentButton.clicked -= OnEquipmentClicked;
-            if (_settingsButton != null) _settingsButton.clicked -= OnSettingsClicked;
-            if (_abandonAdventureButton != null)
-            {
-                _abandonAdventureButton.clicked -= OnAbandonAdventureClicked;
-            }
             if (_returnToTitleButton != null)
             {
                 _returnToTitleButton.clicked -= OnReturnToTitleClicked;
@@ -396,9 +359,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_usesNavigationInput == useNavigationInput && _isOpen)
             {
                 UnityEngine.Cursor.visible = !useNavigationInput;
-                if (useNavigationInput && !HasFocusedNavigationControl())
+                if (useNavigationInput && GetFocusedButton() == null)
                 {
-                    FocusDefaultNavigationTarget();
+                    FocusNavigationTarget(DefaultNavigationTarget());
                 }
 
                 return;
@@ -409,7 +372,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             UnityEngine.Cursor.visible = !useNavigationInput;
             if (useNavigationInput)
             {
-                FocusDefaultNavigationTarget();
+                FocusNavigationTarget(DefaultNavigationTarget());
             }
             else
             {
@@ -457,25 +420,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
 
             target?.Focus();
-        }
-
-        private void FocusDefaultNavigationTarget()
-        {
-            if (_currentPage == MenuPage.Settings)
-            {
-                FocusSettingsSlider(_masterVolumeSlider);
-                return;
-            }
-
-            FocusNavigationTarget(DefaultNavigationTarget());
-        }
-
-        private bool HasFocusedNavigationControl()
-        {
-            VisualElement focused = _root?.panel?.focusController?.focusedElement
-                as VisualElement;
-            return focused is Button || (focused is Slider slider
-                && _settingsSliders.Contains(slider));
         }
 
         private void OnFocusEntered(FocusInEvent evt)
@@ -566,7 +510,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case MenuPage.ActionLearning:
                     return _inventoryButton;
                 case MenuPage.Equipment: return _equipmentButton;
-                case MenuPage.Settings: return _settingsButton;
                 case MenuPage.ReturnToTitle: return _returnToTitleButton;
                 default: return _statusButton;
             }
@@ -601,11 +544,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (_unsavedDialog != null)
             {
                 CloseUnsavedChangesDialog();
-                return;
-            }
-
-            if (TryHandleSettingsVerticalNavigation())
-            {
                 return;
             }
 
@@ -877,53 +815,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
         }
 
-        private bool TryHandleSettingsVerticalNavigation()
-        {
-            if (_currentPage != MenuPage.Settings)
-            {
-                return false;
-            }
-
-            bool moveUp = Keyboard.current != null
-                && (Keyboard.current.upArrowKey.wasPressedThisFrame
-                    || Keyboard.current.wKey.wasPressedThisFrame);
-            bool moveDown = Keyboard.current != null
-                && (Keyboard.current.downArrowKey.wasPressedThisFrame
-                    || Keyboard.current.sKey.wasPressedThisFrame);
-            if (Gamepad.current != null)
-            {
-                moveUp |= Gamepad.current.dpad.up.wasPressedThisFrame;
-                moveDown |= Gamepad.current.dpad.down.wasPressedThisFrame;
-            }
-
-            if (moveUp == moveDown)
-            {
-                return false;
-            }
-
-            Slider focused = GetFocusedSettingsSlider();
-            int currentIndex = focused == null ? 0 : _settingsSliders.IndexOf(focused);
-            int nextIndex = Mathf.Clamp(currentIndex + (moveDown ? 1 : -1),
-                0,
-                _settingsSliders.Count - 1);
-            FocusSettingsSlider(_settingsSliders[nextIndex]);
-            return true;
-        }
-
-        private Slider GetFocusedSettingsSlider()
-        {
-            Slider slider = _root?.panel?.focusController?.focusedElement as Slider;
-            return slider != null && _settingsSliders.Contains(slider) ? slider : null;
-        }
-
-        private static void FocusSettingsSlider(Slider slider)
-        {
-            if (slider != null && slider.panel != null && slider.enabledInHierarchy)
-            {
-                slider.Focus();
-            }
-        }
-
         private void ShowStatus()
         {
             if (!TryGetContext(out PersistentPlayerState state, out PlayerEquipmentCatalogAsset catalog))
@@ -949,7 +840,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 weaponName =
                     $"{ExplorationMenuText.EquipmentName(weapon.WeaponId, weapon.DisplayName)}"
-                    + $"  |  ATK {checked(weapon.WeaponAttack + state.PermanentAttackBonus)}";
+                    + $"  |  ATK {weapon.WeaponAttack}";
             }
 
             AddValueRow(ExplorationMenuText.Get("status.weapon"), weaponName);
@@ -1620,15 +1511,37 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 definitions,
                 category,
                 CompatibleWeaponTypes.All);
-            CompatibleWeaponTypes adventureFilter = ToCompatibilityFlag(
-                state.AdventureWeaponType);
             AddAvailableActionFilter(
                 available,
                 definitions,
                 category,
-                adventureFilter);
+                CompatibleWeaponTypes.Greatsword);
+            AddAvailableActionFilter(
+                available,
+                definitions,
+                category,
+                CompatibleWeaponTypes.SwordAndShield);
+            AddAvailableActionFilter(
+                available,
+                definitions,
+                category,
+                CompatibleWeaponTypes.GlaiveAndShield);
+            AddAvailableActionFilter(
+                available,
+                definitions,
+                category,
+                CompatibleWeaponTypes.Bow);
+            AddAvailableActionFilter(
+                available,
+                definitions,
+                category,
+                CompatibleWeaponTypes.Bladeguard);
 
-            CompatibleWeaponTypes equippedFilter = adventureFilter;
+            CompatibleWeaponTypes equippedFilter = CompatibleWeaponTypes.None;
+            if (TryGetEquippedWeaponType(state, out WeaponType equippedWeaponType))
+            {
+                equippedFilter = WeaponCompatibility.ToCompatibilityFlag(equippedWeaponType);
+            }
 
             if (!_actionLibraryFilterInitialized)
             {
@@ -2288,9 +2201,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private void ConfigurePageHeader(string title)
         {
             _contentRevision++;
-            _standardContentShell.RemoveFromClassList("standard-content-hidden");
-            _settingsContent.RemoveFromClassList("settings-content-visible");
-            _footerLabel.text = ExplorationMenuText.Get("footer.controls");
             _pageTitle.text = title;
             _pageHeaderStatus.text = string.Empty;
             _pageHeaderStatus.RemoveFromClassList("page-header-status-active");
@@ -3476,7 +3386,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 foreach (WeaponDefinitionAsset asset in catalog.Weapons)
                 {
                     if (asset == null
-                        || asset.WeaponType != ToWeaponType(state.AdventureWeaponType)
                         || !state.Equipment.Owns(EquipmentCategory.Weapon, asset.WeaponId))
                     {
                         continue;
@@ -3583,9 +3492,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             string attack = catalog.TryGetWeapon(
                 state.Equipment.EquippedWeaponId,
                 out var weapon,
-                out _)
-                ? checked(weapon.WeaponAttack + state.PermanentAttackBonus).ToString()
-                : "—";
+                out _) ? weapon.WeaponAttack.ToString() : "—";
             string defense = TryGetEffectiveDefense(
                 state,
                 catalog,
@@ -3716,35 +3623,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             PlayerEquipmentCatalogAsset catalog,
             string weaponId)
         {
-            if (!catalog.TryGetWeapon(weaponId, out WeaponDefinition weapon, out _)
-                || weapon.WeaponType != ToWeaponType(state.AdventureWeaponType))
-            {
-                return;
-            }
-
             state.Equipment.EquipWeapon(weaponId);
             FinishEquipmentChange(state, catalog, EquipmentSlot.Weapon);
-        }
-
-        private static CompatibleWeaponTypes ToCompatibilityFlag(
-            AdventureWeaponType weaponType)
-        {
-            return WeaponCompatibility.ToCompatibilityFlag(ToWeaponType(weaponType));
-        }
-
-        private static WeaponType ToWeaponType(AdventureWeaponType weaponType)
-        {
-            switch (weaponType)
-            {
-                case AdventureWeaponType.Greatsword:
-                    return WeaponType.Greatsword;
-                case AdventureWeaponType.SwordAndShield:
-                    return WeaponType.SwordAndShield;
-                case AdventureWeaponType.GlaiveAndShield:
-                    return WeaponType.GlaiveAndShield;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(weaponType));
-            }
         }
 
         private void EquipArmor(
@@ -3795,18 +3675,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private void ApplyStaticText()
         {
             _root.Q<Label>("menuTitle").text = ExplorationMenuText.Get("menu.title");
-            _footerLabel.text = ExplorationMenuText.Get("footer.controls");
+            _root.Q<Label>("footerLabel").text = ExplorationMenuText.Get("footer.controls");
             _statusButton.text = ExplorationMenuText.Get("nav.status");
             _comboButton.text = ExplorationMenuText.Get("nav.combos");
             _inventoryButton.text = ExplorationMenuText.Get("nav.inventory");
             _equipmentButton.text = ExplorationMenuText.Get("nav.equipment");
-            _settingsButton.text = ExplorationMenuText.Get("nav.settings");
-            _abandonAdventureButton.text = ExplorationMenuText.Get("nav.abandon");
             _returnToTitleButton.text = ExplorationMenuText.Get("nav.title");
-            _root.Q<Label>("settingsPageTitle").text =
-                ExplorationMenuText.Get("settings.heading");
-            _root.Q<Label>("settingsDescription").text =
-                ExplorationMenuText.Get("settings.description");
         }
 
         private void SetSelectedNavigation(Button selected)
@@ -3815,10 +3689,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _comboButton.EnableInClassList("nav-selected", selected == _comboButton);
             _inventoryButton.EnableInClassList("nav-selected", selected == _inventoryButton);
             _equipmentButton.EnableInClassList("nav-selected", selected == _equipmentButton);
-            _settingsButton.EnableInClassList("nav-selected", selected == _settingsButton);
-            _abandonAdventureButton.EnableInClassList(
-                "nav-selected",
-                selected == _abandonAdventureButton);
             _returnToTitleButton.EnableInClassList(
                 "nav-selected",
                 selected == _returnToTitleButton);
@@ -3851,8 +3721,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
 
         private void OnInventoryClicked() => ShowPageWhenChanged(MenuPage.Inventory);
 
-        private void OnSettingsClicked() => ShowPageWhenChanged(MenuPage.Settings);
-
         private void OnEquipmentClicked()
         {
             ShowPageWhenChanged(MenuPage.Equipment);
@@ -3872,79 +3740,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
 
             CloseMenu();
             SceneManager.LoadScene(TitleMenuBootstrap.TitleSceneName);
-        }
-
-        private void OnAbandonAdventureClicked()
-        {
-            if (!_isOpen)
-            {
-                return;
-            }
-
-            ShowAbandonAdventureDialog();
-        }
-
-        private void ShowAbandonAdventureDialog()
-        {
-            CloseUnsavedChangesDialog();
-
-            var overlay = new VisualElement();
-            overlay.AddToClassList("unsaved-dialog-overlay");
-            var dialog = new VisualElement();
-            dialog.AddToClassList("unsaved-dialog");
-            overlay.Add(dialog);
-
-            var heading = new Label(ExplorationMenuText.Get("abandon.heading"));
-            heading.AddToClassList("unsaved-dialog-heading");
-            dialog.Add(heading);
-            var prompt = new Label(ExplorationMenuText.Get("abandon.prompt"));
-            prompt.AddToClassList("unsaved-dialog-prompt");
-            dialog.Add(prompt);
-
-            var actions = new VisualElement();
-            actions.AddToClassList("unsaved-dialog-actions");
-            dialog.Add(actions);
-
-            void ConfirmAbandonment()
-            {
-                if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
-                {
-                    prompt.text = "Save data is unavailable. The Adventure was not deleted.";
-                    prompt.AddToClassList("unsaved-dialog-error");
-                    return;
-                }
-
-                if (!saveService.TryAbandonActiveAdventure(out string validationError))
-                {
-                    prompt.text = validationError;
-                    prompt.AddToClassList("unsaved-dialog-error");
-                    return;
-                }
-
-                CloseMenu();
-                SceneManager.LoadScene(TitleMenuBootstrap.TitleSceneName);
-            }
-
-            var confirm = new Button(ConfirmAbandonment)
-            {
-                text = ExplorationMenuText.Get("abandon.confirm")
-            };
-            confirm.AddToClassList("unsaved-dialog-button");
-            confirm.AddToClassList("abandon-confirm-button");
-            actions.Add(confirm);
-            RegisterUnsavedDialogButton(confirm, ConfirmAbandonment);
-
-            var cancel = new Button(CloseUnsavedChangesDialog)
-            {
-                text = ExplorationMenuText.Get("abandon.cancel")
-            };
-            cancel.AddToClassList("unsaved-dialog-button");
-            actions.Add(cancel);
-            RegisterUnsavedDialogButton(cancel, CloseUnsavedChangesDialog);
-
-            _unsavedDialog = overlay;
-            _menuFrame.Add(overlay);
-            _root.schedule.Execute(() => cancel.Focus()).ExecuteLater(1);
         }
 
         private void ShowPageWhenChanged(MenuPage page)
@@ -3982,27 +3777,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case MenuPage.Inventory: ShowInventory(); break;
                 case MenuPage.ActionLearning: ShowActionLearning(); break;
                 case MenuPage.Equipment: ShowEquipment(); break;
-                case MenuPage.Settings: ShowSettings(); break;
                 case MenuPage.ReturnToTitle: ShowUnavailableTitleMessage(); break;
-            }
-        }
-
-        private void ShowSettings()
-        {
-            _currentPage = MenuPage.Settings;
-            _editingEquipmentSlot = EquipmentSlot.None;
-            _isInsideEquipmentPage = false;
-            ClearComboControls();
-            SetSidebarCollapsed(false);
-            _standardContentShell.AddToClassList("standard-content-hidden");
-            _settingsContent.AddToClassList("settings-content-visible");
-            _footerLabel.text = ExplorationMenuText.Get("settings.controls");
-            SetSelectedNavigation(_settingsButton);
-
-            if (_usesNavigationInput)
-            {
-                _root.schedule.Execute(() => FocusSettingsSlider(_masterVolumeSlider))
-                    .ExecuteLater(1);
             }
         }
 
@@ -4884,8 +4659,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 return false;
             }
 
-            defense = stats.ApplyDefenseMultiplier(
-                checked(baseDefense + state.PermanentDefenseBonus));
+            defense = stats.ApplyDefenseMultiplier(baseDefense);
             return true;
         }
 
@@ -4924,7 +4698,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         {
             return catalog.TryGetWeapon(state.Equipment.EquippedWeaponId, out var weapon, out _)
                 ? $"{ExplorationMenuText.EquipmentName(weapon.WeaponId, weapon.DisplayName)}"
-                    + $"  |  ATK {checked(weapon.WeaponAttack + state.PermanentAttackBonus)}"
+                    + $"  |  ATK {weapon.WeaponAttack}"
                 : "—";
         }
 
@@ -5054,7 +4828,6 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             Inventory,
             ActionLearning,
             Equipment,
-            Settings,
             ReturnToTitle
         }
 

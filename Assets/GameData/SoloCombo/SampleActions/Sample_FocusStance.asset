@@ -15,9 +15,6 @@ MonoBehaviour:
   actionId: sample.focus-stance
   displayName: Focus Stance
   category: 0
-  compatibleWeaponTypes: 31
-  requiredPreviousActionStatusId: 
-  requiredPreviousActionStatusDisplayName: 
   timelineCost: 5
   resolutionOffset: 5
   useResolutionWindow: 0
@@ -31,32 +28,10 @@ MonoBehaviour:
     endOffset: 5
     effect: 0
     damageReduction: 0.3
-    superArmorLevel: 0
     disruptionPolicy: 0
-    extendsThroughCharge: 0
-  useSustainedAttack: 0
-  sustainedWindowStartOffset: 1
-  sustainedWindowEndOffset: 1
-  sustainedFirstHitOffset: 1
-  sustainedHitInterval: 1
-  sustainedMaximumHitCount: 1
   manaCost: 0
   staminaCost: 1
   cooldown: 1
-  resolutionEvents: []
-  disruptionResponseSegments: []
   damageMultiplier: 0
   damageType: 0
   resolutionEffect: 0
-  damageTags: 0
-  clashDamageReduction: 0
-  clashSuperArmorLevel: 0
-  appliesOnHitDisruption: 0
-  onHitDisruptionType: 2
-  onHitDisruptionDuration: 1
-  appliesOnGuardedDisruption: 0
-  onGuardedDisruptionType: 1
-  onGuardedDisruptionDuration: 1
-  appliesOnEvadedDisruption: 0
-  onEvadedDisruptionType: 2
-  onEvadedDisruptionDuration: 1

@@ -1,6 +1,5 @@
 using System;
 using System.IO;
-using System.Globalization;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -53,8 +52,6 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         private static PlayerSaveService _active;
         private PlayerSaveStorage _storage;
-        private PermanentProgressStorage _permanentProgressStorage;
-        private PermanentProgressState _permanentProgress;
         private ExplorationSaveSnapshot _exploration = new ExplorationSaveSnapshot();
         private bool _checkpointInteractionPending;
         private bool _restoreCheckpointOnNextSceneLoad;
@@ -71,15 +68,8 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         public ExplorationSaveSnapshot Exploration => _exploration.Clone();
 
-        public PermanentProgressState PermanentProgress =>
-            _permanentProgress ??= PermanentStorage.LoadOrCreate();
-
         private PlayerSaveStorage Storage => _storage ??= new PlayerSaveStorage(
             Path.Combine(Application.persistentDataPath, SaveDirectoryName));
-
-        private PermanentProgressStorage PermanentStorage =>
-            _permanentProgressStorage ??= new PermanentProgressStorage(
-                Path.Combine(Application.persistentDataPath, SaveDirectoryName));
 
         private void Awake()
         {
@@ -120,54 +110,10 @@ namespace SER494.Gameplay.PlayerState.Unity
             ActiveSlotNumber = slotNumber;
         }
 
-        public void SavePermanentProgress()
-        {
-            RequireAuthority();
-            PermanentStorage.Save(PermanentProgress);
-        }
-
-        public bool TryPurchasePermanentUpgrade(
-            PermanentUpgradeType upgradeType,
-            out string validationError)
-        {
-            RequireAuthority();
-            PermanentProgressState proposed = PermanentProgressState.Restore(
-                PermanentProgress.Capture());
-            if (!proposed.TryPurchaseUpgrade(upgradeType))
-            {
-                validationError = "No unspent Skill Points are available.";
-                return false;
-            }
-
-            try
-            {
-                PermanentStorage.Save(proposed);
-                _permanentProgress = proposed;
-                validationError = null;
-                return true;
-            }
-            catch (Exception exception) when (
-                exception is IOException
-                || exception is UnauthorizedAccessException)
-            {
-                validationError =
-                    $"Permanent progress could not be saved: {exception.Message}";
-                return false;
-            }
-        }
-
         public void BeginNewGameInSlot(int slotNumber, string initialSceneName)
         {
             RequireAuthority();
-            string adventureId = Guid.NewGuid().ToString("N");
-            int routeSeed = BitConverter.ToInt32(
-                Guid.ParseExact(adventureId, "N").ToByteArray(),
-                0);
-            var proposed = new ExplorationSaveSnapshot
-            {
-                SceneName = initialSceneName,
-                AdventureRoute = AdventureRouteRules.CreateNew(adventureId, routeSeed)
-            };
+            var proposed = new ExplorationSaveSnapshot { SceneName = initialSceneName };
 
             // Do not expose a half-created active run if the initial disk write fails.
             Storage.Save(slotNumber, RequirePlayerStateService().State, proposed);
@@ -240,35 +186,6 @@ namespace SER494.Gameplay.PlayerState.Unity
             return LoadSlot(ActiveSlotNumber);
         }
 
-        public bool TryRestoreAfterDefeat(out string validationError)
-        {
-            RequireAuthority();
-            if (!HasActiveSlot)
-            {
-                validationError =
-                    "Defeat recovery requires an active Adventure save slot.";
-                return false;
-            }
-
-            try
-            {
-                ReloadActiveSlot();
-                validationError = null;
-                return true;
-            }
-            catch (Exception exception) when (
-                exception is FileNotFoundException
-                || exception is InvalidDataException
-                || exception is NotSupportedException
-                || exception is IOException
-                || exception is UnauthorizedAccessException)
-            {
-                validationError =
-                    $"The latest Save Point could not be restored: {exception.Message}";
-                return false;
-            }
-        }
-
         public void MarkEncounterDefeated(string sceneName, string encounterInstanceId)
         {
             string key = CreateEncounterKey(sceneName, encounterInstanceId);
@@ -282,151 +199,6 @@ namespace SER494.Gameplay.PlayerState.Unity
         {
             string key = CreateEncounterKey(sceneName, encounterInstanceId);
             return _exploration.DefeatedEncounterKeys.Contains(key);
-        }
-
-        public bool TryEnterAdventureRoom(int choiceIndex, out string validationError)
-        {
-            RequireAuthority();
-            return AdventureRouteRules.TryEnterChoice(
-                _exploration.AdventureRoute,
-                choiceIndex,
-                out validationError);
-        }
-
-        public bool TryCompleteAdventureRoom(
-            bool enemyDefeated,
-            out string validationError)
-        {
-            RequireAuthority();
-            bool completingPrologue =
-                _exploration.AdventureRoute?.CurrentRoom?.RoomType
-                == AdventureRoomType.Prologue;
-            ExplorationSaveSnapshot previous = completingPrologue
-                ? _exploration.Clone()
-                : null;
-            if (!AdventureRouteRules.TryCompleteCurrentRoom(
-                    _exploration.AdventureRoute,
-                    enemyDefeated,
-                    out validationError))
-            {
-                return false;
-            }
-
-            if (!completingPrologue)
-            {
-                return true;
-            }
-
-            try
-            {
-                Storage.Save(ActiveSlotNumber, RequirePlayerStateService().State, _exploration);
-                return true;
-            }
-            catch (Exception exception) when (
-                exception is IOException
-                || exception is UnauthorizedAccessException)
-            {
-                _exploration = previous;
-                validationError = $"The prologue exit could not be saved: {exception.Message}";
-                return false;
-            }
-        }
-
-        public bool TryMarkAdventurePrologueViewed(out string validationError)
-        {
-            RequireAuthority();
-            if (!HasActiveSlot)
-            {
-                validationError = "There is no active Adventure to update.";
-                return false;
-            }
-
-            AdventureRouteSnapshot route = _exploration.AdventureRoute;
-            if (route?.CurrentRoom?.RoomType != AdventureRoomType.Prologue)
-            {
-                validationError = "The Adventure prologue is not active.";
-                return false;
-            }
-
-            if (route.PrologueViewed)
-            {
-                validationError = null;
-                return true;
-            }
-
-            route.PrologueViewed = true;
-            try
-            {
-                Storage.Save(ActiveSlotNumber, RequirePlayerStateService().State, _exploration);
-                validationError = null;
-                return true;
-            }
-            catch (Exception exception) when (
-                exception is IOException
-                || exception is UnauthorizedAccessException)
-            {
-                route.PrologueViewed = false;
-                validationError = $"The prologue progress could not be saved: {exception.Message}";
-                return false;
-            }
-        }
-
-        public bool IsActiveBossRoom =>
-            AdventureRouteRules.IsBossRoom(_exploration.AdventureRoute);
-
-        public bool CompleteActiveAdventure(out string validationError)
-        {
-            return CompleteActiveAdventure(
-                out CompletedAdventureSnapshot _,
-                out validationError);
-        }
-
-        public bool CompleteActiveAdventure(
-            out CompletedAdventureSnapshot completedAdventure,
-            out string validationError)
-        {
-            RequireAuthority();
-            completedAdventure = null;
-            if (!HasActiveSlot)
-            {
-                validationError = "There is no active Adventure save to complete.";
-                return false;
-            }
-
-            AdventureRouteSnapshot route = _exploration.AdventureRoute;
-            if (route == null || !route.BossCleared)
-            {
-                validationError = "The Dragon must be defeated before completing the Adventure.";
-                return false;
-            }
-
-            PlayerState state = RequirePlayerStateService().State;
-            PermanentProgressState proposed = PermanentProgressState.Restore(
-                PermanentProgress.Capture());
-            proposed.AddSkillPoints(1);
-            var completion = new CompletedAdventureSnapshot
-            {
-                AdventureId = route.AdventureId,
-                CompletedAtUtc = DateTime.UtcNow.ToString("O", CultureInfo.InvariantCulture),
-                WeaponType = (int)state.AdventureWeaponType,
-                RoomsCleared = route.RoomsCleared,
-                EnemiesDefeated = route.EnemiesDefeated,
-                LearnedActionCount = state.ActionLibrary.OwnedActionIds.Count,
-                AwardedSkillPoints = 1
-            };
-            proposed.RecordCompletedAdventure(completion);
-
-            PermanentStorage.Save(proposed);
-            int completedSlot = ActiveSlotNumber;
-            Storage.Delete(completedSlot);
-            _permanentProgress = proposed;
-            ActiveSlotNumber = 0;
-            _exploration = new ExplorationSaveSnapshot();
-            _checkpointInteractionPending = false;
-            _restoreCheckpointOnNextSceneLoad = false;
-            completedAdventure = completion.Clone();
-            validationError = null;
-            return true;
         }
 
         public void SetWorldObjectState(
@@ -532,31 +304,6 @@ namespace SER494.Gameplay.PlayerState.Unity
             }
         }
 
-        public bool TryAbandonActiveAdventure(out string validationError)
-        {
-            RequireAuthority();
-            if (!HasActiveSlot)
-            {
-                validationError = "There is no active Adventure to abandon.";
-                return false;
-            }
-
-            try
-            {
-                DeleteSlot(ActiveSlotNumber);
-                validationError = null;
-                return true;
-            }
-            catch (Exception exception) when (
-                exception is IOException
-                || exception is UnauthorizedAccessException)
-            {
-                validationError =
-                    $"The Adventure save could not be deleted: {exception.Message}";
-                return false;
-            }
-        }
-
         private void RequireAuthority()
         {
             if (!IsAuthority)
@@ -593,8 +340,7 @@ namespace SER494.Gameplay.PlayerState.Unity
                 RotationZ = checkpoint.Rotation.z,
                 RotationW = checkpoint.Rotation.w,
                 DefeatedEncounterKeys = currentExploration.DefeatedEncounterKeys,
-                WorldObjectStates = currentExploration.WorldObjectStates,
-                AdventureRoute = currentExploration.AdventureRoute
+                WorldObjectStates = currentExploration.WorldObjectStates
             };
         }
 

@@ -1903,22 +1903,22 @@ namespace SER494.Gameplay.CombatSandbox
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastPeltMaterialId,
-                "One-Eyed Orc Tough Hide");
+                "Ape Beast Pelt");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastArmguardMaterialId,
-                "One-Eyed Orc Hard Bone");
+                "Ape Beast Armguard");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastBlackFurMaterialId,
-                "One-Eyed Orc Black Horn");
+                "Ape Beast Black Fur");
             AddMaterialReward(
                 rewardParts,
                 rewards,
                 BattleRewardSummary.ApeBeastBloodMaterialId,
-                "One-Eyed Orc Fresh Blood");
+                "Ape Beast Blood");
             AddMaterialReward(rewardParts, rewards,
                 BattleRewardSummary.SlimeChunkMaterialId, "Slime Chunk");
             AddMaterialReward(rewardParts, rewards,
@@ -1935,22 +1935,18 @@ namespace SER494.Gameplay.CombatSandbox
                 BattleRewardSummary.RedSilkMaterialId, "Red Silk");
             if (rewards.HasLearnedAction)
             {
+                string displayName = rewards.LearnedActionId;
                 ComboActionCatalogAsset catalog = ComboActionCatalogAsset.LoadDefault();
-                for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
+                if (catalog != null
+                    && catalog.TryCreateDefinition(
+                        rewards.LearnedActionId,
+                        out ComboActionDefinition definition,
+                        out _))
                 {
-                    string actionId = rewards.LearnedActionIds[index];
-                    string displayName = actionId;
-                    if (catalog != null
-                        && catalog.TryCreateDefinition(
-                            actionId,
-                            out ComboActionDefinition definition,
-                            out _))
-                    {
-                        displayName = definition.DisplayName;
-                    }
-
-                    rewardParts.Add($"New Action: {displayName}");
+                    displayName = definition.DisplayName;
                 }
+
+                rewardParts.Add($"New Action: {displayName}");
             }
 
             AppendLog(

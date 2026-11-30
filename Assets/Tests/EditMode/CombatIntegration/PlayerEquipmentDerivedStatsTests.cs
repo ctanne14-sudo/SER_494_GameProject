@@ -117,13 +117,12 @@ namespace SER494.Gameplay.CombatIntegration.Tests
         }
 
         [Test]
-        public void CrystalPendant_AddsIndependentSecondActionLearningChance()
+        public void CrystalPendant_RaisesOnlyActionLearningChance()
         {
             PlayerEquipmentDerivedStats stats = Resolve(
                 CreateStateWithAccessory("accessory.crystal-pendant"));
 
-            Assert.That(stats.ActionLearningChance, Is.EqualTo(1d).Within(0.0001d));
-            Assert.That(stats.BonusActionLearningChance, Is.EqualTo(0.25d).Within(0.0001d));
+            Assert.That(stats.ActionLearningChance, Is.EqualTo(0.70d).Within(0.0001d));
             Assert.That(stats.FlatVictoryGoldBonus, Is.Zero);
             Assert.That(stats.MaterialRewardRollModifier, Is.Zero);
         }

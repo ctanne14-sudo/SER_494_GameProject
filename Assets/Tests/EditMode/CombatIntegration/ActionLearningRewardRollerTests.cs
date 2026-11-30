@@ -1,10 +1,8 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using NUnit.Framework;
 using SER494.Gameplay.Combat.Authoring.SoloCombo;
 using SER494.Gameplay.Combat.SoloCombo;
-using SER494.Gameplay.Combat.Weapons;
 using SER494.Gameplay.CombatIntegration.Unity;
 using SER494.Gameplay.PlayerState;
 using PersistentPlayerState = SER494.Gameplay.PlayerState.PlayerState;
@@ -15,86 +13,107 @@ namespace SER494.Gameplay.CombatIntegration.Tests
     [Category("PlayerState")]
     public sealed class ActionLearningRewardRollerTests
     {
+        private const string OtherWeaponActionId =
+            "sword-and-shield.opening.horizontal-slash";
+
         [Test]
-        public void DefaultRoll_AlwaysLearnsOneEligibleAction()
+        public void RollBelowFiftyPercent_SelectsOnlyRemainingOtherWeaponAction()
         {
-            ComboActionCatalogAsset catalog = LoadCatalog(out IReadOnlyList<ComboActionDefinition> definitions);
-            string eligible = FindAction(definitions, CompatibleWeaponTypes.Greatsword);
+            ComboActionCatalogAsset catalog = LoadCatalog(
+                out IReadOnlyList<ComboActionDefinition> definitions);
             PersistentPlayerState state = CreateStateOwningAllExcept(
-                definitions, AdventureWeaponType.Greatsword, eligible);
+                definitions,
+                OtherWeaponActionId);
 
             bool rolled = ActionLearningRewardRoller.TryRoll(
-                state, catalog, new FixedRewardRandom(0.99d),
-                out string actionId, out string error);
+                state,
+                catalog,
+                new Random(1),
+                out string actionId,
+                out string error);
 
             Assert.That(rolled, Is.True, error);
-            Assert.That(actionId, Is.EqualTo(eligible));
+            Assert.That(actionId, Is.EqualTo(OtherWeaponActionId));
         }
 
         [Test]
-        public void Roll_FiltersOutActionsFromOtherWeaponTypes()
+        public void RollAtOrAboveFiftyPercent_GrantsNoAction()
         {
-            ComboActionCatalogAsset catalog = LoadCatalog(out IReadOnlyList<ComboActionDefinition> definitions);
-            string greatsword = FindAction(definitions, CompatibleWeaponTypes.Greatsword);
-            string swordAndShield = FindAction(definitions, CompatibleWeaponTypes.SwordAndShield);
-            PersistentPlayerState state = CreateStateOwningAllExcept(
-                definitions, AdventureWeaponType.Greatsword, greatsword, swordAndShield);
-
-            ActionLearningRewardRoller.TryRoll(
-                state, catalog, new FixedRewardRandom(0d),
-                out string actionId, out string error);
-
-            Assert.That(error, Is.Null);
-            Assert.That(actionId, Is.EqualTo(greatsword));
-        }
-
-        [Test]
-        public void CrystalPendantBonus_CanLearnSecondDistinctEligibleAction()
-        {
-            ComboActionCatalogAsset catalog = LoadCatalog(out IReadOnlyList<ComboActionDefinition> definitions);
-            string common = FindAction(definitions, CompatibleWeaponTypes.All);
-            string weapon = FindAction(definitions, CompatibleWeaponTypes.Greatsword);
-            PersistentPlayerState state = CreateStateOwningAllExcept(
-                definitions, AdventureWeaponType.Greatsword, common, weapon);
-
-            bool rolled = ActionLearningRewardRoller.TryRollRewards(
-                state, catalog, new FixedRewardRandom(0d), 1d,
-                ActionLearningRewardRoller.CrystalPendantBonusChance,
-                out IReadOnlyList<string> actionIds, out string error);
-
-            Assert.That(rolled, Is.True, error);
-            Assert.That(actionIds, Has.Count.EqualTo(2));
-            CollectionAssert.AreEquivalent(new[] { common, weapon }, actionIds);
-        }
-
-        [Test]
-        public void CrystalPendantBonus_FailedBonusRollLearnsOnlyBaseAction()
-        {
-            ComboActionCatalogAsset catalog = LoadCatalog(out IReadOnlyList<ComboActionDefinition> definitions);
-            string common = FindAction(definitions, CompatibleWeaponTypes.All);
-            string weapon = FindAction(definitions, CompatibleWeaponTypes.Greatsword);
-            PersistentPlayerState state = CreateStateOwningAllExcept(
-                definitions, AdventureWeaponType.Greatsword, common, weapon);
-
-            ActionLearningRewardRoller.TryRollRewards(
-                state, catalog, new FixedRewardRandom(0.99d), 1d,
-                ActionLearningRewardRoller.CrystalPendantBonusChance,
-                out IReadOnlyList<string> actionIds, out string error);
-
-            Assert.That(error, Is.Null);
-            Assert.That(actionIds, Has.Count.EqualTo(1));
-        }
-
-        [Test]
-        public void AllEligibleActionsLearned_ProducesNoActionReward()
-        {
-            ComboActionCatalogAsset catalog = LoadCatalog(out IReadOnlyList<ComboActionDefinition> definitions);
-            PersistentPlayerState state = CreateStateOwningAllExcept(
-                definitions, AdventureWeaponType.Greatsword);
+            ComboActionCatalogAsset catalog = LoadCatalog(out _);
+            var state = new PersistentPlayerState(100, 30, 80);
 
             bool rolled = ActionLearningRewardRoller.TryRoll(
-                state, catalog, new FixedRewardRandom(0d),
-                out string actionId, out string error);
+                state,
+                catalog,
+                new Random(0),
+                out string actionId,
+                out string error);
+
+            Assert.That(rolled, Is.True, error);
+            Assert.That(actionId, Is.Null);
+        }
+
+        [Test]
+        public void SeventyPercentChance_CanLearnWhenDefaultChanceWouldFail()
+        {
+            ComboActionCatalogAsset catalog = LoadCatalog(
+                out IReadOnlyList<ComboActionDefinition> definitions);
+            PersistentPlayerState state = CreateStateOwningAllExcept(
+                definitions,
+                OtherWeaponActionId);
+
+            bool rolled = ActionLearningRewardRoller.TryRoll(
+                state,
+                catalog,
+                new FixedRewardRandom(0.60d),
+                0.70d,
+                out string actionId,
+                out string error);
+
+            Assert.That(rolled, Is.True, error);
+            Assert.That(actionId, Is.EqualTo(OtherWeaponActionId));
+        }
+
+        [Test]
+        public void HeldManual_IsExcludedAndEmptyPoolDoesNotSelectDuplicate()
+        {
+            ComboActionCatalogAsset catalog = LoadCatalog(
+                out IReadOnlyList<ComboActionDefinition> definitions);
+            PersistentPlayerState state = CreateStateOwningAllExcept(
+                definitions,
+                OtherWeaponActionId);
+            string manualId = ActionManualLearningService.CreateManualItemId(OtherWeaponActionId);
+            state.Inventory.Add(manualId, 1);
+
+            bool rolled = ActionLearningRewardRoller.TryRoll(
+                state,
+                catalog,
+                new Random(1),
+                out string actionId,
+                out string error);
+
+            Assert.That(rolled, Is.True, error);
+            Assert.That(actionId, Is.Null);
+            Assert.That(state.Inventory.GetCount(manualId), Is.EqualTo(1));
+        }
+
+        [Test]
+        public void AllLearnedActions_ProduceNoActionReward()
+        {
+            ComboActionCatalogAsset catalog = LoadCatalog(
+                out IReadOnlyList<ComboActionDefinition> definitions);
+            var state = new PersistentPlayerState(100, 30, 80);
+            for (int index = 0; index < definitions.Count; index++)
+            {
+                state.ActionLibrary.Learn(definitions[index].ActionId);
+            }
+
+            bool rolled = ActionLearningRewardRoller.TryRoll(
+                state,
+                catalog,
+                new Random(1),
+                out string actionId,
+                out string error);
 
             Assert.That(rolled, Is.True, error);
             Assert.That(actionId, Is.Null);
@@ -105,35 +124,34 @@ namespace SER494.Gameplay.CombatIntegration.Tests
         {
             ComboActionCatalogAsset catalog = ComboActionCatalogAsset.LoadDefault();
             Assert.That(catalog, Is.Not.Null);
-            Assert.That(catalog.TryCreateAllDefinitions(out definitions, out string error),
-                Is.True, error);
+            Assert.That(
+                catalog.TryCreateAllDefinitions(out definitions, out string error),
+                Is.True,
+                error);
+            Assert.That(definitions, Is.Not.Empty);
             return catalog;
-        }
-
-        private static string FindAction(
-            IEnumerable<ComboActionDefinition> definitions,
-            CompatibleWeaponTypes compatibleWeaponTypes)
-        {
-            return definitions.First(definition =>
-                definition.CompatibleWeaponTypes == compatibleWeaponTypes).ActionId;
         }
 
         private static PersistentPlayerState CreateStateOwningAllExcept(
             IReadOnlyList<ComboActionDefinition> definitions,
-            AdventureWeaponType weaponType,
-            params string[] excludedActionIds)
+            string excludedActionId)
         {
-            var excluded = new HashSet<string>(excludedActionIds, StringComparer.Ordinal);
             var state = new PersistentPlayerState(100, 30, 80);
-            state.SetAdventureWeaponType(weaponType);
+            bool foundExcludedAction = false;
             for (int index = 0; index < definitions.Count; index++)
             {
-                if (!excluded.Contains(definitions[index].ActionId))
+                string actionId = definitions[index].ActionId;
+                if (actionId == excludedActionId)
                 {
-                    state.ActionLibrary.Learn(definitions[index].ActionId);
+                    foundExcludedAction = true;
+                    continue;
                 }
+
+                state.ActionLibrary.Learn(actionId);
             }
 
+            Assert.That(foundExcludedAction, Is.True,
+                $"The Action Catalog is missing '{excludedActionId}'.");
             return state;
         }
 
@@ -141,11 +159,20 @@ namespace SER494.Gameplay.CombatIntegration.Tests
         {
             private readonly double _roll;
 
-            public FixedRewardRandom(double roll) { _roll = roll; }
+            public FixedRewardRandom(double roll)
+            {
+                _roll = roll;
+            }
 
-            public override double NextDouble() => _roll;
+            public override double NextDouble()
+            {
+                return _roll;
+            }
 
-            public override int Next(int maxValue) => 0;
+            public override int Next(int maxValue)
+            {
+                return 0;
+            }
         }
     }
 }

@@ -2,67 +2,6 @@ using System;
 
 namespace SER494.Gameplay.PlayerState
 {
-    public enum AdventureWeaponType
-    {
-        Greatsword = 0,
-        SwordAndShield = 1,
-        GlaiveAndShield = 2
-    }
-
-    public static class AdventureWeaponRules
-    {
-        public static bool SupportsEquipmentId(
-            AdventureWeaponType weaponType,
-            string equipmentId)
-        {
-            if (string.IsNullOrWhiteSpace(equipmentId))
-            {
-                return false;
-            }
-
-            switch (weaponType)
-            {
-                case AdventureWeaponType.Greatsword:
-                    return equipmentId.StartsWith(
-                        "weapon.greatsword.",
-                        StringComparison.Ordinal);
-                case AdventureWeaponType.SwordAndShield:
-                    return string.Equals(
-                            equipmentId,
-                            "weapon.sword-and-shield",
-                            StringComparison.Ordinal)
-                        || equipmentId.StartsWith(
-                            "weapon.sword-and-shield.",
-                            StringComparison.Ordinal);
-                case AdventureWeaponType.GlaiveAndShield:
-                    return string.Equals(
-                            equipmentId,
-                            "weapon.glaive-and-shield",
-                            StringComparison.Ordinal)
-                        || equipmentId.StartsWith(
-                            "weapon.glaive-and-shield.",
-                            StringComparison.Ordinal);
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(weaponType));
-            }
-        }
-
-        public static AdventureWeaponType InferFromEquipmentId(string equipmentId)
-        {
-            if (SupportsEquipmentId(AdventureWeaponType.SwordAndShield, equipmentId))
-            {
-                return AdventureWeaponType.SwordAndShield;
-            }
-
-            if (SupportsEquipmentId(AdventureWeaponType.GlaiveAndShield, equipmentId))
-            {
-                return AdventureWeaponType.GlaiveAndShield;
-            }
-
-            return AdventureWeaponType.Greatsword;
-        }
-    }
-
     public sealed class PlayerState
     {
         public PlayerState(
@@ -70,9 +9,7 @@ namespace SER494.Gameplay.PlayerState
             int maximumMana,
             int maximumCombatStamina,
             int initiallyUnlockedLoadoutSlots = 1,
-            int baseStaminaRecoveryPerRound = 10,
-            int permanentAttackBonus = 0,
-            int permanentDefenseBonus = 0)
+            int baseStaminaRecoveryPerRound = 10)
         {
             BaseMaximumHealth = RequirePositive(maximumHealth, nameof(maximumHealth));
             MaximumMana = RequireNonNegative(maximumMana, nameof(maximumMana));
@@ -82,12 +19,6 @@ namespace SER494.Gameplay.PlayerState
             BaseStaminaRecoveryPerRound = RequireNonNegative(
                 baseStaminaRecoveryPerRound,
                 nameof(baseStaminaRecoveryPerRound));
-            PermanentAttackBonus = RequireNonNegative(
-                permanentAttackBonus,
-                nameof(permanentAttackBonus));
-            PermanentDefenseBonus = RequireNonNegative(
-                permanentDefenseBonus,
-                nameof(permanentDefenseBonus));
             CurrentHealth = MaximumHealth;
             CurrentMana = MaximumMana;
             CurrentCombatStamina = MaximumCombatStamina;
@@ -97,7 +28,6 @@ namespace SER494.Gameplay.PlayerState
             Equipment = new PlayerEquipmentState();
             ActionLibrary = new PlayerActionLibraryState();
             ComboLoadouts = new PlayerComboLoadoutCollection(initiallyUnlockedLoadoutSlots);
-            AdventureWeaponType = AdventureWeaponType.Greatsword;
         }
 
         public int CurrentHealth { get; private set; }
@@ -127,12 +57,6 @@ namespace SER494.Gameplay.PlayerState
         // actual recovery used by an individual battle without mutating this value.
         public int BaseStaminaRecoveryPerRound { get; }
 
-        // These values are captured when an Adventure begins. They remain part of
-        // that run even if the global permanent profile changes later.
-        public int PermanentAttackBonus { get; }
-
-        public int PermanentDefenseBonus { get; }
-
         public PlayerInventoryState Inventory { get; }
 
         public PlayerCurrencyState Currencies { get; }
@@ -142,18 +66,6 @@ namespace SER494.Gameplay.PlayerState
         public PlayerActionLibraryState ActionLibrary { get; }
 
         public PlayerComboLoadoutCollection ComboLoadouts { get; }
-
-        public AdventureWeaponType AdventureWeaponType { get; private set; }
-
-        public void SetAdventureWeaponType(AdventureWeaponType weaponType)
-        {
-            if (!Enum.IsDefined(typeof(AdventureWeaponType), weaponType))
-            {
-                throw new ArgumentOutOfRangeException(nameof(weaponType));
-            }
-
-            AdventureWeaponType = weaponType;
-        }
 
         public void SetCurrentHealth(int value)
         {

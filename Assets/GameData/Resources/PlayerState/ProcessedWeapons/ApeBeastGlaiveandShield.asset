@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: ApeBeastGlaiveandShield
   m_EditorClassIdentifier: SER494.Combat.Authoring::SER494.Gameplay.Combat.Authoring.Weapons.WeaponDefinitionAsset
   weaponId: weapon.glaive-and-shield.ape-beast
-  displayName: One-Eyed Orc Glaive and Shield
+  displayName: Ape Beast Glaive and Shield
   weaponType: 2
   weaponAttack: 70

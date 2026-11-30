@@ -119,15 +119,14 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             derivedStats.ApplyPersistentMaximumHealth(playerState);
             derivedStats.ApplyPersistentMaximumCombatStamina(playerState);
-            defense = derivedStats.ApplyDefenseMultiplier(
-                checked(defense + playerState.PermanentDefenseBonus));
+            defense = derivedStats.ApplyDefenseMultiplier(defense);
 
             try
             {
                 CombatantState playerCombatant = PlayerBattleStateTransfer.CreateCombatant(
                         playerState,
                         "Player",
-                        checked(weapon.WeaponAttack + playerState.PermanentAttackBonus),
+                        weapon.WeaponAttack,
                         defense);
                 derivedStats.ApplyCombatModifiers(playerCombatant);
                 battle = new SoloComboBattleState(
@@ -298,23 +297,22 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 definition.RollMaterials(
                     random,
                     checked(equipmentStats.MaterialRewardRollModifier + extraMaterialRolls));
-            if (!ActionLearningRewardRoller.TryRollRewards(
+            if (!ActionLearningRewardRoller.TryRoll(
                     playerState,
                     ComboActionCatalogAsset.LoadDefault(),
                     random,
                     equipmentStats.ActionLearningChance,
-                    equipmentStats.BonusActionLearningChance,
-                    out IReadOnlyList<string> learnedActionIds,
+                    out string learnedActionId,
                     out validationError))
             {
                 rewards = null;
                 return false;
             }
 
-            rewards = BattleRewardSummary.CreateWithLearnedActions(
+            rewards = new BattleRewardSummary(
                 equipmentStats.ApplyVictoryGoldModifiers(baseGold),
                 materials,
-                learnedActionIds);
+                learnedActionId);
             validationError = null;
             return true;
         }
@@ -389,14 +387,11 @@ namespace SER494.Gameplay.CombatIntegration.Unity
                 playerState.Inventory.Add(material.Key, material.Value);
             }
 
-            for (int index = 0; index < rewards.LearnedActionIds.Count; index++)
+            if (rewards.HasLearnedAction
+                && !playerState.ActionLibrary.Learn(rewards.LearnedActionId))
             {
-                string actionId = rewards.LearnedActionIds[index];
-                if (!playerState.ActionLibrary.Learn(actionId))
-                {
-                    throw new InvalidOperationException(
-                        $"Action '{actionId}' was already learned before rewards were granted.");
-                }
+                throw new InvalidOperationException(
+                    $"Action '{rewards.LearnedActionId}' was already learned before rewards were granted.");
             }
         }
     }

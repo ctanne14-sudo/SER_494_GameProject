@@ -7,8 +7,6 @@ namespace SER494.Gameplay.PlayerState.Unity
     public sealed class PlayerStateInitialValues
     {
         public const string InitialWeaponId = "weapon.greatsword.rusted-iron-sword";
-        public const string InitialSwordAndShieldId = "weapon.sword-and-shield";
-        public const string InitialGlaiveAndShieldId = "weapon.glaive-and-shield";
         public const string HeadArmorSlotId = "armor.head";
         public const string UpperBodyArmorSlotId = "armor.upper-body";
         public const string LowerBodyArmorSlotId = "armor.lower-body";
@@ -41,38 +39,6 @@ namespace SER494.Gameplay.PlayerState.Unity
             "common.main.use-healing-potion",
             "common.closing.breather-1",
             "common.linked.use-vitality-tonic"
-        };
-
-        private static readonly string[] InitialSwordAndShieldActionIds =
-        {
-            "sword-and-shield.opening.horizontal-slash",
-            "sword-and-shield.opening.advancing-slash",
-            "sword-and-shield.opening.restraining-slash",
-            "sword-and-shield.main.sword-shield-combo",
-            "sword-and-shield.main.rising-slash",
-            "sword-and-shield.main.precision-slash",
-            "sword-and-shield.closing.spinning-uppercut",
-            "sword-and-shield.closing.aerial-shield-bash",
-            "sword-and-shield.closing.fourfold-turning-slash",
-            "sword-and-shield.linked.rising-slash",
-            "sword-and-shield.linked.shield-bash",
-            "sword-and-shield.linked.precision-counter"
-        };
-
-        private static readonly string[] InitialGlaiveAndShieldActionIds =
-        {
-            "glaive-and-shield.opening.leaping-slash",
-            "glaive-and-shield.opening.bash",
-            "glaive-and-shield.opening.guarded-thrust",
-            "glaive-and-shield.main.diagonal-slash",
-            "glaive-and-shield.main.flying-round-slash",
-            "glaive-and-shield.main.guarded-chain-slash",
-            "glaive-and-shield.closing.turning-back-thrust",
-            "glaive-and-shield.closing.empowered-double-slash",
-            "glaive-and-shield.closing.evasive-slash",
-            "glaive-and-shield.linked.double-slash",
-            "glaive-and-shield.linked.bash",
-            "glaive-and-shield.linked.counter-thrust"
         };
 
         [SerializeField, Min(1)]
@@ -120,44 +86,23 @@ namespace SER494.Gameplay.PlayerState.Unity
 
         public PlayerState CreateState()
         {
-            return CreateState(AdventureWeaponType.Greatsword);
-        }
-
-        public PlayerState CreateState(AdventureWeaponType weaponType)
-        {
-            return CreateState(weaponType, 0, 0, 0, 0);
-        }
-
-        public PlayerState CreateState(
-            AdventureWeaponType weaponType,
-            int maximumHealthBonus,
-            int maximumCombatStaminaBonus,
-            int attackBonus,
-            int defenseBonus)
-        {
             var state = new PlayerState(
-                checked(maximumHealth + maximumHealthBonus),
+                maximumHealth,
                 maximumMana,
-                checked(maximumCombatStamina + maximumCombatStaminaBonus),
+                maximumCombatStamina,
                 initiallyUnlockedLoadoutSlots,
-                baseStaminaRecoveryPerRound,
-                attackBonus,
-                defenseBonus);
+                baseStaminaRecoveryPerRound);
 
-            state.SetAdventureWeaponType(weaponType);
-            ApplyStartingEquipment(state, weaponType);
+            ApplyStartingEquipment(state);
             ApplyStartingInventory(state);
-            ApplyStartingActions(state, weaponType);
+            ApplyStartingActions(state);
             return state;
         }
 
-        private static void ApplyStartingEquipment(
-            PlayerState state,
-            AdventureWeaponType weaponType)
+        private static void ApplyStartingEquipment(PlayerState state)
         {
-            string weaponId = GetInitialWeaponId(weaponType);
-            state.Equipment.Grant(EquipmentCategory.Weapon, weaponId);
-            state.Equipment.EquipWeapon(weaponId);
+            state.Equipment.Grant(EquipmentCategory.Weapon, InitialWeaponId);
+            state.Equipment.EquipWeapon(InitialWeaponId);
 
             state.Equipment.Grant(EquipmentCategory.Armor, LinenHeadpieceId);
             state.Equipment.Grant(EquipmentCategory.Armor, LinenShirtId);
@@ -174,41 +119,10 @@ namespace SER494.Gameplay.PlayerState.Unity
             state.Inventory.Add(VitalityTonicId, 3);
         }
 
-        private static void ApplyStartingActions(
-            PlayerState state,
-            AdventureWeaponType weaponType)
+        private static void ApplyStartingActions(PlayerState state)
         {
-            switch (weaponType)
-            {
-                case AdventureWeaponType.Greatsword:
-                    LearnAll(state, InitialGreatswordActionIds);
-                    break;
-                case AdventureWeaponType.SwordAndShield:
-                    LearnAll(state, InitialSwordAndShieldActionIds);
-                    break;
-                case AdventureWeaponType.GlaiveAndShield:
-                    LearnAll(state, InitialGlaiveAndShieldActionIds);
-                    break;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(weaponType));
-            }
-
+            LearnAll(state, InitialGreatswordActionIds);
             LearnAll(state, InitialCommonActionIds);
-        }
-
-        private static string GetInitialWeaponId(AdventureWeaponType weaponType)
-        {
-            switch (weaponType)
-            {
-                case AdventureWeaponType.Greatsword:
-                    return InitialWeaponId;
-                case AdventureWeaponType.SwordAndShield:
-                    return InitialSwordAndShieldId;
-                case AdventureWeaponType.GlaiveAndShield:
-                    return InitialGlaiveAndShieldId;
-                default:
-                    throw new ArgumentOutOfRangeException(nameof(weaponType));
-            }
         }
 
         private static void LearnAll(PlayerState state, string[] actionIds)

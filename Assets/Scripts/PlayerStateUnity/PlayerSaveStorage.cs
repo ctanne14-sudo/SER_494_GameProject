@@ -10,7 +10,7 @@ namespace SER494.Gameplay.PlayerState.Unity
     [Serializable]
     internal sealed class PlayerSaveEnvelope
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 4;
 
         public int Version = CurrentVersion;
         public string SavedAtUtc;
@@ -52,7 +52,6 @@ namespace SER494.Gameplay.PlayerState.Unity
         public List<string> DefeatedEncounterKeys = new List<string>();
         public List<WorldObjectStateSnapshot> WorldObjectStates =
             new List<WorldObjectStateSnapshot>();
-        public AdventureRouteSnapshot AdventureRoute;
 
         public Vector3 Position => new Vector3(PositionX, PositionY, PositionZ);
 
@@ -79,8 +78,7 @@ namespace SER494.Gameplay.PlayerState.Unity
                 DefeatedEncounterKeys = DefeatedEncounterKeys == null
                     ? new List<string>()
                     : new List<string>(DefeatedEncounterKeys),
-                WorldObjectStates = CloneWorldObjectStates(WorldObjectStates),
-                AdventureRoute = AdventureRoute?.Clone()
+                WorldObjectStates = CloneWorldObjectStates(WorldObjectStates)
             };
         }
 
@@ -418,6 +416,7 @@ namespace SER494.Gameplay.PlayerState.Unity
             if (exploration.WorldObjectStates == null)
             {
                 exploration.WorldObjectStates = new List<WorldObjectStateSnapshot>();
+                return;
             }
 
             var keys = new HashSet<string>(StringComparer.Ordinal);
@@ -438,118 +437,6 @@ namespace SER494.Gameplay.PlayerState.Unity
                     throw new ArgumentException(
                         $"Saved World Object state '{key}' is duplicated.");
                 }
-            }
-
-            NormalizeAndValidateAdventureRoute(exploration);
-        }
-
-        private static void NormalizeAndValidateAdventureRoute(
-            ExplorationSaveSnapshot exploration)
-        {
-            AdventureRouteSnapshot route = exploration.AdventureRoute;
-            // Versions before route progression intentionally load without a route.
-            if (route == null)
-            {
-                return;
-            }
-
-            // JsonUtility materializes null serializable class fields as empty
-            // instances when it reads them back. Restore those placeholders to
-            // null before validating real route data.
-            if (IsEmptyRoomPlaceholder(route.CurrentRoom))
-            {
-                route.CurrentRoom = null;
-            }
-
-            if (IsEmptyRoutePlaceholder(route))
-            {
-                exploration.AdventureRoute = null;
-                return;
-            }
-
-            if (string.IsNullOrWhiteSpace(route.AdventureId)
-                || route.CurrentFloor < 1
-                || route.CurrentFloor > AdventureRouteRules.FloorCount
-                || route.CurrentRoomNumber < 0
-                || route.CurrentRoomNumber > AdventureRouteRules.RoomsPerFloor
-                || route.RoomsCleared < 0
-                || route.EnemiesDefeated < 0)
-            {
-                throw new ArgumentException("Saved Adventure route data is invalid.");
-            }
-
-            if (route.PendingChoices == null)
-            {
-                route.PendingChoices = new List<AdventureRoomSnapshot>();
-            }
-
-            var roomIds = new HashSet<string>(StringComparer.Ordinal);
-            for (int index = 0; index < route.PendingChoices.Count; index++)
-            {
-                ValidateRoom(route.PendingChoices[index], roomIds);
-            }
-
-            if (route.CurrentRoom != null)
-            {
-                ValidateRoom(route.CurrentRoom, roomIds);
-            }
-        }
-
-        private static bool IsEmptyRoutePlaceholder(AdventureRouteSnapshot route)
-        {
-            return route != null
-                && string.IsNullOrWhiteSpace(route.AdventureId)
-                && route.Seed == 0
-                && (route.CurrentFloor == 0 || route.CurrentFloor == 1)
-                && route.CurrentRoomNumber == 0
-                && route.CurrentRoom == null
-                && (route.PendingChoices == null || route.PendingChoices.Count == 0)
-                && route.RoomsCleared == 0
-                && route.EnemiesDefeated == 0
-                && !route.BossCleared;
-        }
-
-        private static bool IsEmptyRoomPlaceholder(AdventureRoomSnapshot room)
-        {
-            return room != null
-                && string.IsNullOrWhiteSpace(room.RoomId)
-                && room.FloorNumber == 0
-                && room.RoomNumber == 0
-                && room.RoomType == default
-                && string.IsNullOrWhiteSpace(room.EncounterId)
-                && string.IsNullOrWhiteSpace(room.DisplayName);
-        }
-
-        private static void ValidateRoom(
-            AdventureRoomSnapshot room,
-            HashSet<string> roomIds)
-        {
-            bool validFormalRoom = room != null
-                && room.RoomType != AdventureRoomType.Prologue
-                && room.FloorNumber >= 1
-                && room.FloorNumber <= AdventureRouteRules.FloorCount
-                && room.RoomNumber >= 1
-                && room.RoomNumber <= AdventureRouteRules.RoomsPerFloor;
-            bool validPrologue = room != null
-                && room.RoomType == AdventureRoomType.Prologue
-                && room.FloorNumber == 1
-                && room.RoomNumber == 0;
-            if (room == null
-                || string.IsNullOrWhiteSpace(room.RoomId)
-                || string.IsNullOrWhiteSpace(room.DisplayName)
-                || (!validFormalRoom && !validPrologue)
-                || !Enum.IsDefined(typeof(AdventureRoomType), room.RoomType)
-                || !roomIds.Add(room.RoomId))
-            {
-                throw new ArgumentException("Saved Adventure room data is invalid.");
-            }
-
-            bool requiresEncounter = room.RoomType == AdventureRoomType.NormalBattle
-                || room.RoomType == AdventureRoomType.EliteBattle
-                || room.RoomType == AdventureRoomType.BossBattle;
-            if (requiresEncounter && string.IsNullOrWhiteSpace(room.EncounterId))
-            {
-                throw new ArgumentException("Saved battle rooms require an Encounter ID.");
             }
         }
 

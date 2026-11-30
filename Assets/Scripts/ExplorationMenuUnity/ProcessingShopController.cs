@@ -320,15 +320,16 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             if (ActiveCategory == EquipmentCategory.Weapon)
             {
                 _navigationTitle.text = "Weapon Type";
-                _navigationHint.text =
-                    "This Adventure is locked to the selected weapon type.";
-                int weaponIndex = GetAdventureWeaponIndex();
-                _rootSelectionByTab[_selectedTabIndex] = weaponIndex;
-                AddNavigationButton(FormatWeaponType(WeaponTypes[weaponIndex]), () =>
+                _navigationHint.text = "Choose a weapon type to view its available series.";
+                for (int index = 0; index < WeaponTypes.Length; index++)
                 {
-                    _rootSelectionByTab[_selectedTabIndex] = weaponIndex;
-                    EnterSelectedGroup();
-                });
+                    int captured = index;
+                    AddNavigationButton(FormatWeaponType(WeaponTypes[index]), () =>
+                    {
+                        _rootSelectionByTab[_selectedTabIndex] = captured;
+                        EnterSelectedGroup();
+                    });
+                }
             }
             else
             {
@@ -355,7 +356,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             switch (ActiveCategory)
             {
                 case EquipmentCategory.Weapon:
-                    WeaponType weaponType = GetAdventureWeaponType();
+                    WeaponType weaponType = WeaponTypes[Wrap(
+                        _rootSelectionByTab[_selectedTabIndex],
+                        WeaponTypes.Length)];
                     _navigationTitle.text = FormatWeaponType(weaponType);
                     _navigationHint.text = "Choose a series weapon to inspect its recipe.";
                     break;
@@ -408,7 +411,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             string selectedArmorSeries = armorSeries.Count > 0
                 ? armorSeries[Wrap(_rootSelectionByTab[_selectedTabIndex], armorSeries.Count)]
                 : string.Empty;
-            WeaponType selectedWeaponType = GetAdventureWeaponType();
+            WeaponType selectedWeaponType = WeaponTypes[Wrap(
+                _rootSelectionByTab[_selectedTabIndex],
+                WeaponTypes.Length)];
 
             foreach (ProcessingRecipe recipe in ProcessingRecipeCatalog.All)
             {
@@ -794,45 +799,9 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                     return "Not enough Gold.";
                 case ProcessingCraftFailure.InsufficientMaterials:
                     return "Required materials are missing.";
-                case ProcessingCraftFailure.IncompatibleWeaponType:
-                    return "This weapon type is not available in the current Adventure.";
                 default:
                     return "Processing failed.";
             }
-        }
-
-        private static WeaponType GetAdventureWeaponType()
-        {
-            if (!PlayerStateService.TryGetActive(out PlayerStateService service))
-            {
-                return WeaponType.Greatsword;
-            }
-
-            switch (service.State.AdventureWeaponType)
-            {
-                case AdventureWeaponType.Greatsword:
-                    return WeaponType.Greatsword;
-                case AdventureWeaponType.SwordAndShield:
-                    return WeaponType.SwordAndShield;
-                case AdventureWeaponType.GlaiveAndShield:
-                    return WeaponType.GlaiveAndShield;
-                default:
-                    throw new ArgumentOutOfRangeException();
-            }
-        }
-
-        private static int GetAdventureWeaponIndex()
-        {
-            WeaponType selected = GetAdventureWeaponType();
-            for (int index = 0; index < WeaponTypes.Length; index++)
-            {
-                if (WeaponTypes[index] == selected)
-                {
-                    return index;
-                }
-            }
-
-            return 0;
         }
 
         private static string FormatSlot(string slotId)

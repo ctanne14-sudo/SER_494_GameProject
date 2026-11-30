@@ -1345,7 +1345,7 @@ namespace SER494.Gameplay.Combat.SoloCombo
                 resolutions.Add(new SoloComboActionResolution(
                     TimelineActorSide.Player,
                     "equipment.ape-beast-fresh-blood-ornament",
-                    "One-Eyed Orc Fresh Blood Ornament",
+                    "Ape Beast Fresh Blood Ornament",
                     step.TimeStep,
                     damageDealt: 0,
                     ActionResolutionEffect.Heal,
@@ -1356,7 +1356,7 @@ namespace SER494.Gameplay.Combat.SoloCombo
                     statusApplied: false,
                     healingDone: healingDone,
                     equipmentEffectMessage:
-                        "One-Eyed Orc Fresh Blood Ornament restored HP from the first successful hit this round."));
+                        "Ape Beast Fresh Blood Ornament restored HP from the first successful hit this round."));
             }
 
             for (int healIndex = 0; healIndex < pendingHeals.Count; healIndex++)

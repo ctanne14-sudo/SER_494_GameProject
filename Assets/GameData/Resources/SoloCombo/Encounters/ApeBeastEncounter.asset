@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: ApeBeastEncounter
   m_EditorClassIdentifier: SER494.Combat.Authoring::SER494.Gameplay.Combat.Authoring.SoloCombo.SoloComboEncounterDefinitionAsset
   encounterId: encounter.ape-beast
-  displayName: One-Eyed Orc Encounter
-  description: A heavy-hitting three-round One-Eyed Orc combat cycle.
-  enemyDisplayName: One-Eyed Orc
+  displayName: Ape Beast Encounter
+  description: A heavy-hitting three-round Ape Beast combat cycle.
+  enemyDisplayName: Ape Beast
   enemyMaximumHealth: 450
   enemyAttack: 60
   enemyDefense: 0

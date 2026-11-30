@@ -52,7 +52,7 @@ namespace SER494.Gameplay.PlayerState
     [Serializable]
     public sealed class PlayerStateSnapshot
     {
-        public const int CurrentVersion = 5;
+        public const int CurrentVersion = 3;
 
         public int Version = CurrentVersion;
         public int CurrentHealth;
@@ -66,8 +66,6 @@ namespace SER494.Gameplay.PlayerState
         public int MaximumCombatStamina;
         public int CurrentCombatStamina;
         public int BaseStaminaRecoveryPerRound;
-        public int PermanentAttackBonus;
-        public int PermanentDefenseBonus;
         public List<IdAmountSnapshot> Inventory = new List<IdAmountSnapshot>();
         public List<IdAmountSnapshot> Currencies = new List<IdAmountSnapshot>();
         public PlayerEquipmentSnapshot Equipment = new PlayerEquipmentSnapshot();
@@ -75,7 +73,6 @@ namespace SER494.Gameplay.PlayerState
         public List<ComboLoadoutSnapshot> ComboLoadouts =
             new List<ComboLoadoutSnapshot>();
         public string ActiveLoadoutId;
-        public int AdventureWeaponType;
     }
 
     public static class PlayerStateSnapshotMapper
@@ -100,15 +97,12 @@ namespace SER494.Gameplay.PlayerState
                 MaximumCombatStamina = state.MaximumCombatStamina,
                 CurrentCombatStamina = state.CurrentCombatStamina,
                 BaseStaminaRecoveryPerRound = state.BaseStaminaRecoveryPerRound,
-                PermanentAttackBonus = state.PermanentAttackBonus,
-                PermanentDefenseBonus = state.PermanentDefenseBonus,
                 Inventory = CaptureAmounts(state.Inventory.ItemCounts),
                 Currencies = CaptureAmounts(state.Currencies.Amounts),
                 Equipment = CaptureEquipment(state.Equipment),
                 OwnedActionIds = CaptureSortedIds(state.ActionLibrary.OwnedActionIds),
                 ComboLoadouts = CaptureLoadouts(state.ComboLoadouts.Loadouts),
-                ActiveLoadoutId = state.ComboLoadouts.ActiveLoadoutId,
-                AdventureWeaponType = (int)state.AdventureWeaponType
+                ActiveLoadoutId = state.ComboLoadouts.ActiveLoadoutId
             };
         }
 
@@ -163,33 +157,18 @@ namespace SER494.Gameplay.PlayerState
                 maximumCombatStamina,
                 nameof(snapshot.CurrentCombatStamina));
 
-            int permanentAttackBonus = snapshot.Version <= 4
-                ? 0
-                : snapshot.PermanentAttackBonus;
-            int permanentDefenseBonus = snapshot.Version <= 4
-                ? 0
-                : snapshot.PermanentDefenseBonus;
-
             var state = new PlayerState(
                 snapshot.BaseMaximumHealth,
                 snapshot.MaximumMana,
                 baseMaximumCombatStamina,
                 loadoutCount,
-                snapshot.BaseStaminaRecoveryPerRound,
-                permanentAttackBonus,
-                permanentDefenseBonus);
+                snapshot.BaseStaminaRecoveryPerRound);
 
             RestoreAmounts(snapshot.Inventory, state.Inventory.SetCount);
             RestoreAmounts(snapshot.Currencies, state.Currencies.Add);
             RestoreEquipment(snapshot.Equipment, state.Equipment);
             RestoreActions(snapshot.OwnedActionIds, state.ActionLibrary);
             RestoreLoadouts(snapshot.ComboLoadouts, snapshot.ActiveLoadoutId, state.ComboLoadouts);
-
-            AdventureWeaponType adventureWeaponType = snapshot.Version <= 3
-                ? AdventureWeaponRules.InferFromEquipmentId(
-                    snapshot.Equipment?.EquippedWeaponId)
-                : RestoreAdventureWeaponType(snapshot.AdventureWeaponType);
-            state.SetAdventureWeaponType(adventureWeaponType);
 
             state.SetEquipmentMaximumHealthBonus(snapshot.EquipmentMaximumHealthBonus);
             state.SetEquipmentMaximumCombatStaminaBonus(
@@ -198,17 +177,6 @@ namespace SER494.Gameplay.PlayerState
             state.SetCurrentMana(snapshot.CurrentMana);
             state.SetCurrentCombatStamina(currentCombatStamina);
             return state;
-        }
-
-        private static AdventureWeaponType RestoreAdventureWeaponType(int savedValue)
-        {
-            if (!Enum.IsDefined(typeof(AdventureWeaponType), savedValue))
-            {
-                throw new ArgumentException(
-                    $"Unknown Adventure Weapon Type '{savedValue}'.");
-            }
-
-            return (AdventureWeaponType)savedValue;
         }
 
         private static List<IdAmountSnapshot> CaptureAmounts(

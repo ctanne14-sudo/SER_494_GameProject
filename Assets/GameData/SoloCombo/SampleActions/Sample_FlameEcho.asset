@@ -15,39 +15,12 @@ MonoBehaviour:
   actionId: sample.flame-echo
   displayName: Flame Echo
   category: 3
-  compatibleWeaponTypes: 31
-  requiredPreviousActionStatusId: 
-  requiredPreviousActionStatusDisplayName: 
   timelineCost: 2
   resolutionOffset: 2
-  useResolutionWindow: 0
-  resolutionWindowStart: 1
-  resolutionWindowEnd: 1
-  chargeLevels: []
-  activeWindows: []
-  useSustainedAttack: 0
-  sustainedWindowStartOffset: 1
-  sustainedWindowEndOffset: 1
-  sustainedFirstHitOffset: 1
-  sustainedHitInterval: 1
-  sustainedMaximumHitCount: 1
   manaCost: 2
   staminaCost: 0
   cooldown: 2
-  resolutionEvents: []
-  disruptionResponseSegments: []
   damageMultiplier: 0.3
   damageType: 3
   resolutionEffect: 1
   damageTags: 1
-  clashDamageReduction: 0
-  clashSuperArmorLevel: 0
-  appliesOnHitDisruption: 0
-  onHitDisruptionType: 2
-  onHitDisruptionDuration: 1
-  appliesOnGuardedDisruption: 0
-  onGuardedDisruptionType: 1
-  onGuardedDisruptionDuration: 1
-  appliesOnEvadedDisruption: 0
-  onEvadedDisruptionType: 2
-  onEvadedDisruptionDuration: 1

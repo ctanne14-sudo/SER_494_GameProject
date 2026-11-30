@@ -21,12 +21,8 @@ public class Minimap : MonoBehaviour
     private TextMeshProUGUI legendText;
     private RectTransform playerIcon;
     private RectTransform exitIcon;
-    private RectTransform savePointIcon;
-    private RectTransform processingShopIcon;
     private List<RectTransform> enemyIcons = new List<RectTransform>();
     private List<ExplorationBattleTrigger> enemies = new List<ExplorationBattleTrigger>();
-    private Transform savePoint;
-    private Transform processingShop;
 
     private Bounds floorBounds;
     private bool bigMap;
@@ -38,14 +34,9 @@ public class Minimap : MonoBehaviour
 
         foreach (ExplorationBattleTrigger enemy in FindObjectsByType<ExplorationBattleTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (enemy.gameObject.scene == gameObject.scene
-                && enemy.gameObject.activeInHierarchy)
-            {
-                enemies.Add(enemy);
-            }
+            if (enemy.gameObject.scene == gameObject.scene) enemies.Add(enemy);
         }
 
-        RefreshStations();
         floorBounds = FindFloorBounds();
         MakeCamera();
         BuildUI();
@@ -82,9 +73,7 @@ public class Minimap : MonoBehaviour
             frame.anchoredPosition = Vector2.zero;
             frame.sizeDelta = new Vector2(820, 880);
             titleText.text = "Floor Map";
-            legendText.text = "<color=#FFD966>You</color>   <color=#FF5A4A>Enemy</color>   "
-                + "<color=#5AE07A>Exit</color>   <color=#66D9FF>Save</color>   "
-                + "<color=#E6A23C>Shop</color>   M - Close";
+            legendText.text = "<color=#FFD966>You</color>     <color=#FF5A4A>Enemy</color>     <color=#5AE07A>Exit</color>     M - Close";
         }
         else
         {
@@ -129,48 +118,12 @@ public class Minimap : MonoBehaviour
         exitIcon.gameObject.SetActive(exit != null);
         if (exit != null) PlaceIcon(exitIcon, exit.position, true);
 
-        UpdateStationIcon(savePointIcon, savePoint);
-        UpdateStationIcon(processingShopIcon, processingShop);
-
         for (int i = 0; i < enemies.Count; i++)
         {
-            bool alive = enemies[i] != null && enemies[i].gameObject.activeInHierarchy;
+            bool alive = enemies[i] != null && enemies[i].gameObject.activeSelf;
             enemyIcons[i].gameObject.SetActive(alive);
             if (alive) PlaceIcon(enemyIcons[i], enemies[i].transform.position, false);
         }
-    }
-
-    void UpdateStationIcon(RectTransform icon, Transform station)
-    {
-        bool visible = station != null && station.gameObject.activeInHierarchy;
-        icon.gameObject.SetActive(visible);
-        if (visible)
-        {
-            PlaceIcon(icon, station.position, true);
-        }
-    }
-
-    void RefreshStations()
-    {
-        savePoint = FindCurrentSceneTransform<SavePointAction>();
-        processingShop = FindCurrentSceneTransform<ProcessingShopAction>();
-    }
-
-    Transform FindCurrentSceneTransform<T>() where T : Component
-    {
-        T[] candidates = FindObjectsByType<T>(
-            FindObjectsInactive.Include,
-            FindObjectsSortMode.None);
-        for (int index = 0; index < candidates.Length; index++)
-        {
-            if (candidates[index].gameObject.scene == gameObject.scene
-                && candidates[index].gameObject.activeInHierarchy)
-            {
-                return candidates[index].transform;
-            }
-        }
-
-        return null;
     }
 
     void PlaceIcon(RectTransform icon, Vector3 worldPosition, bool keepOnEdge)
@@ -266,17 +219,6 @@ public class Minimap : MonoBehaviour
 
         exitIcon = MakeIcon("Exit Icon", null, new Color(0.35f, 0.88f, 0.48f), 20);
         exitIcon.localEulerAngles = new Vector3(0, 0, 45);
-
-        savePointIcon = MakeIcon(
-            "Save Point Icon",
-            circle,
-            new Color(0.40f, 0.85f, 1f),
-            20);
-        processingShopIcon = MakeIcon(
-            "Processing Shop Icon",
-            null,
-            new Color(0.90f, 0.64f, 0.24f),
-            20);
 
         foreach (ExplorationBattleTrigger enemy in enemies)
         {

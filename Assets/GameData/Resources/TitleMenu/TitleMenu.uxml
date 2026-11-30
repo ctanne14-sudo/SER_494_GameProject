@@ -3,19 +3,17 @@
     <ui:VisualElement name="titleOverlay" class="title-overlay">
         <ui:VisualElement class="title-frame">
             <ui:VisualElement class="title-heading">
-                <ui:Label text="The Dungeon" class="title-name" />
-                <ui:Label text="Forge your path. Learn the enemy. Return stronger." class="title-tagline" />
+                <ui:Label text="Game Project" class="title-name" />
             </ui:VisualElement>
             <ui:VisualElement name="mainMenuPage" class="title-page">
-                <ui:Button name="newGameButton" text="New Adventure" class="title-button" />
-                <ui:Button name="loadGameButton" text="Continue Adventure" class="title-button" />
-                <ui:Button name="permanentGrowthButton" text="Permanent Growth" class="title-button" />
+                <ui:Button name="newGameButton" text="New Game" class="title-button" />
+                <ui:Button name="loadGameButton" text="Load Game" class="title-button" />
                 <ui:Button name="settingsButton" text="Settings" class="title-button" />
                 <ui:Button name="quitGameButton" text="Quit Game" class="title-button title-danger-button" />
             </ui:VisualElement>
             <ui:VisualElement name="loadGamePage" class="title-page">
                 <ui:VisualElement class="load-heading-row">
-                    <ui:Label name="slotPageHeading" text="Continue Adventure" class="load-heading" />
+                    <ui:Label name="slotPageHeading" text="Load Game" class="load-heading" />
                     <ui:Button name="backToMainButton" text="Back" class="title-small-button" />
                 </ui:VisualElement>
                 <ui:Label name="loadMessage" class="load-message" />
@@ -24,16 +22,6 @@
                     <ui:Button name="loadSlot2" class="load-slot" />
                     <ui:Button name="loadSlot3" class="load-slot" />
                 </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="weaponSelectionPage" class="title-page">
-                <ui:VisualElement class="load-heading-row">
-                    <ui:Label text="Choose Your Weapon" class="load-heading" />
-                    <ui:Button name="backFromWeaponButton" text="Back" class="title-small-button" />
-                </ui:VisualElement>
-                <ui:Label text="Your weapon family is locked for this entire adventure." class="load-message" />
-                <ui:Button name="greatswordButton" text="Greatsword&#10;Heavy attacks and powerful charged strikes" class="weapon-choice-button" />
-                <ui:Button name="swordAndShieldButton" text="Sword &amp; Shield&#10;Flexible offense, guarding, and evasive chains" class="weapon-choice-button" />
-                <ui:Button name="glaiveAndShieldButton" text="Glaive &amp; Shield&#10;Guarded pressure and aerial attack chains" class="weapon-choice-button" />
             </ui:VisualElement>
             <ui:VisualElement name="settingsPage" class="title-page">
                 <ui:VisualElement class="load-heading-row">
@@ -47,29 +35,6 @@
                     <ui:Slider name="sensitivitySlider" label="Mouse Sensitivity" low-value="1" high-value="10" value="5" class="settings-slider" />
                 </ui:VisualElement>
                 <ui:Button name="deleteSaveDataButton" text="Delete Save Data" class="title-button title-danger-button" />
-            </ui:VisualElement>
-            <ui:VisualElement name="permanentGrowthPage" class="title-page wide-title-page">
-                <ui:VisualElement class="load-heading-row">
-                    <ui:VisualElement>
-                        <ui:Label text="Permanent Growth" class="load-heading" />
-                        <ui:Label name="unspentSkillPointsLabel" class="growth-points" />
-                    </ui:VisualElement>
-                    <ui:Button name="backFromPermanentGrowthButton" text="Back" class="title-small-button" />
-                </ui:VisualElement>
-                <ui:Label text="Each upgrade costs 1 Skill Point and can never be undone. New bonuses apply when your next Adventure begins." class="load-message growth-message" />
-                <ui:VisualElement class="growth-content">
-                    <ui:VisualElement class="growth-upgrades-panel">
-                        <ui:Label text="Upgrades" class="growth-section-title" />
-                        <ui:Button name="maximumHealthUpgradeButton" class="growth-upgrade-button" />
-                        <ui:Button name="maximumStaminaUpgradeButton" class="growth-upgrade-button" />
-                        <ui:Button name="attackUpgradeButton" class="growth-upgrade-button" />
-                        <ui:Button name="defenseUpgradeButton" class="growth-upgrade-button" />
-                    </ui:VisualElement>
-                    <ui:VisualElement class="growth-history-panel">
-                        <ui:Label text="Completed Adventures" class="growth-section-title" />
-                        <ui:ScrollView name="completedAdventuresScrollView" class="growth-history-scroll" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="deleteSavePage" class="title-page">
                 <ui:VisualElement class="load-heading-row">
@@ -90,16 +55,6 @@
                     <ui:VisualElement class="delete-confirmation-actions">
                         <ui:Button name="confirmDeleteButton" text="Continue" class="title-small-button title-danger-button" />
                         <ui:Button name="cancelDeleteButton" text="Cancel" class="title-small-button" />
-                    </ui:VisualElement>
-                </ui:VisualElement>
-            </ui:VisualElement>
-            <ui:VisualElement name="upgradeConfirmationOverlay" class="delete-confirmation-overlay">
-                <ui:VisualElement class="delete-confirmation-dialog">
-                    <ui:Label text="Confirm Permanent Upgrade" class="delete-confirmation-title" />
-                    <ui:Label name="upgradeConfirmationMessage" class="delete-confirmation-message" />
-                    <ui:VisualElement class="delete-confirmation-actions">
-                        <ui:Button name="confirmUpgradeButton" text="Spend 1 Skill Point" class="title-small-button" />
-                        <ui:Button name="cancelUpgradeButton" text="Cancel" class="title-small-button" />
                     </ui:VisualElement>
                 </ui:VisualElement>
             </ui:VisualElement>

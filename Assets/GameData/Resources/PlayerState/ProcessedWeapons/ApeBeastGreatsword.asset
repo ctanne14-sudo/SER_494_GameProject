@@ -13,6 +13,6 @@ MonoBehaviour:
   m_Name: ApeBeastGreatsword
   m_EditorClassIdentifier: SER494.Combat.Authoring::SER494.Gameplay.Combat.Authoring.Weapons.WeaponDefinitionAsset
   weaponId: weapon.greatsword.ape-beast
-  displayName: One-Eyed Orc Greatsword
+  displayName: Ape Beast Greatsword
   weaponType: 0
   weaponAttack: 100

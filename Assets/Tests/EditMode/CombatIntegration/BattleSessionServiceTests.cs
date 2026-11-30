@@ -221,19 +221,8 @@ namespace SER494.Gameplay.CombatIntegration.Tests
         public void BattleAdapter_CreatesBattleFromPersistentPlayerState()
         {
             BattleSessionService service = CreateService("Battle Sessions");
-            var playerState = new PersistentPlayerState(
-                120,
-                40,
-                30,
-                permanentAttackBonus: 3,
-                permanentDefenseBonus: 2);
+            var playerState = new PersistentPlayerState(120, 40, 30);
             EquipStartingGear(playerState);
-            playerState.Equipment.Grant(
-                SER494.Gameplay.PlayerState.EquipmentCategory.Accessory,
-                "accessory.bronze-ring");
-            playerState.Equipment.EquipAccessory(
-                "accessory.primary",
-                "accessory.bronze-ring");
             playerState.TakeDamage(35);
             Assert.That(playerState.TrySpendMana(7), Is.True);
             playerState.SetCurrentCombatStamina(14);
@@ -256,9 +245,8 @@ namespace SER494.Gameplay.CombatIntegration.Tests
             Assert.That(battle.Player.CurrentHealth, Is.EqualTo(85));
             Assert.That(battle.Player.CurrentMana, Is.EqualTo(33));
             Assert.That(battle.Player.CurrentStamina, Is.EqualTo(14));
-            Assert.That(battle.Player.Stats.Attack, Is.EqualTo(53));
-            Assert.That(battle.Player.Stats.Defense, Is.EqualTo(14),
-                "Permanent Defense must be added before the Bronze Ring multiplier.");
+            Assert.That(battle.Player.Stats.Attack, Is.EqualTo(50));
+            Assert.That(battle.Player.Stats.Defense, Is.EqualTo(10));
             Assert.That(battle.GetItemCount("item.potion"), Is.EqualTo(2));
             Assert.That(battle.Enemy.DisplayName, Is.EqualTo("Wanderer"));
             Assert.That(

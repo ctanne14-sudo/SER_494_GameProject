@@ -2,7 +2,6 @@ using System.Collections.Generic;
 using Roguelike;
 using SER494.Gameplay.CombatIntegration.Unity;
 using SER494.Gameplay.ExplorationMenu.Unity;
-using SER494.Gameplay.PlayerState.Unity;
 using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -12,7 +11,6 @@ public class FloorGuide : MonoBehaviour
 {
     private Canvas canvas;
     private TextMeshProUGUI floorText;
-    private TextMeshProUGUI roomText;
     private TextMeshProUGUI objectiveText;
     private TextMeshProUGUI exitText;
     private GameObject hintBox;
@@ -54,15 +52,11 @@ public class FloorGuide : MonoBehaviour
 
         foreach (ExplorationBattleTrigger enemy in FindObjectsByType<ExplorationBattleTrigger>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
-            if (enemy.gameObject.scene == gameObject.scene
-                && enemy.gameObject.activeInHierarchy)
-            {
-                enemies.Add(enemy);
-            }
+            if (enemy.gameObject.scene == gameObject.scene) enemies.Add(enemy);
         }
 
         exit = FindAnyObjectByType<RoomExit>();
-        UpdateRoomInformation();
+        floorText.text = FloorTitle(gameObject.scene.name);
     }
 
     void Update()
@@ -76,7 +70,6 @@ public class FloorGuide : MonoBehaviour
         canvas.enabled = !IsHidden();
         if (!canvas.enabled) return;
 
-        UpdateRoomInformation();
         UpdateObjective();
         UpdateHint();
     }
@@ -98,7 +91,7 @@ public class FloorGuide : MonoBehaviour
         int left = 0;
         foreach (ExplorationBattleTrigger enemy in enemies)
         {
-            if (enemy != null && enemy.gameObject.activeInHierarchy) left++;
+            if (enemy != null && enemy.gameObject.activeSelf) left++;
         }
         return left;
     }
@@ -115,7 +108,7 @@ public class FloorGuide : MonoBehaviour
         float best = float.MaxValue;
         foreach (ExplorationBattleTrigger enemy in enemies)
         {
-            if (enemy == null || !enemy.gameObject.activeInHierarchy) continue;
+            if (enemy == null || !enemy.gameObject.activeSelf) continue;
 
             float distance = DistanceTo(enemy.transform);
             if (distance >= 0f && distance < best)
@@ -134,33 +127,21 @@ public class FloorGuide : MonoBehaviour
 
     void UpdateObjective()
     {
-        if (TryGetCurrentRoom(
-                out PlayerSaveService saveService,
-                out AdventureRoomSnapshot room))
+        int left = EnemiesLeft();
+
+        if (left > 0)
         {
-            bool battleRoom = IsBattleRoom(room.RoomType);
-            bool defeated = battleRoom && saveService.IsEncounterDefeated(
-                gameObject.scene.name,
-                room.RoomId);
-
-            if (battleRoom && !defeated)
-            {
-                objectiveText.text = $"Objective: Defeat {room.DisplayName}  (0 / 1)";
-            }
-            else
-            {
-                objectiveText.text = UtilityObjective(room.RoomType);
-
-                if (battleRoom && !clearedMessageShown)
-                {
-                    clearedMessageShown = true;
-                    ShowHint("Enemy defeated! Find the exit.", 5f);
-                }
-            }
+            objectiveText.text = "Defeat the enemies  " + (enemies.Count - left) + " / " + enemies.Count;
         }
         else
         {
-            objectiveText.text = "Objective: Find the exit";
+            objectiveText.text = "Find the exit to climb higher";
+
+            if (enemies.Count > 0 && !clearedMessageShown)
+            {
+                clearedMessageShown = true;
+                ShowHint("All enemies defeated! Find the exit.", 5f);
+            }
         }
 
         float exitDistance = DistanceTo(Exit());
@@ -187,60 +168,7 @@ public class FloorGuide : MonoBehaviour
         if (hintTimer <= 0f) hintBox.SetActive(false);
     }
 
-    void UpdateRoomInformation()
-    {
-        string floorName = FloorName(gameObject.scene.name);
-        if (!TryGetCurrentRoom(out _, out AdventureRoomSnapshot room))
-        {
-            floorText.text = floorName;
-            roomText.text = "Adventure room information unavailable";
-            return;
-        }
-
-        floorText.text = $"Floor {room.FloorNumber} / {AdventureRouteRules.FloorCount}  -  {floorName}";
-        roomText.text = room.RoomNumber == 0
-            ? $"Room {room.FloorNumber}-0  -  Prologue: {room.DisplayName}"
-            : $"Room {room.FloorNumber}-{room.RoomNumber} / {room.FloorNumber}-{AdventureRouteRules.RoomsPerFloor}"
-                + $"  -  {AdventureRoomFlow.GetRoomTypeLabel(room.RoomType)}: {room.DisplayName}";
-    }
-
-    bool TryGetCurrentRoom(
-        out PlayerSaveService saveService,
-        out AdventureRoomSnapshot room)
-    {
-        room = null;
-        if (!PlayerSaveService.TryGetActive(out saveService))
-        {
-            return false;
-        }
-
-        room = saveService.Exploration?.AdventureRoute?.CurrentRoom;
-        return room != null;
-    }
-
-    static bool IsBattleRoom(AdventureRoomType roomType)
-    {
-        return roomType == AdventureRoomType.NormalBattle
-            || roomType == AdventureRoomType.EliteBattle
-            || roomType == AdventureRoomType.BossBattle;
-    }
-
-    static string UtilityObjective(AdventureRoomType roomType)
-    {
-        switch (roomType)
-        {
-            case AdventureRoomType.SavePoint:
-                return "Objective: Use the save point or reach the exit";
-            case AdventureRoomType.SavePointProcessingShop:
-                return "Objective: Prepare at the save point and shop, then reach the exit";
-            case AdventureRoomType.ProcessingShop:
-                return "Objective: Visit the processing shop or reach the exit";
-            default:
-                return "Objective: Reach the exit";
-        }
-    }
-
-    string FloorName(string sceneName)
+    string FloorTitle(string sceneName)
     {
         RunSequence sequence = Resources.Load<RunSequence>("RunSequence");
         if (sequence != null && sequence.floors != null)
@@ -249,7 +177,7 @@ public class FloorGuide : MonoBehaviour
             {
                 foreach (string variant in sequence.floors[i].variantScenes)
                 {
-                    if (variant == sceneName) return sequence.floors[i].floorName;
+                    if (variant == sceneName) return "Floor " + (i + 1) + "  -  " + sequence.floors[i].floorName;
                 }
             }
         }
@@ -267,11 +195,10 @@ public class FloorGuide : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
 
-        GameObject panel = MakeBox("Objective Panel", canvasObject.transform, new Vector2(0, 1), new Vector2(30, -30), new Vector2(720, 194));
+        GameObject panel = MakeBox("Objective Panel", canvasObject.transform, new Vector2(0, 1), new Vector2(30, -30), new Vector2(520, 150));
         floorText = MakeText("Floor", panel.transform, new Vector2(20, -14), 32, new Color(1f, 0.85f, 0.4f));
-        roomText = MakeText("Room", panel.transform, new Vector2(20, -58), 21, new Color(0.86f, 0.80f, 0.68f));
-        objectiveText = MakeText("Objective", panel.transform, new Vector2(20, -98), 24, Color.white);
-        exitText = MakeText("Exit Distance", panel.transform, new Vector2(20, -142), 22, new Color(0.75f, 0.75f, 0.75f));
+        objectiveText = MakeText("Objective", panel.transform, new Vector2(20, -62), 26, Color.white);
+        exitText = MakeText("Exit Distance", panel.transform, new Vector2(20, -102), 22, new Color(0.75f, 0.75f, 0.75f));
 
         hintBox = MakeBox("Hint", canvasObject.transform, new Vector2(0.5f, 0), new Vector2(0, 230), new Vector2(1000, 80));
         hintText = MakeText("Hint Text", hintBox.transform, new Vector2(0, -20), 30, new Color(1f, 0.92f, 0.6f));

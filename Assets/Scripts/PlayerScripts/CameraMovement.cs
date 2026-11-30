@@ -29,11 +29,6 @@ public class CameraMovement : MonoBehaviour
             return;
         }
 
-        if (target != null && target.GetComponentInParent<PlayerInteractor>()?.cameraLocked == true)
-        {
-            return;
-        }
-
         if (target == null) 
         {
             Debug.Log("Target is null");
