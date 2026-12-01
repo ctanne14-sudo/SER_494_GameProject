@@ -160,7 +160,21 @@ public class FloorGuide : MonoBehaviour
         }
         else
         {
-            objectiveText.text = "Objective: Find the exit";
+            int left = EnemiesLeft();
+            if (left > 0)
+            {
+                objectiveText.text = "Objective: Defeat the enemies  " + (enemies.Count - left) + " / " + enemies.Count;
+            }
+            else
+            {
+                objectiveText.text = "Objective: Find the exit";
+
+                if (enemies.Count > 0 && !clearedMessageShown)
+                {
+                    clearedMessageShown = true;
+                    ShowHint("All enemies defeated! Find the exit.", 5f);
+                }
+            }
         }
 
         float exitDistance = DistanceTo(Exit());
@@ -192,8 +206,11 @@ public class FloorGuide : MonoBehaviour
         string floorName = FloorName(gameObject.scene.name);
         if (!TryGetCurrentRoom(out _, out AdventureRoomSnapshot room))
         {
-            floorText.text = floorName;
-            roomText.text = "Adventure room information unavailable";
+            int floorNumber = FloorNumber(gameObject.scene.name);
+            floorText.text = floorNumber > 0
+                ? $"Floor {floorNumber} / {AdventureRouteRules.FloorCount}  -  {floorName}"
+                : floorName;
+            roomText.text = "";
             return;
         }
 
@@ -238,6 +255,21 @@ public class FloorGuide : MonoBehaviour
             default:
                 return "Objective: Reach the exit";
         }
+    }
+
+    int FloorNumber(string sceneName)
+    {
+        RunSequence sequence = Resources.Load<RunSequence>("RunSequence");
+        if (sequence == null || sequence.floors == null) return 0;
+
+        for (int i = 0; i < sequence.floors.Length; i++)
+        {
+            foreach (string variant in sequence.floors[i].variantScenes)
+            {
+                if (variant == sceneName) return i + 1;
+            }
+        }
+        return 0;
     }
 
     string FloorName(string sceneName)

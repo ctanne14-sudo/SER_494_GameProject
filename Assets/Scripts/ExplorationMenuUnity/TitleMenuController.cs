@@ -367,7 +367,10 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 if (!PlayerStateService.TryGetActive(out PlayerStateService stateService))
                     throw new InvalidOperationException("Player state service is unavailable.");
                 stateService.StartNewGame(weaponType, saveService.PermanentProgress);
-                saveService.BeginNewGameInSlot(slotNumber, TitleMenuBootstrap.ExplorationSceneName);
+                saveService.BeginNewGameInSlot(
+                    slotNumber,
+                    TitleMenuBootstrap.ExplorationSceneName,
+                    useRoomRoute: false);
                 SceneManager.LoadScene(TitleMenuBootstrap.ExplorationSceneName);
             }
             catch (Exception exception)

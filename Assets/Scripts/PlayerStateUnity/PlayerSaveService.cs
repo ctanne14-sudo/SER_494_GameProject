@@ -156,7 +156,10 @@ namespace SER494.Gameplay.PlayerState.Unity
             }
         }
 
-        public void BeginNewGameInSlot(int slotNumber, string initialSceneName)
+        public void BeginNewGameInSlot(
+            int slotNumber,
+            string initialSceneName,
+            bool useRoomRoute = true)
         {
             RequireAuthority();
             string adventureId = Guid.NewGuid().ToString("N");
@@ -166,7 +169,9 @@ namespace SER494.Gameplay.PlayerState.Unity
             var proposed = new ExplorationSaveSnapshot
             {
                 SceneName = initialSceneName,
-                AdventureRoute = AdventureRouteRules.CreateNew(adventureId, routeSeed)
+                AdventureRoute = useRoomRoute
+                    ? AdventureRouteRules.CreateNew(adventureId, routeSeed)
+                    : null
             };
 
             // Do not expose a half-created active run if the initial disk write fails.
