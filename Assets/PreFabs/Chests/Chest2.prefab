@@ -473,6 +473,37 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 4300062, guid: b1ed70984716593449276df5ea9a6e20, type: 3}
+--- !u!1 &2929343215551781167
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2631822761698555310}
+  m_Layer: 6
+  m_Name: GameObject
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &2631822761698555310
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2929343215551781167}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: -0, z: 1.261}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5503806848590782700}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &3162662946829580446
 GameObject:
   m_ObjectHideFlags: 0
@@ -1141,7 +1172,7 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 5889405122238164807}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.000000030908623, y: 0.7071068, z: 0.7071068, w: -0.000000030908623}
+  m_LocalRotation: {x: -0, y: -0.7071068, z: -0.7071068, w: 0}
   m_LocalPosition: {x: 0, y: 0.126, z: -40}
   m_LocalScale: {x: 0.4, y: 0.4, z: 0.4}
   m_ConstrainProportionsScale: 1
@@ -1150,8 +1181,9 @@ Transform:
   - {fileID: 8917090621954684143}
   - {fileID: 3600131990887465509}
   - {fileID: 4198830577288694894}
+  - {fileID: 2631822761698555310}
   m_Father: {fileID: 0}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_LocalEulerAnglesHint: {x: -90, y: 0, z: -180}
 --- !u!65 &1286824603458373699
 BoxCollider:
   m_ObjectHideFlags: 0
@@ -1185,17 +1217,23 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 1861363f1e7ba26409507f599ae47aa8, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::ChestAction
-  offset: {fileID: 0}
   displayName: Chest
   top: {fileID: 4198830577288694894}
   open: {fileID: 3600131990887465509}
   close: {fileID: 8917090621954684143}
-  spawnPoints: []
-  items: []
-  unlockItem: {fileID: 0}
+  spawnPoints:
+  - {fileID: 2631822761698555310}
+  items:
+  - {fileID: 7215856734752065869, guid: 1242a88922ac6d34da67517f4c97626b, type: 3}
+  - {fileID: 4318606248750396421, guid: b9d9101ad1951674e9f71efcc796dadc, type: 3}
+  - {fileID: 8398601021662225049, guid: 67ebebe313b325b49a8c33c825bdabe5, type: 3}
+  materialCount: 3
   speed: 5
   canClose: 0
-  unlock: 0
+  lockId: {fileID: 11400000, guid: 7aaa8e3f598aea14eaa76ab81124a626, type: 2}
+  setLock: 1
+  inventory: {fileID: 0}
+  rewardDisplay: {fileID: 0}
   uiPrefab: {fileID: 7695588182924130738, guid: 30a50fff0b289d1438b912f3e259b70d, type: 3}
   uiOffset: {x: 0, y: 1.5, z: 0}
   uiScale: 0.01

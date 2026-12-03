@@ -7,6 +7,61 @@ namespace SER494.Gameplay.PlayerState.Tests
     public sealed class ProcessingShopTests
     {
         [Test]
+        public void SupplyCatalog_DefinesAcceptedPrices()
+        {
+            Assert.That(ProcessingShopSupplyCatalog.All, Has.Count.EqualTo(5));
+            Assert.That(ProcessingShopSupplyCatalog.All[0].DisplayName,
+                Is.EqualTo("Healing Potion"));
+            Assert.That(ProcessingShopSupplyCatalog.All[0].GoldCost, Is.EqualTo(30));
+            Assert.That(ProcessingShopSupplyCatalog.All[1].GoldCost, Is.EqualTo(60));
+            Assert.That(ProcessingShopSupplyCatalog.All[2].GoldCost, Is.EqualTo(50));
+            Assert.That(ProcessingShopSupplyCatalog.All[3].DisplayName,
+                Is.EqualTo("Berry Pudding"));
+            Assert.That(ProcessingShopSupplyCatalog.All[3].GoldCost, Is.EqualTo(120));
+            Assert.That(ProcessingShopSupplyCatalog.All[4].DisplayName,
+                Is.EqualTo("Honey Porridge"));
+            Assert.That(ProcessingShopSupplyCatalog.All[4].GoldCost, Is.EqualTo(80));
+        }
+
+        [Test]
+        public void TryPurchaseSupply_SpendsGoldAndStacksPurchasedItem()
+        {
+            PlayerState state = CreateState();
+            state.Currencies.Add(PlayerCurrencyState.GoldCurrencyId, 100);
+            ProcessingShopSupply supply = ProcessingShopSupplyCatalog.All[0];
+            int initialCount = state.Inventory.GetCount(supply.ItemId);
+            int initialGold = state.Currencies.Gold;
+
+            bool purchased = ProcessingShopService.TryPurchaseSupply(
+                state,
+                supply,
+                out ProcessingPurchaseFailure failure);
+
+            Assert.That(purchased, Is.True);
+            Assert.That(failure, Is.EqualTo(ProcessingPurchaseFailure.None));
+            Assert.That(state.Currencies.Gold, Is.EqualTo(initialGold - supply.GoldCost));
+            Assert.That(state.Inventory.GetCount(supply.ItemId), Is.EqualTo(initialCount + 1));
+        }
+
+        [Test]
+        public void TryPurchaseSupply_WhenGoldIsInsufficient_DoesNotGrantItem()
+        {
+            PlayerState state = CreateState();
+            ProcessingShopSupply supply = ProcessingShopSupplyCatalog.All[1];
+            int initialCount = state.Inventory.GetCount(supply.ItemId);
+
+            bool purchased = ProcessingShopService.TryPurchaseSupply(
+                state,
+                supply,
+                out ProcessingPurchaseFailure failure);
+
+            Assert.That(purchased, Is.False);
+            Assert.That(failure, Is.EqualTo(ProcessingPurchaseFailure.InsufficientGold));
+            Assert.That(state.Currencies.Gold, Is.Zero);
+            Assert.That(state.Inventory.GetCount(supply.ItemId), Is.EqualTo(initialCount));
+        }
+
+        [Test]
         public void RecipeCatalog_DefinesSeventyOneUniqueRecipesAcrossAllEquipmentCategories()
         {
             Assert.That(ProcessingRecipeCatalog.All.Count, Is.EqualTo(71));

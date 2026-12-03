@@ -223,6 +223,7 @@ namespace SER494.Gameplay.Combat.SoloCombo
         InsufficientStamina,
         InsufficientItems,
         WaitNotAvailable,
+        RestNotAvailable,
         TimelineResolving
     }
 
@@ -719,6 +720,29 @@ namespace SER494.Gameplay.Combat.SoloCombo
             }
         }
 
+        public bool CanRest
+        {
+            get
+            {
+                if (Outcome != BattleOutcome.Ongoing
+                    || IsTimelineResolving
+                    || _combos.Length == 0)
+                {
+                    return false;
+                }
+
+                for (int index = 0; index < _combos.Length; index++)
+                {
+                    if (Player.CurrentStamina >= _combos[index].TotalStaminaCost)
+                    {
+                        return false;
+                    }
+                }
+
+                return true;
+            }
+        }
+
         public int GetCooldownRemaining(int comboIndex)
         {
             ValidateComboIndex(comboIndex);
@@ -928,6 +952,42 @@ namespace SER494.Gameplay.Combat.SoloCombo
             AdvanceExistingCooldowns();
             InitialTimelineSchedule schedule = InitialTimelineScheduleBuilder.BuildEnemyOnly(
                 _currentEnemySequence);
+            BeginTimeline(schedule);
+            return SoloComboExecutionFailure.None;
+        }
+
+        public SoloComboTurnResult RestTurn()
+        {
+            SoloComboExecutionFailure failure = BeginRestTurn();
+            if (failure != SoloComboExecutionFailure.None)
+            {
+                return SoloComboTurnResult.Failed(failure, Outcome);
+            }
+
+            return ResolveActiveTimelineToCompletion();
+        }
+
+        public SoloComboExecutionFailure BeginRestTurn()
+        {
+            if (Outcome != BattleOutcome.Ongoing)
+            {
+                return SoloComboExecutionFailure.BattleEnded;
+            }
+
+            if (IsTimelineResolving)
+            {
+                return SoloComboExecutionFailure.TimelineResolving;
+            }
+
+            if (!CanRest)
+            {
+                return SoloComboExecutionFailure.RestNotAvailable;
+            }
+
+            AdvanceExistingCooldowns();
+            InitialTimelineSchedule schedule = InitialTimelineScheduleBuilder.BuildRestTurn(
+                _currentEnemySequence,
+                Player.Stats.MaxStamina);
             BeginTimeline(schedule);
             return SoloComboExecutionFailure.None;
         }

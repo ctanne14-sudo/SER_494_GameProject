@@ -90,7 +90,7 @@
 }
 
 .processing-tab {
-    width: 240px;
+    width: 210px;
     height: 54px;
     margin-left: 8px;
     margin-right: 8px;
@@ -193,7 +193,38 @@
     border-bottom-color: rgb(91, 78, 58);
 }
 
-.processing-equipment-button { min-height: 78px; }
+.processing-equipment-button {
+    min-height: 78px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.processing-item-icon,
+.processing-detail-icon {
+    flex-shrink: 0;
+    background-color: rgba(0, 0, 0, 0);
+    -unity-background-scale-mode: scale-to-fit;
+}
+
+.processing-item-icon {
+    width: 58px;
+    height: 58px;
+    margin-right: 14px;
+}
+
+.processing-item-copy { flex-grow: 1; }
+
+.processing-item-title {
+    font-size: 16px;
+    -unity-font-style: bold;
+    color: rgb(231, 216, 183);
+}
+
+.processing-item-subtitle {
+    margin-top: 4px;
+    font-size: 13px;
+    color: rgb(181, 162, 125);
+}
 
 .processing-selected,
 .processing-selected:hover,
@@ -211,6 +242,68 @@
 .processing-detail-title {
     margin-bottom: 12px;
     font-size: 28px;
+}
+
+.processing-detail-heading-row {
+    min-height: 92px;
+    flex-direction: row;
+    align-items: center;
+}
+
+.processing-detail-heading-copy { flex-grow: 1; }
+
+.processing-detail-icon {
+    width: 82px;
+    height: 82px;
+    margin-right: 22px;
+}
+
+.processing-icon-greatsword {
+    background-image: url("project://database/Assets/Addin's Weapon Icons- RPG Icon Pack/Individual Sprites/64x64/Weapon_11.png");
+}
+
+.processing-icon-sword-shield {
+    background-image: url("project://database/Assets/Addin's Weapon Icons- RPG Icon Pack/Individual Sprites/64x64/Weapon_62.png");
+}
+
+.processing-icon-glaive {
+    background-image: url("project://database/Assets/Addin's Weapon Icons- RPG Icon Pack/Individual Sprites/64x64/Weapon_49.png");
+}
+
+.processing-icon-head {
+    background-image: url("project://database/Assets/CaptainCatSparrow/ArmorAndJewelry/Icons/Helmets/Helmet_1.png");
+}
+
+.processing-icon-upper {
+    background-image: url("project://database/Assets/CaptainCatSparrow/ArmorAndJewelry/Icons/BodyArmor/BodyArmor_1.png");
+}
+
+.processing-icon-lower {
+    background-image: url("project://database/Assets/CaptainCatSparrow/ArmorAndJewelry/Icons/Pants/Pants_1.png");
+}
+
+.processing-icon-accessory {
+    background-image: url("project://database/Assets/Myriad Aesthetics/25 Free Ring Icons/PNG/ring_001.png");
+}
+
+.processing-icon-healing-potion {
+    background-image: url("project://database/Assets/Images/SmallRedPotion.png");
+}
+
+.processing-icon-greater-healing-potion {
+    background-image: url("project://database/Assets/Images/RedPotion.png");
+}
+
+.processing-icon-vitality-tonic {
+    background-image: url("project://database/Assets/Images/Potion.png");
+}
+
+.processing-icon-berry-pudding {
+    background-image: url("project://database/Assets/DragonsanStudios/Icons/Expansions/Fantasy/Food/Transparent/F-food_0332_3132.png");
+}
+
+.processing-icon-honey-porridge {
+    background-image: url("project://database/Assets/DragonsanStudios/Icons/Expansions/Fantasy/Food/Transparent/F-food_0286_3086.png");
 }
 
 .processing-detail-stats {

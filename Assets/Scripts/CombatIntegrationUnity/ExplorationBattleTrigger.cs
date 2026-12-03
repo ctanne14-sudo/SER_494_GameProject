@@ -54,6 +54,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
         private void Start()
         {
+            gameObject.tag = "Enemy";
             DisableIfAlreadyDefeated();
         }
 

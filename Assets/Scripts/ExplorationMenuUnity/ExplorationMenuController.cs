@@ -63,6 +63,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
         private readonly List<Button> _actionLearningDialogButtons = new List<Button>();
         private readonly List<Button> _inventoryFilterButtons = new List<Button>();
         private readonly List<Button> _inventorySlotButtons = new List<Button>();
+        private readonly List<Button> _inventoryDetailButtons = new List<Button>();
         private readonly Dictionary<Button, string> _inventoryItemIds =
             new Dictionary<Button, string>();
         private readonly Dictionary<Button, Action> _buttonActions =
@@ -420,6 +421,37 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
 
             target?.Focus();
+        }
+
+        private void FocusDefaultNavigationTarget()
+        {
+            if (_currentPage == MenuPage.Settings)
+            {
+                FocusSettingsSlider(_masterVolumeSlider);
+                return;
+            }
+
+            FocusNavigationTarget(DefaultNavigationTarget());
+        }
+
+        private void FocusSelectedInventorySlot()
+        {
+            foreach (KeyValuePair<Button, string> pair in _inventoryItemIds)
+            {
+                if (string.Equals(pair.Value, _selectedInventoryItemId, StringComparison.Ordinal))
+                {
+                    FocusNavigationTarget(pair.Key);
+                    return;
+                }
+            }
+        }
+
+        private bool HasFocusedNavigationControl()
+        {
+            VisualElement focused = _root?.panel?.focusController?.focusedElement
+                as VisualElement;
+            return focused is Button || (focused is Slider slider
+                && _settingsSliders.Contains(slider));
         }
 
         private void OnFocusEntered(FocusInEvent evt)
@@ -3875,9 +3907,31 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 return true;
             }
 
+            int detailIndex = _inventoryDetailButtons.IndexOf(focusedButton);
+            if (detailIndex >= 0)
+            {
+                if (detailIndex == 0 && direction < 0)
+                {
+                    FocusSelectedInventorySlot();
+                }
+                else
+                {
+                    FocusAdjacent(_inventoryDetailButtons, focusedButton, direction);
+                }
+                return true;
+            }
+
             int slotIndex = _inventorySlotButtons.IndexOf(focusedButton);
             if (slotIndex >= 0)
             {
+                const int approximateColumns = 4;
+                bool rowEnd = (slotIndex + 1) % approximateColumns == 0
+                    || slotIndex == _inventorySlotButtons.Count - 1;
+                if (direction > 0 && rowEnd && _inventoryDetailButtons.Count > 0)
+                {
+                    FocusNavigationTarget(_inventoryDetailButtons[0]);
+                    return true;
+                }
                 FocusAdjacentEnabled(_inventorySlotButtons, slotIndex, direction);
                 return true;
             }
@@ -4115,6 +4169,11 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 return _inventoryFilterButtons;
             }
 
+            if (focusedButton != null && _inventoryDetailButtons.Contains(focusedButton))
+            {
+                return _inventoryDetailButtons;
+            }
+
             if (focusedButton != null && _inventorySlotButtons.Contains(focusedButton))
             {
                 return _inventorySlotButtons;
@@ -4239,6 +4298,95 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
 
             _inventorySlotButtons.Clear();
             _inventoryItemIds.Clear();
+            ClearInventoryDetailButtons();
+        }
+
+        private void ClearInventoryDetailButtons()
+        {
+            foreach (Button button in _inventoryDetailButtons)
+            {
+                _buttonActions.Remove(button);
+            }
+            _inventoryDetailButtons.Clear();
+        }
+
+        private void AddConsumableEquipActions(InventoryItemPresentation item)
+        {
+            if (!HotbarBridge.IsAvailable) return;
+            var actions = new VisualElement();
+            actions.AddToClassList("inventory-detail-actions");
+
+            var choiceRow = new VisualElement();
+            choiceRow.AddToClassList("inventory-slot-choice-row");
+            choiceRow.style.display = DisplayStyle.None;
+            bool choicesOpen = false;
+
+            Action toggleChoices = () =>
+            {
+                choicesOpen = !choicesOpen;
+                choiceRow.style.display = choicesOpen ? DisplayStyle.Flex : DisplayStyle.None;
+            };
+
+            var equipButton = new Button(toggleChoices)
+            {
+                text = ExplorationMenuText.Get("inventory.equip-to-slot")
+            };
+            equipButton.AddToClassList("equip-button");
+            equipButton.AddToClassList("inventory-equip-button");
+            RegisterButtonAction(equipButton, toggleChoices);
+            _inventoryDetailButtons.Add(equipButton);
+            actions.Add(equipButton);
+
+            int currentSlot = GetConsumableSlotOf(item.ItemId);
+            for (int i = 0; i < HotbarBridge.SlotCount; i++)
+            {
+                int slotIndex = i;
+                Action assign = () => AssignConsumableToSlot(item, slotIndex);
+                var choice = new Button(assign) { text = (i + 1).ToString() };
+                choice.AddToClassList("inventory-slot-choice");
+                choice.EnableInClassList("inventory-slot-choice-current", i == currentSlot);
+                RegisterButtonAction(choice, assign);
+                _inventoryDetailButtons.Add(choice);
+                choiceRow.Add(choice);
+            }
+
+            actions.Add(choiceRow);
+            _inventoryDetail.Add(actions);
+        }
+
+        private void AssignConsumableToSlot(InventoryItemPresentation item, int slot)
+        {
+            if (GetConsumableSlotOf(item.ItemId) == slot)
+            {
+                HotbarBridge.TryClear(slot);          // clicking the slot it's already in removes it
+            }
+            else
+            {
+                SetConsumableSlot(slot, item.ItemId);
+            }
+
+            if (TryGetContext(out PersistentPlayerState state, out _))
+            {
+                RefreshInventoryItems(state);
+                _root.schedule.Execute(() =>
+                    FocusNavigationTarget(_inventoryDetailButtons.Count > 0
+                        ? _inventoryDetailButtons[0] : null)).ExecuteLater(1);
+            }
+        }
+
+        private int GetConsumableSlotOf(string itemId)
+        {
+            for (int i = 0; i < HotbarBridge.SlotCount; i++)
+            {
+                if (string.Equals(HotbarBridge.GetItem(i), itemId, StringComparison.Ordinal))
+                    return i;
+            }
+            return -1;
+        }
+
+        private void SetConsumableSlot(int slot, string itemId)
+        {
+            HotbarBridge.TryEquip(slot, itemId);
         }
 
         private void FocusFirstComboPageButton()
@@ -4510,6 +4658,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                     string.Equals(pair.Value, _selectedInventoryItemId, StringComparison.Ordinal));
             }
 
+            ClearInventoryDetailButtons();
             _inventoryDetail.Clear();
             var category = new Label(InventoryCategoryName(entry.Presentation.Category));
             category.AddToClassList("inventory-detail-category");
@@ -4538,6 +4687,49 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             _inventoryDetail.Add(quantity);
             _inventoryDetail.Add(descriptionHeading);
             _inventoryDetail.Add(description);
+            if (ExplorationConsumableService.IsSupported(entry.Presentation.ItemId)
+                && TryGetContext(out PersistentPlayerState state, out _))
+            {
+                bool isHealth = string.Equals(
+                    entry.Presentation.ItemId,
+                    ExplorationConsumableService.FullHealingPotionId,
+                    StringComparison.Ordinal);
+                bool resourceFull = isHealth
+                    ? state.CurrentHealth >= state.MaximumHealth
+                    : state.CurrentCombatStamina >= state.MaximumCombatStamina;
+                var useButton = new Button(
+                    () => UseExplorationConsumable(entry.Presentation.ItemId))
+                {
+                    text = resourceFull
+                        ? (isHealth ? "Health Already Full" : "Stamina Already Full")
+                        : "Use Item"
+                };
+                useButton.AddToClassList("inventory-use-button");
+                useButton.SetEnabled(!resourceFull && entry.Count > 0);
+                _inventoryDetail.Add(useButton);
+            }
+            else if (entry.Presentation.Category != InventoryItemCategory.Material)
+            {
+                AddConsumableEquipActions(entry.Presentation);
+            }
+        }
+
+        private void UseExplorationConsumable(string itemId)
+        {
+            if (!TryGetContext(out PersistentPlayerState state, out _))
+            {
+                return;
+            }
+
+            if (!ExplorationConsumableService.TryUse(
+                    state,
+                    itemId,
+                    out ExplorationConsumableFailure failure))
+            {
+                Debug.LogWarning($"Could not use exploration item '{itemId}': {failure}.");
+            }
+
+            RefreshInventoryItems(state);
         }
 
         private void ShowInventoryEmptyDetail()

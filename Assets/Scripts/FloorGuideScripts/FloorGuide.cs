@@ -135,12 +135,20 @@ public class FloorGuide : MonoBehaviour
         }
         else
         {
-            objectiveText.text = "Find the exit to climb higher";
-
-            if (enemies.Count > 0 && !clearedMessageShown)
+            int left = EnemiesLeft();
+            if (left > 0)
             {
-                clearedMessageShown = true;
-                ShowHint("All enemies defeated! Find the exit.", 5f);
+                objectiveText.text = "Objective: Defeat the enemies  " + (enemies.Count - left) + " / " + enemies.Count;
+            }
+            else
+            {
+                objectiveText.text = "Objective: Find the exit";
+
+                if (enemies.Count > 0 && !clearedMessageShown)
+                {
+                    clearedMessageShown = true;
+                    ShowHint("All enemies defeated! Find the exit.", 5f);
+                }
             }
         }
 
@@ -168,7 +176,78 @@ public class FloorGuide : MonoBehaviour
         if (hintTimer <= 0f) hintBox.SetActive(false);
     }
 
-    string FloorTitle(string sceneName)
+    void UpdateRoomInformation()
+    {
+        string floorName = FloorName(gameObject.scene.name);
+        if (!TryGetCurrentRoom(out _, out AdventureRoomSnapshot room))
+        {
+            int floorNumber = FloorNumber(gameObject.scene.name);
+            floorText.text = floorNumber > 0
+                ? $"Floor {floorNumber} / {AdventureRouteRules.FloorCount}  -  {floorName}"
+                : floorName;
+            roomText.text = "";
+            return;
+        }
+
+        floorText.text = $"Floor {room.FloorNumber} / {AdventureRouteRules.FloorCount}  -  {floorName}";
+        roomText.text = room.RoomNumber == 0
+            ? $"Room {room.FloorNumber}-0  -  Prologue: {room.DisplayName}"
+            : $"Room {room.FloorNumber}-{room.RoomNumber} / {room.FloorNumber}-{AdventureRouteRules.RoomsPerFloor}"
+                + $"  -  {AdventureRoomFlow.GetRoomTypeLabel(room.RoomType)}: {room.DisplayName}";
+    }
+
+    bool TryGetCurrentRoom(
+        out PlayerSaveService saveService,
+        out AdventureRoomSnapshot room)
+    {
+        room = null;
+        if (!PlayerSaveService.TryGetActive(out saveService))
+        {
+            return false;
+        }
+
+        room = saveService.Exploration?.AdventureRoute?.CurrentRoom;
+        return room != null;
+    }
+
+    static bool IsBattleRoom(AdventureRoomType roomType)
+    {
+        return roomType == AdventureRoomType.NormalBattle
+            || roomType == AdventureRoomType.EliteBattle
+            || roomType == AdventureRoomType.BossBattle;
+    }
+
+    static string UtilityObjective(AdventureRoomType roomType)
+    {
+        switch (roomType)
+        {
+            case AdventureRoomType.SavePoint:
+                return "Objective: Use the save point or reach the exit";
+            case AdventureRoomType.SavePointProcessingShop:
+                return "Objective: Prepare at the save point and shop, then reach the exit";
+            case AdventureRoomType.ProcessingShop:
+                return "Objective: Visit the processing shop or reach the exit";
+            default:
+                return "Objective: Reach the exit";
+        }
+    }
+
+    int FloorNumber(string sceneName)
+    {
+        RunSequence sequence = Resources.Load<RunSequence>("RunSequence");
+        if (sequence == null || sequence.floors == null) return 0;
+
+        for (int i = 0; i < sequence.floors.Length; i++)
+        {
+            foreach (string variant in sequence.floors[i].variantScenes)
+            {
+                if (variant == sceneName) return i + 1;
+            }
+        }
+        return 0;
+    }
+
+    string FloorName(string sceneName)
     {
         RunSequence sequence = Resources.Load<RunSequence>("RunSequence");
         if (sequence != null && sequence.floors != null)

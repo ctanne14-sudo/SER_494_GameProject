@@ -54,6 +54,12 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 InventoryItemCategory.Consumable, null),
             Item(PlayerStateInitialValues.VitalityTonicId, "Vitality Tonic",
                 "Restores Stamina when used in battle.", InventoryItemCategory.Consumable, null),
+            Item(PlayerStateInitialValues.FullHealingPotionId, "Berry Pudding",
+                "Can only be used outside battle. Fully restores Health.",
+                InventoryItemCategory.Consumable, null),
+            Item(PlayerStateInitialValues.FullStaminaTonicId, "Honey Porridge",
+                "Can only be used outside battle. Fully restores Stamina.",
+                InventoryItemCategory.Consumable, null),
 
             Item(BattleRewardSummary.WhiteCopperMaterialId, "White Copper",
                 "A pale metal used by the Processing Shop.", InventoryItemCategory.Material,

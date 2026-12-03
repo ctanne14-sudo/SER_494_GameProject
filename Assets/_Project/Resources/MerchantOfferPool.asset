@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: MerchantOfferPool
   m_EditorClassIdentifier: Assembly-CSharp::Roguelike.MerchantOfferPool
   offers:
-  - {fileID: 11400000, guid: 051a6825924a6ca4d9b890359d689aee, type: 2}
-  - {fileID: 11400000, guid: f9d9c002e22e9194b8a69b54699fc5aa, type: 2}
-  - {fileID: 11400000, guid: 59cad05654d4d3848bebea972dcdee3d, type: 2}
-  - {fileID: 11400000, guid: a0f96cbb4037b14448fe7ccbf945d9d9, type: 2}
-  - {fileID: 11400000, guid: aeb6d580adee4274e8f1f8bc0e174c34, type: 2}
+  - {fileID: 11400000, guid: 2d23c326a1a6feb40ac1bba4fa25ed8e, type: 2}
+  - {fileID: 11400000, guid: b2a9f579c86051941b78f2f781afc017, type: 2}
+  - {fileID: 11400000, guid: 23206aed392ff274584ba765d14e1d7a, type: 2}
+  - {fileID: 11400000, guid: 3a895201765770247a792fd13adbb893, type: 2}

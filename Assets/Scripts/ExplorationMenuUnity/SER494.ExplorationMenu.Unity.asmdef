@@ -8,7 +8,8 @@
         "SER494.PlayerState",
         "SER494.PlayerState.Unity",
         "Unity.InputSystem",
-        "SER494.Items"
+        "SER494.Items",
+        "PlayerScripts"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

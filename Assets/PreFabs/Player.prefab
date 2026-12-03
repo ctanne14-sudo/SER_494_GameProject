@@ -194,7 +194,7 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       propertyPath: m_LocalPosition.x
-      value: -5.5
+      value: -4.938
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       propertyPath: m_LocalPosition.y
@@ -202,7 +202,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       propertyPath: m_LocalPosition.z
-      value: -42.5
+      value: -42.79
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       propertyPath: m_LocalRotation.w
@@ -276,9 +276,6 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8080495851253184983}
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1476984372760284214}
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2376400965896331655}
@@ -381,7 +378,6 @@ MonoBehaviour:
   staminaSlider: {fileID: 0}
   manaText: {fileID: 0}
   manaSlider: {fileID: 0}
-  inventory: {fileID: 1476984372760284214}
   goldText: {fileID: 0}
 --- !u!114 &2532465867328811228
 MonoBehaviour:
@@ -397,9 +393,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::PlayerInteractor
   playerMovement: {fileID: 2688048989726011047}
   cameraMovement: {fileID: 846217100340934508}
-  deathPanel: {fileID: 0}
-  maxHP: 200
-  playerHP: 100
 --- !u!114 &8080495851253184983
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -416,30 +409,9 @@ MonoBehaviour:
   interactionMask:
     serializedVersion: 2
     m_Bits: 64
-  inventory: {fileID: 1476984372760284214}
   hc: {fileID: 2532465867328811228}
---- !u!114 &1476984372760284214
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5171600427612483117}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: d7eefb10ee363c94dad2e070306f82ee, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Inventory
-  slots:
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  - {fileID: 0}
-  interactor: {fileID: 8080495851253184983}
   ps: {fileID: 8959616026326612721}
-  spawnPoint: {fileID: 6606748192689181812}
-  gold: 0
+  cameraLocked: 0
 --- !u!114 &2376400965896331655
 MonoBehaviour:
   m_ObjectHideFlags: 0

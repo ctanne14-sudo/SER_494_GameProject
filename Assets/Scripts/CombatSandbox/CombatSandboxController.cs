@@ -1283,6 +1283,33 @@ namespace SER494.Gameplay.CombatSandbox
             return _isTimelinePlaying;
         }
 
+        public bool TryRestFormalTurn()
+        {
+            if (!ShouldShowFormalBattleHud
+                || _isTimelinePlaying
+                || _battle == null
+                || !_battle.CanRest)
+            {
+                return false;
+            }
+
+            SoloComboExecutionFailure failure = _battle.BeginRestTurn();
+            if (failure != SoloComboExecutionFailure.None)
+            {
+                AppendLog(
+                    $"Could not rest: {FailureText(failure)}.",
+                    CombatLogTone.Error);
+                return false;
+            }
+
+            ClearComboPreview();
+            AppendLog(
+                "Player rested. Stamina and recovery resolve at T30.",
+                CombatLogTone.System);
+            BeginTimelinePlayback();
+            return true;
+        }
+
         public void ClearFormalComboPreview()
         {
             if (ShouldShowFormalBattleHud && !_isTimelinePlaying)
@@ -2328,6 +2355,8 @@ namespace SER494.Gameplay.CombatSandbox
                     return "required item unavailable";
                 case SoloComboExecutionFailure.WaitNotAvailable:
                     return "at least one Combo is available";
+                case SoloComboExecutionFailure.RestNotAvailable:
+                    return "Rest is only available when every Combo costs too much Stamina";
                 case SoloComboExecutionFailure.TimelineResolving:
                     return "timeline is already resolving";
                 default:

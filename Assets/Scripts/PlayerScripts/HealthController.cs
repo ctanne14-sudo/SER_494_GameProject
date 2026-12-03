@@ -7,20 +7,14 @@ using UnityEngine.SceneManagement;
 public class HealthController : MonoBehaviour {
     [SerializeField] private PlayerMovement playerMovement;
     [SerializeField] private CameraMovement cameraMovement;
-    [SerializeField] private GameObject deathPanel;
 
     public int maxHP => State.MaximumHealth;
     public int playerHP => State.CurrentHealth;
 
-
-    void Start() {
-        deathPanel.SetActive(false);
-    }
-
     public void damagePlayer(int damage) {
         State.TakeDamage(damage);
-        if (playerHP <= 0) die();
     }
+
     public void healPlayer(int heal) {
         State.RestoreHealth(heal);
     }
@@ -28,14 +22,6 @@ public class HealthController : MonoBehaviour {
     public void increaseMaxHp(int increase)
     {
         State.IncreaseMaximumHealth(increase);
-    }
-
-    public void die()
-    {
-        playerMovement.stop();
-        cameraMovement.enabled = false;
-        Cursor.lockState = CursorLockMode.None;
-        deathPanel.SetActive(true);
     }
 
     public void Reset()

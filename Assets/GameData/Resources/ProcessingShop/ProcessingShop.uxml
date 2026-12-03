@@ -13,6 +13,7 @@
                     <ui:Button name="weaponsTab" text="Weapons" class="processing-tab" />
                     <ui:Button name="armorTab" text="Armor" class="processing-tab" />
                     <ui:Button name="accessoriesTab" text="Accessories" class="processing-tab" />
+                    <ui:Button name="suppliesTab" text="Supplies" class="processing-tab" />
                 </ui:VisualElement>
                 <ui:Label text="E / RB" class="processing-tab-hint processing-tab-hint-right" />
             </ui:VisualElement>
@@ -30,8 +31,13 @@
                     </ui:ScrollView>
                 </ui:VisualElement>
                 <ui:VisualElement class="processing-details-panel">
-                    <ui:Label name="recipeName" text="Select Equipment" class="processing-detail-title" />
-                    <ui:Label name="recipeStats" class="processing-detail-stats" />
+                    <ui:VisualElement class="processing-detail-heading-row">
+                        <ui:VisualElement name="recipeIcon" class="processing-detail-icon" />
+                        <ui:VisualElement class="processing-detail-heading-copy">
+                            <ui:Label name="recipeName" text="Select Equipment" class="processing-detail-title" />
+                            <ui:Label name="recipeStats" class="processing-detail-stats" />
+                        </ui:VisualElement>
+                    </ui:VisualElement>
                     <ui:VisualElement class="processing-detail-separator" />
                     <ui:Label text="Effect" class="processing-subheading" />
                     <ui:Label name="recipeEffect" class="processing-detail-copy" />

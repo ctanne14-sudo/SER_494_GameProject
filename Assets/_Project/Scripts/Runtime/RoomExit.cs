@@ -7,10 +7,30 @@ namespace Roguelike
     {
         public bool locked = false;
 
+        [Header("Required Encounters")]
+        [SerializeField] private string enemyTag = "Enemy";
 
         private void Reset()
         {
             GetComponent<Collider>().isTrigger = true;
+        }
+
+        private void Start()
+        {
+            CheckEncounters();
+        }
+
+        private void Update()
+        {
+            if (locked)
+            {
+                CheckEncounters();
+            }
+        }
+
+        private void CheckEncounters()
+        {
+            locked = GameObject.FindWithTag(enemyTag) != null;
         }
 
         private void OnTriggerEnter(Collider other)

@@ -248,10 +248,11 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             {
                 if (!PlayerStateService.TryGetActive(out PlayerStateService stateService))
                     throw new InvalidOperationException("Player state service is unavailable.");
-                stateService.StartNewGame();
-                if (!PlayerSaveService.TryGetActive(out PlayerSaveService saveService))
-                    throw new InvalidOperationException("Save service is unavailable.");
-                saveService.BeginNewGameInSlot(slotNumber, TitleMenuBootstrap.ExplorationSceneName);
+                stateService.StartNewGame(weaponType, saveService.PermanentProgress);
+                saveService.BeginNewGameInSlot(
+                    slotNumber,
+                    TitleMenuBootstrap.ExplorationSceneName,
+                    useRoomRoute: false);
                 SceneManager.LoadScene(TitleMenuBootstrap.ExplorationSceneName);
             }
             catch (Exception exception)

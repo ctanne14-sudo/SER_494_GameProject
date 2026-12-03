@@ -110,10 +110,59 @@ namespace SER494.Gameplay.PlayerState.Unity
             ActiveSlotNumber = slotNumber;
         }
 
-        public void BeginNewGameInSlot(int slotNumber, string initialSceneName)
+        public void SavePermanentProgress()
         {
             RequireAuthority();
-            var proposed = new ExplorationSaveSnapshot { SceneName = initialSceneName };
+            PermanentStorage.Save(PermanentProgress);
+        }
+
+        public bool TryPurchasePermanentUpgrade(
+            PermanentUpgradeType upgradeType,
+            out string validationError)
+        {
+            RequireAuthority();
+            PermanentProgressState proposed = PermanentProgressState.Restore(
+                PermanentProgress.Capture());
+            if (!proposed.TryPurchaseUpgrade(upgradeType))
+            {
+                validationError = "No unspent Skill Points are available.";
+                return false;
+            }
+
+            try
+            {
+                PermanentStorage.Save(proposed);
+                _permanentProgress = proposed;
+                validationError = null;
+                return true;
+            }
+            catch (Exception exception) when (
+                exception is IOException
+                || exception is UnauthorizedAccessException)
+            {
+                validationError =
+                    $"Permanent progress could not be saved: {exception.Message}";
+                return false;
+            }
+        }
+
+        public void BeginNewGameInSlot(
+            int slotNumber,
+            string initialSceneName,
+            bool useRoomRoute = true)
+        {
+            RequireAuthority();
+            string adventureId = Guid.NewGuid().ToString("N");
+            int routeSeed = BitConverter.ToInt32(
+                Guid.ParseExact(adventureId, "N").ToByteArray(),
+                0);
+            var proposed = new ExplorationSaveSnapshot
+            {
+                SceneName = initialSceneName,
+                AdventureRoute = useRoomRoute
+                    ? AdventureRouteRules.CreateNew(adventureId, routeSeed)
+                    : null
+            };
 
             // Do not expose a half-created active run if the initial disk write fails.
             Storage.Save(slotNumber, RequirePlayerStateService().State, proposed);

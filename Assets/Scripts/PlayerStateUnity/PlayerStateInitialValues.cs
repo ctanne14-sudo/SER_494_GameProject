@@ -16,6 +16,10 @@ namespace SER494.Gameplay.PlayerState.Unity
         public const string HealingPotionId = "healing-potion";
         public const string GreaterHealingPotionId = "greater-healing-potion";
         public const string VitalityTonicId = "vitality-tonic";
+        public const string FullHealingPotionId =
+            ExplorationConsumableService.FullHealingPotionId;
+        public const string FullStaminaTonicId =
+            ExplorationConsumableService.FullStaminaTonicId;
 
         private static readonly string[] InitialGreatswordActionIds =
         {

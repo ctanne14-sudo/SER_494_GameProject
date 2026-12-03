@@ -22,43 +22,43 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalPosition.x
-      value: 0
+      value: 6.9
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalPosition.y
-      value: 0
+      value: 0.475
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalPosition.z
-      value: 0
+      value: -38.25
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalRotation.w
-      value: 1
+      value: 0.26659104
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalRotation.x
-      value: 0
+      value: 0.26659104
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalRotation.y
-      value: 0
+      value: 0.6549269
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalRotation.z
-      value: 0
+      value: -0.6549269
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
-      value: 0
+      value: 90
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalEulerAnglesHint.y
-      value: 0
+      value: 0.01
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_LocalEulerAnglesHint.z
-      value: 0
+      value: -135.692
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 8903becf9bb9b124099407630c637d16, type: 3}
       propertyPath: m_ConstrainProportionsScale
@@ -112,10 +112,8 @@ MonoBehaviour:
   uiOffset: {x: 0, y: 0.2, z: 0}
   uiScale: 0.01
   displayName: Chest Key
-  itemPrefab: {fileID: 2253393103804301607, guid: f5b1389bfddfd5a468955629e84e3c58, type: 3}
-  itemImage: {fileID: 2800000, guid: 673dbc7be03308040bdddf9cec636a50, type: 3}
   uses: 1
-  id: Chest Key
+  item: {fileID: 11400000, guid: 7aaa8e3f598aea14eaa76ab81124a626, type: 2}
 --- !u!64 &7806449197957393331
 MeshCollider:
   m_ObjectHideFlags: 0
