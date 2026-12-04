@@ -47,6 +47,9 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/_Project/Scenes/Exploration/Floor3_Boss_Fight.unity
     guid: bf5e54e5aa14b844896abd0c3f14db3b
+  - enabled: 1
+    path: Assets/_Project/Scenes/CutsceneWin.unity
+    guid: 7065cead1b8ec6e46996871ba479b646
   m_configObjects:
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}
   m_UseUCBPForAssetBundles: 0

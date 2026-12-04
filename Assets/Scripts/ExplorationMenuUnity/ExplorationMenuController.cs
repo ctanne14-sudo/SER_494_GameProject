@@ -3875,7 +3875,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 _root.schedule.Execute(() => weaponButton.Focus()).ExecuteLater(1);
             }
         }
-
+        
         private void OnReturnToTitleClicked()
         {
             if (!_isOpen)
@@ -3884,9 +3884,8 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
             }
 
             CloseMenu();
-            SceneManager.LoadScene(TitleMenuBootstrap.TitleSceneName);
+            SceneManager.LoadScene("MainMenu");
         }
-
         private void OnAbandonAdventureClicked()
         {
             if (!_isOpen)

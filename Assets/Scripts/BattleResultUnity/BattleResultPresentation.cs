@@ -171,9 +171,9 @@ namespace SER494.Gameplay.BattleResult.Unity
                         0,
                         Array.Empty<BattleResultMaterialLine>(),
                         null,
-                        "Return to Last Save",
-                        "Progress made after the last save will be discarded.",
-                        "Return to Last Save",
+                        "You Were Defeated",
+                        "Your run is over. Return to the main menu to try again.",
+                        "Return to Main Menu",
                         "battle-result-defeat");
 
                 case BattleOutcome.Draw:

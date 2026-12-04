@@ -13,7 +13,7 @@ namespace SER494.Gameplay.ExplorationMenu.Unity
                 case "nav.equipment": return "Equipment";
                 case "nav.settings": return "Settings";
                 case "nav.abandon": return "Abandon Adventure";
-                case "nav.title": return "Return to Title";
+                case "nav.title": return "Return to Main Menu";
                 case "abandon.heading": return "Abandon This Adventure?";
                 case "abandon.prompt": return "This Adventure record and all progress made in it will be permanently deleted. Permanent growth and your other Adventure records will not be affected.";
                 case "abandon.confirm": return "Abandon Adventure";
