@@ -7,6 +7,7 @@ public class RoomGenerationHandler : MonoBehaviour
 {
     [Header("Regular Rooms")]
     [SerializeField] private List<GameObject> roomPrefabs = new List<GameObject>();
+    private bool hasGeneratedStart = false;
 
     [SerializeField] private int roomsBeforeFinal = 5;
 
@@ -38,8 +39,10 @@ public class RoomGenerationHandler : MonoBehaviour
             if (playerObject != null)
                 player = playerObject.transform;
         }
-
-        GenerateNextRoom();
+        if(!hasGeneratedStart){
+            GenerateNextRoom();
+            hasGeneratedStart = true;
+        }
 
     }
 

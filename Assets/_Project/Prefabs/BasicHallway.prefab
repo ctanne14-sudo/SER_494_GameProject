@@ -2016,6 +2016,7 @@ GameObject:
   - component: {fileID: 1851701270137923269}
   - component: {fileID: 3269302026486265925}
   - component: {fileID: 3247637794673763831}
+  - component: {fileID: 7330270231185652421}
   m_Layer: 0
   m_Name: Thief 2 Encounter
   m_TagString: Enemy
@@ -2167,6 +2168,26 @@ MonoBehaviour:
   battleCameraDistance: 7
   battleCameraHeight: 2.5
   battleCameraLookHeight: 1.1
+--- !u!114 &7330270231185652421
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3137248582602081818}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ddf36938e0e2184c90905e127db66d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AIPathfinding
+  patrolPoints:
+  - {fileID: 1758092965953757548}
+  - {fileID: 5101132094023538472}
+  patrolSpeed: 2
+  reachDistance: 0.2
+  chaseSpeed: 4
+  player: {fileID: 0}
+  stopDistance: 0.5
 --- !u!1 &3159798157234007751
 GameObject:
   m_ObjectHideFlags: 0
@@ -5180,6 +5201,7 @@ GameObject:
   - component: {fileID: 8189516464202049309}
   - component: {fileID: 9075723108425105713}
   - component: {fileID: 4367260060452603491}
+  - component: {fileID: 7994851705595726407}
   m_Layer: 0
   m_Name: Thief 1 Encounter
   m_TagString: Enemy
@@ -5331,6 +5353,26 @@ MonoBehaviour:
   battleCameraDistance: 7
   battleCameraHeight: 2.5
   battleCameraLookHeight: 1.1
+--- !u!114 &7994851705595726407
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7236548599593428031}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7ddf36938e0e2184c90905e127db66d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::AIPathfinding
+  patrolPoints:
+  - {fileID: 2440545883918103157}
+  - {fileID: 8390008576618619387}
+  patrolSpeed: 2
+  reachDistance: 1
+  chaseSpeed: 4
+  player: {fileID: 0}
+  stopDistance: 0.5
 --- !u!1 &7498586872385072019
 GameObject:
   m_ObjectHideFlags: 0
@@ -6821,36 +6863,8 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1569872622774173258}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 227618496588386823}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
---- !u!1 &3755642326623508503 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
-  m_PrefabInstance: {fileID: 4098224112069895494}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &227618496588386823
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3755642326623508503}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ddf36938e0e2184c90905e127db66d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AIPathfinding
-  patrolPoints:
-  - {fileID: 1758092965953757548}
-  - {fileID: 5101132094023538472}
-  patrolSpeed: 2
-  reachDistance: 0.2
-  chaseSpeed: 4
-  player: {fileID: 0}
-  stopDistance: 0.5
 --- !u!4 &4563668561744134829 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
@@ -6930,36 +6944,8 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
       insertIndex: -1
       addedObject: {fileID: 6190265820954809016}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 4812695722490402547}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
---- !u!1 &3509310333151538920 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
-  m_PrefabInstance: {fileID: 4355819725198447545}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &4812695722490402547
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3509310333151538920}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ddf36938e0e2184c90905e127db66d3, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::AIPathfinding
-  patrolPoints:
-  - {fileID: 2440545883918103157}
-  - {fileID: 8390008576618619387}
-  patrolSpeed: 2
-  reachDistance: 1
-  chaseSpeed: 4
-  player: {fileID: 0}
-  stopDistance: 0.5
 --- !u!4 &4321278107759326290 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: c9cce506f48441e459ebbd52a3f6f19a, type: 3}
