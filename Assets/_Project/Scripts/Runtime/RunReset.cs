@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 public static class RunReset
 {
     private const string MainMenuScene = "MainMenu";
+    private const string TitleMenuScene = "TitleMenu";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     private static void Register()
@@ -17,7 +18,7 @@ public static class RunReset
 
     private static void OnSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        if (scene.name == MainMenuScene)
+        if (scene.name == MainMenuScene || scene.name == TitleMenuScene)
         {
             ResetEverything();
         }

@@ -2,12 +2,12 @@
 using UnityEngine;
 using System.Collections.Generic;
 using Roguelike;
+using SER494.Gameplay.CombatIntegration.Unity;
 
 public class RoomGenerationHandler : MonoBehaviour
 {
     [Header("Regular Rooms")]
     [SerializeField] private List<GameObject> roomPrefabs = new List<GameObject>();
-    private bool hasGeneratedStart = false;
 
     [SerializeField] private int roomsBeforeFinal = 5;
 
@@ -25,38 +25,40 @@ public class RoomGenerationHandler : MonoBehaviour
 
     private int roomsGenerated = 0;
     private bool isGenerating = false;
+    private bool returningFromBattle = false;
+
+    // The scene reloads after every battle, so the current room is kept here.
+    private static string savedScene;
+    private static int savedRoomsGenerated;
+    private static int savedPrefabIndex;
+    private static int savedSeed;
+
+    private void Awake()
+    {
+        // Awake runs before the battle return finishes, so this is still true here.
+        returningFromBattle = BattleSessionService.TryGetActive(out BattleSessionService battle)
+            && battle.IsReturningToSource
+            && savedScene == gameObject.scene.name;
+    }
 
     private void Start()
     {
-        Debug.Log("Player reference at Start: " +
-            (player == null ? "NULL" : player.name));
-
-        if (player == null)
+        if (returningFromBattle)
         {
-            GameObject playerObject =
-                GameObject.FindGameObjectWithTag("Player");
-
-            if (playerObject != null)
-                player = playerObject.transform;
-        }
-        if(!hasGeneratedStart){
-            GenerateNextRoom();
-            hasGeneratedStart = true;
+            FindPlayer();
+            roomsGenerated = savedRoomsGenerated;
+            BuildRoom(savedPrefabIndex, savedSeed);
+            return;
         }
 
+        savedScene = gameObject.scene.name;
+        GenerateNextRoom();
     }
 
     public void GenerateNextRoom()
     {
-        if (player == null)
-        {
-            GameObject playerObject =
-                GameObject.FindGameObjectWithTag("Player");
+        FindPlayer();
 
-            if (playerObject != null)
-                player = playerObject.transform;
-        }
-        
         if (isGenerating)
             return;
 
@@ -74,6 +76,35 @@ public class RoomGenerationHandler : MonoBehaviour
 
         isGenerating = true;
 
+        // -1 means the final room.
+        int prefabIndex = -1;
+
+        // Generate regular rooms until the limit is reached.
+        if (roomsGenerated < roomsBeforeFinal)
+        {
+            prefabIndex = Random.Range(0, roomPrefabs.Count);
+            Debug.Log("Generated regular room " + (roomsGenerated + 1) + " of " + roomsBeforeFinal);
+        }
+        else
+        {
+            Debug.Log("Generating FINAL ROOM");
+        }
+
+        roomsGenerated++;
+
+        int seed = Random.Range(0, int.MaxValue);
+        savedRoomsGenerated = roomsGenerated;
+        savedPrefabIndex = prefabIndex;
+        savedSeed = seed;
+
+        BuildRoom(prefabIndex, seed);
+        MovePlayerToRoom();
+
+        isGenerating = false;
+    }
+
+    private void BuildRoom(int prefabIndex, int seed)
+    {
         // Remove the previous room.
         if (currentRoom != null)
         {
@@ -81,26 +112,7 @@ public class RoomGenerationHandler : MonoBehaviour
             currentRoom = null;
         }
 
-        GameObject selectedPrefab;
-
-        // Generate regular rooms until the limit is reached.
-        if (roomsGenerated < roomsBeforeFinal)
-        {
-            selectedPrefab = roomPrefabs[
-                Random.Range(0, roomPrefabs.Count)
-            ];
-
-            roomsGenerated++;
-
-            Debug.Log("Generated regular room " +
-                    roomsGenerated + " of " + roomsBeforeFinal);
-        }
-        else
-        {
-            selectedPrefab = finalRoomPrefab;
-
-            Debug.Log("Generating FINAL ROOM");
-        }
+        GameObject selectedPrefab = prefabIndex >= 0 ? roomPrefabs[prefabIndex] : finalRoomPrefab;
 
         Vector3 spawnPosition = roomSpawnPoint != null
             ? roomSpawnPoint.position
@@ -116,12 +128,25 @@ public class RoomGenerationHandler : MonoBehaviour
             spawnRotation
         );
 
+        // Same seed gives the same enemies and treasure when the room is rebuilt.
+        Random.InitState(seed);
+
         // Generate this room's enemies and treasure.
         RoomContentSpawner contentSpawner =
             currentRoom.GetComponentInChildren<RoomContentSpawner>(true);
 
         if (contentSpawner != null)
             contentSpawner.GenerateRoomContents();
+
+        // Give every enemy in this room its own id, so beating one
+        // does not hide the same enemy in later rooms.
+        ExplorationBattleTrigger[] enemies =
+            currentRoom.GetComponentsInChildren<ExplorationBattleTrigger>(true);
+
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            enemies[i].SetEncounterId("room" + roomsGenerated + ".enemy" + i);
+        }
 
         // Connect the doors in this room to this handler.
         RoomDoorTrigger[] doors =
@@ -131,22 +156,31 @@ public class RoomGenerationHandler : MonoBehaviour
         {
             door.SetGenerationHandler(this);
         }
-
-        // Move the player to this room's Player SpawnPoint.
-        Debug.Log("Player reference before teleport: " +
-        (player == null ? "NULL" : player.name));
-
-        MovePlayerToRoom();
-
-        isGenerating = false;
     }
 
-    
+    private void FindPlayer()
+    {
+        // The player that carries over between floors lives in DontDestroyOnLoad.
+        // The copy saved in this scene gets deleted, so it must not be moved.
+        foreach (GameObject candidate in GameObject.FindGameObjectsWithTag("Player"))
+        {
+            if (candidate.scene.name == "DontDestroyOnLoad")
+            {
+                player = candidate.transform;
+                return;
+            }
+        }
+
+        if (player == null)
+        {
+            GameObject playerObject = GameObject.FindGameObjectWithTag("Player");
+            if (playerObject != null)
+                player = playerObject.transform;
+        }
+    }
+
     private void MovePlayerToRoom()
     {
-        Debug.Log("Player reference inside teleport: " +
-        (player == null ? "NULL" : player.name));
-
         if (player == null)
         {
             Debug.LogWarning("Player reference is missing!");
@@ -162,14 +196,8 @@ public class RoomGenerationHandler : MonoBehaviour
         SpawnPoint[] spawnPoints =
             currentRoom.GetComponentsInChildren<SpawnPoint>(true);
 
-        Debug.Log("Found " + spawnPoints.Length + " SpawnPoints.");
-
         foreach (SpawnPoint point in spawnPoints)
         {
-            Debug.Log("SpawnPoint found: " + point.name +
-                    " | Type: " + point.type +
-                    " | Position: " + point.transform.position);
-
             if (point.type == Roguelike.SpawnType.Player)
             {
                 CharacterController controller =
@@ -194,9 +222,6 @@ public class RoomGenerationHandler : MonoBehaviour
                     rb.angularVelocity = Vector3.zero;
                 }
 
-                Debug.Log("PLAYER TELEPORTED TO: " +
-                        point.transform.position);
-
                 return;
             }
         }
@@ -205,7 +230,4 @@ public class RoomGenerationHandler : MonoBehaviour
             "No Player SpawnPoint found in " + currentRoom.name
         );
     }
-
-
-
 }

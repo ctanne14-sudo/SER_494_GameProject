@@ -42,9 +42,11 @@ public class RoomDoorTrigger : MonoBehaviour
         generationHandler = handler;
     }
 
-    private void OnTriggerEnter(Collider other)
+    // Stay instead of Enter, so the door still works if the player
+    // was already standing in it when the last enemy was beaten.
+    private void OnTriggerStay(Collider other)
     {
-        if (hasTriggered)
+        if (hasTriggered || locked)
             return;
 
         if (!other.CompareTag("Player"))

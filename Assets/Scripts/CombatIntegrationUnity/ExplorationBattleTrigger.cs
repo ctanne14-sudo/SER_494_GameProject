@@ -175,6 +175,11 @@ namespace SER494.Gameplay.CombatIntegration.Unity
             battleSceneName = targetBattleSceneName ?? string.Empty;
         }
 
+        public void SetEncounterId(string id)
+        {
+            encounterInstanceId = id;
+        }
+
         private void DisableIfAlreadyDefeated()
         {
             if (BattleSessionService.TryGetActive(out BattleSessionService service)

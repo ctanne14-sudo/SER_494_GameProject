@@ -12,7 +12,8 @@ public class MainMenu : MonoBehaviour
     public void PlayGame()
     {
         Debug.Log("Play Game button clicked");
-        SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex + 1);
+        // The title menu handles save slots and the weapon choice.
+        SceneManager.LoadScene("TitleMenu");
     }
 
     public void QuitGame()

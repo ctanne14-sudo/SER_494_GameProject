@@ -31,6 +31,8 @@ public class Minimap : MonoBehaviour
     private Bounds floorBounds;
     private bool bigMap;
     private float mapTurn;
+    private Sprite circle;
+    private float refreshTimer = 1f;
 
     void Start()
     {
@@ -64,10 +66,50 @@ public class Minimap : MonoBehaviour
         mapCamera.enabled = !hidden;
         if (hidden) return;
 
+        refreshTimer -= Time.unscaledDeltaTime;
+        if (refreshTimer <= 0f)
+        {
+            refreshTimer = 1f;
+            RefreshRoomObjects();
+        }
+
         if (Input.GetKeyDown(KeyCode.M)) SetBigMap(!bigMap);
 
         MoveCamera();
         UpdateIcons();
+    }
+
+    void RefreshRoomObjects()
+    {
+        bool changed = false;
+
+        for (int i = enemies.Count - 1; i >= 0; i--)
+        {
+            if (enemies[i] == null)
+            {
+                Destroy(enemyIcons[i].gameObject);
+                enemies.RemoveAt(i);
+                enemyIcons.RemoveAt(i);
+                changed = true;
+            }
+        }
+
+        foreach (ExplorationBattleTrigger enemy in FindObjectsByType<ExplorationBattleTrigger>(FindObjectsSortMode.None))
+        {
+            if (enemy.gameObject.scene == gameObject.scene && !enemies.Contains(enemy))
+            {
+                enemies.Add(enemy);
+                enemyIcons.Add(MakeIcon("Enemy Icon", circle, new Color(1f, 0.35f, 0.29f), 18));
+                changed = true;
+            }
+        }
+
+        if (changed)
+        {
+            playerIcon.SetAsLastSibling();
+            floorBounds = FindFloorBounds();
+            RefreshStations();
+        }
     }
 
     void SetBigMap(bool big)
@@ -261,7 +303,7 @@ public class Minimap : MonoBehaviour
         mapImage.offsetMin = new Vector2(10, 40);
         mapImage.offsetMax = new Vector2(-10, -40);
 
-        Sprite circle = MakeSprite(false);
+        circle = MakeSprite(false);
         Sprite triangle = MakeSprite(true);
 
         exitIcon = MakeIcon("Exit Icon", null, new Color(0.35f, 0.88f, 0.48f), 20);

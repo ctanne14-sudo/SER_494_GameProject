@@ -9,7 +9,7 @@ namespace Roguelike
         private static int pendingFloor = -1;
         private const string BossFightScene = "Floor3_Boss_Fight";
         private const string WinScene = "CutsceneWin";
-        private const string MainMenuScene = "MainMenu";
+        private const string MainMenuScene = "TitleMenu";
 
         public static void ResetRun()
         {

@@ -16,9 +16,6 @@ public class UsurperDialogue : Action
     [SerializeField] private Button choiceOneButton;
     [SerializeField] private Button choiceTwoButton;
 
-    [Header("Encounter Requirements")]
-    [SerializeField] private List<string> requiredEncounterIds;
-
     [Header("Dialogue Text")]
     [SerializeField] private string lockedDialogue = "Prove yourself worthy.";
 
@@ -38,9 +35,11 @@ public class UsurperDialogue : Action
 
     private void Start()
     {
+        FindSceneUI();
+
         if (interactionPrompt == null || dialoguePanel == null)
         {
-            Debug.LogError("Usurper UI references are missing");
+            Debug.LogError("Usurper UI references are missing: prompt=" + (interactionPrompt != null) + " panel=" + (dialoguePanel != null));
             return;
         }
 
@@ -49,6 +48,66 @@ public class UsurperDialogue : Action
 
         choiceOneButton.onClick.AddListener(ChoiceOne);
         choiceTwoButton.onClick.AddListener(ChoiceTwo);
+    }
+
+    // The Usurper is spawned from a room prefab, which cannot link to the
+    // dialogue UI saved in the scene, so look the UI up by name instead.
+    private void FindSceneUI()
+    {
+        if (dialoguePanel == null)
+            dialoguePanel = FindInScene("UsupPanel");
+
+        if (interactionPrompt == null)
+            interactionPrompt = FindInScene("InteractionPrompt");
+
+        // The prompt saved in the scene sits on the scene's player HUD, which is
+        // deleted when the player from the earlier floors carries over.
+        if (interactionPrompt == null && dialoguePanel != null)
+            interactionPrompt = MakePrompt(dialoguePanel.transform.parent);
+
+        if (dialoguePanel != null)
+        {
+            if (dialogueText == null)
+                dialogueText = dialoguePanel.transform.Find("DialogueText").GetComponent<TMP_Text>();
+            if (choiceOneButton == null)
+                choiceOneButton = dialoguePanel.transform.Find("Challenge").GetComponent<Button>();
+            if (choiceTwoButton == null)
+                choiceTwoButton = dialoguePanel.transform.Find("Flee").GetComponent<Button>();
+        }
+
+        if (targetInteractor == null)
+            targetInteractor = FindAnyObjectByType<PlayerInteractor>();
+    }
+
+    private GameObject MakePrompt(Transform canvas)
+    {
+        GameObject prompt = new GameObject("InteractionPrompt", typeof(RectTransform));
+        prompt.transform.SetParent(canvas, false);
+
+        RectTransform rect = prompt.GetComponent<RectTransform>();
+        rect.anchorMin = new Vector2(0.5f, 0f);
+        rect.anchorMax = new Vector2(0.5f, 0f);
+        rect.anchoredPosition = new Vector2(0f, 160f);
+        rect.sizeDelta = new Vector2(400f, 60f);
+
+        TextMeshProUGUI text = prompt.AddComponent<TextMeshProUGUI>();
+        text.text = "Press E to talk";
+        text.fontSize = 32;
+        text.alignment = TextAlignmentOptions.Center;
+        return prompt;
+    }
+
+    private GameObject FindInScene(string objectName)
+    {
+        foreach (GameObject root in gameObject.scene.GetRootGameObjects())
+        {
+            foreach (Transform child in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (child.name == objectName)
+                    return child.gameObject;
+            }
+        }
+        return null;
     }
 
     public override void showUI(bool show)
@@ -92,24 +151,11 @@ public class UsurperDialogue : Action
 
     private bool CheckEncounters()
     {
-        if (!BattleSessionService.TryGetActive(out BattleSessionService service))
+        // The fight unlocks once every enemy in this room is beaten.
+        foreach (ExplorationBattleTrigger enemy in FindObjectsByType<ExplorationBattleTrigger>(FindObjectsSortMode.None))
         {
-            Debug.LogWarning("BattleSessionService is unavailable.");
-            return false;
-        }
-
-        foreach (string encounterId in requiredEncounterIds)
-        {
-            bool defeated = service.IsEncounterDefeated(
-                gameObject.scene.name,
-                encounterId
-            );
-
-            if (!defeated)
-            {
-                Debug.Log("Encounter not defeated: " + encounterId);
+            if (enemy.gameObject.scene == gameObject.scene)
                 return false;
-            }
         }
         return true;
     }
@@ -167,6 +213,9 @@ public class UsurperDialogue : Action
 
     private void OnDestroy()
     {
+        if (choiceOneButton == null || choiceTwoButton == null)
+            return;
+
         choiceOneButton.onClick.RemoveListener(ChoiceOne);
         choiceTwoButton.onClick.RemoveListener(ChoiceTwo);
     }

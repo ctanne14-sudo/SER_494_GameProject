@@ -439,7 +439,7 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
             if (CurrentSession.Outcome == BattleOutcome.PlayerDefeat)
             {
-                _returnSceneName = "MainMenu";
+                _returnSceneName = "TitleMenu";
                 _hasReturnTransform = false;
                 _returnCompletesAdventure = true;
                 validationError = null;

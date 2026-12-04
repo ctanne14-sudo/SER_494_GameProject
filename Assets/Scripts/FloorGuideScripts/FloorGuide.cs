@@ -23,6 +23,7 @@ public class FloorGuide : MonoBehaviour
     private RoomExit exit;
     private Transform player;
     private bool clearedMessageShown;
+    private float refreshTimer;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Setup()
@@ -73,12 +74,37 @@ public class FloorGuide : MonoBehaviour
             if (playerMovement != null) player = playerMovement.transform;
         }
 
+        refreshTimer -= Time.unscaledDeltaTime;
+        if (refreshTimer <= 0f)
+        {
+            refreshTimer = 1f;
+            RefreshRoomObjects();
+        }
+
         canvas.enabled = !IsHidden();
         if (!canvas.enabled) return;
 
         UpdateRoomInformation();
         UpdateObjective();
         UpdateHint();
+    }
+
+    void RefreshRoomObjects()
+    {
+        enemies.RemoveAll(enemy => enemy == null);
+
+        bool foundNew = false;
+        foreach (ExplorationBattleTrigger enemy in FindObjectsByType<ExplorationBattleTrigger>(FindObjectsSortMode.None))
+        {
+            if (enemy.gameObject.scene == gameObject.scene && !enemies.Contains(enemy))
+            {
+                enemies.Add(enemy);
+                foundNew = true;
+            }
+        }
+
+        if (foundNew) clearedMessageShown = false;
+        if (exit == null) exit = FindAnyObjectByType<RoomExit>();
     }
 
     public bool IsHidden()
@@ -269,6 +295,7 @@ public class FloorGuide : MonoBehaviour
                 if (variant == sceneName) return i + 1;
             }
         }
+        if (sceneName == "Floor3_Boss_Fight") return sequence.floors.Length;
         return 0;
     }
 
@@ -285,6 +312,7 @@ public class FloorGuide : MonoBehaviour
                 }
             }
         }
+        if (sceneName == "Floor3_Boss_Fight") return "Final Battle";
         return sceneName;
     }
 
