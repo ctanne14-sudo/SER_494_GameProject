@@ -10,6 +10,14 @@ public class IntroToStart : MonoBehaviour
         Cursor.lockState = CursorLockMode.None; 
     }
 
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            PlayGame();
+        }
+    }
+
     public void PlayGame()
     {
         Debug.Log("Play Game button clicked");
