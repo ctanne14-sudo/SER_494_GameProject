@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Ore Monster Encounter
   description: A four-round Ore Monster combat cycle.
   enemyDisplayName: Ore Monster
-  enemyMaximumHealth: 700
+  enemyMaximumHealth: 600
   enemyAttack: 50
   enemyDefense: 40
   manaRecoveryPerTurn: 1

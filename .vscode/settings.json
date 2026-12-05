@@ -67,5 +67,5 @@
         "*.sln": "*.csproj",
         "*.slnx": "*.csproj"
     },
-    "dotnet.defaultSolution": "SER 494 Project.slnx"
+    "dotnet.defaultSolution": "SER_494_GameProject.slnx"
 }

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Elite Ore Monster Encounter
   description: A four-round elite Ore Monster combat cycle.
   enemyDisplayName: Elite Ore Monster
-  enemyMaximumHealth: 800
+  enemyMaximumHealth: 600
   enemyAttack: 50
   enemyDefense: 50
   manaRecoveryPerTurn: 1

@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Royal Knight Encounter
   description: A four-round combat cycle.
   enemyDisplayName: Royal Knight
-  enemyMaximumHealth: 450
+  enemyMaximumHealth: 300
   enemyAttack: 40
   enemyDefense: 15
   manaRecoveryPerTurn: 1

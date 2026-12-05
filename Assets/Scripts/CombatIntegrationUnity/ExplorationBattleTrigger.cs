@@ -31,13 +31,13 @@ namespace SER494.Gameplay.CombatIntegration.Unity
 
         [Tooltip("Moves the Player toward the Camera and the Enemy away from it.")]
         [SerializeField, Min(0f)]
-        private float playerCameraDepthAdvantage = 0.6f;
+        private float playerCameraDepthAdvantage = 1f;
 
         [SerializeField, Min(0.1f)]
-        private float battleCameraDistance = 7f;
+        private float battleCameraDistance = 5f;
 
         [SerializeField, Min(0f)]
-        private float battleCameraHeight = 2.5f;
+        private float battleCameraHeight = 5f;
 
         [SerializeField, Min(0f)]
         private float battleCameraLookHeight = 1.1f;

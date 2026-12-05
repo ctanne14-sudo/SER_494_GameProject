@@ -16,13 +16,14 @@ MonoBehaviour:
   displayName: One-Eyed Orc Encounter
   description: A heavy-hitting three-round One-Eyed Orc combat cycle.
   enemyDisplayName: One-Eyed Orc
-  enemyMaximumHealth: 450
+  enemyMaximumHealth: 300
   enemyAttack: 60
   enemyDefense: 0
   manaRecoveryPerTurn: 1
   staminaRecoveryPerTurn: 10
   startingItems: []
   rewardGold: 300
+  rewardGoldDrops: []
   rewardMaterialRollCount: 5
   rewardMaterialDrops:
   - itemId: material.ape-beast-pelt

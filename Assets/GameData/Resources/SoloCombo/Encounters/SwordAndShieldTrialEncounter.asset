@@ -17,7 +17,7 @@ MonoBehaviour:
   description: Four scripted rounds for Guard, Evade, airborne setup, multi-hit,
     and split healing. Stamina refills between rounds.
   enemyDisplayName: Sword & Shield Training Knight
-  enemyMaximumHealth: 450
+  enemyMaximumHealth: 250
   enemyAttack: 45
   enemyDefense: 50
   manaRecoveryPerTurn: 1
@@ -30,6 +30,7 @@ MonoBehaviour:
   - itemId: vitality-tonic
     quantity: 6
   rewardGold: 0
+  rewardGoldDrops: []
   rewardMaterialRollCount: 0
   rewardMaterialDrops: []
   scriptedSequences:

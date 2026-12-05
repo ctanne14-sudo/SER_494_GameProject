@@ -23,6 +23,7 @@ MonoBehaviour:
   staminaRecoveryPerTurn: 10
   startingItems: []
   rewardGold: 250
+  rewardGoldDrops: []
   rewardMaterialRollCount: 5
   rewardMaterialDrops:
   - itemId: material.bronze

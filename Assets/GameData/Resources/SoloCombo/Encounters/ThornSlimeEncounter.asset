@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Thorn Slime Encounter
   description: A four-round Thorn Slime combat cycle.
   enemyDisplayName: Thorn Slime
-  enemyMaximumHealth: 450
+  enemyMaximumHealth: 300
   enemyAttack: 40
   enemyDefense: 15
   manaRecoveryPerTurn: 1

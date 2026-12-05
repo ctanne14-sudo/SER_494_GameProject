@@ -10,6 +10,14 @@ public class BeforeFinal : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
     }
 
+    void Update()
+    {
+        if (Input.GetKeyDown(KeyCode.E))
+        {
+            PlayGame();
+        }
+    }
+
     public void PlayGame()
     {
         SceneManager.LoadScene(targetSceneName);

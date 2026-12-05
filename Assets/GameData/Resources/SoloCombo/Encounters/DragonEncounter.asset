@@ -16,7 +16,7 @@ MonoBehaviour:
   displayName: Dragon Encounter
   description: The final boss follows a four-round scripted combat cycle.
   enemyDisplayName: Dragon
-  enemyMaximumHealth: 250
+  enemyMaximumHealth: 500
   enemyAttack: 60
   enemyDefense: 30
   manaRecoveryPerTurn: 1
@@ -812,4 +812,3 @@ MonoBehaviour:
         statusStackingPolicy: 1
         statusTarget: 0
       activeWindows: []
-
