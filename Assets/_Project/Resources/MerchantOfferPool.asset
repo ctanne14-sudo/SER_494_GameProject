@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3357affa8629c6c4e9c46fa6d37662bd, type: 3}
+  m_Name: MerchantOfferPool
+  m_EditorClassIdentifier: Assembly-CSharp::Roguelike.MerchantOfferPool
+  offers:
+  - {fileID: 11400000, guid: 2d23c326a1a6feb40ac1bba4fa25ed8e, type: 2}
+  - {fileID: 11400000, guid: b2a9f579c86051941b78f2f781afc017, type: 2}
+  - {fileID: 11400000, guid: 23206aed392ff274584ba765d14e1d7a, type: 2}
+  - {fileID: 11400000, guid: 3a895201765770247a792fd13adbb893, type: 2}
